@@ -1,36 +1,33 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Container, PageHeader } from '@/components/site/ui'
+import { ToolPage } from '@/components/tools/ToolPage'
 import { TokenValidator } from '@/components/tools/TokenValidator'
 import { siteTokenFiles, standardOptions } from '@/lib/tools/example-tokens'
 import { SITE_URL } from '@/lib/site-url'
 
 export const metadata: Metadata = {
   title: 'Token validator',
-  description: "Check DTCG token files against Sistema's rules: format and aliases, required color roles, contrast in every theme, mode files, line heights, and the spacing scale.",
+  description: 'How Sistema checks token files against its rules before they are compiled, with a demonstration you can try on your own files.',
   robots: { index: false, follow: false },
 }
 
 export default function ValidatePage() {
   return (
-    <main>
-      <Container>
-        <PageHeader
-          eyebrow={<><Link href="/tools" className="no-underline text-on-surface-faint hover:text-on-surface">Tools</Link> · Token validator</>}
-          title="Check your token files."
-          lead={<>Every check comes from Sistema&apos;s rules, for the standard you choose: the DTCG format and aliases, the required color roles, contrast for every pair the roles imply in every theme, mode files, dark surface steps, visible states, line heights, and the spacing scale. The <Link href="/plays/tokens.pipeline" className="text-link">pipeline</Link> and <Link href="/plays/color.scheme" className="text-link">color</Link> plays call it before compiling.</>}
-        />
-        <div className="max-w-[880px] pb-20">
-          <TokenValidator example={siteTokenFiles()} standards={standardOptions()} />
-          <section className="mt-10">
-            <h2 className="text-heading-sm font-serif m-0 mb-2">What it reads</h2>
-            <p className="text-body text-on-surface-muted m-0">It reads token files in Sistema&apos;s shape: DTCG JSON with colors written as strings, color roles named color.&lt;role&gt; from Sistema&apos;s role list, and modes as files named &lt;name&gt;.&lt;mode&gt;.json. Files in another shape get the format and alias checks; the role and contrast checks say what they couldn&apos;t find. Translucent colors aren&apos;t checked.</p>
-          </section>
-          <p className="text-body-sm text-on-surface-muted mt-10 mb-0">
-            Agents use the API: <code className="font-mono text-caption">POST {SITE_URL}/api/validate</code> with <code className="font-mono text-caption">{'{"files": {...}, "standard": "wcag-2.2 AA"}'}</code>. See <Link href="/reference/tools#validate" className="text-link">the tool reference</Link>.
-          </p>
-        </div>
-      </Container>
-    </main>
+    <ToolPage
+      tool="validate"
+      title="Token validator"
+      lead="Token files drift: an alias points at nothing, a role goes missing, a dark theme quietly fails contrast. The validator checks every file against Sistema’s rules for the standard you chose, so problems are caught before anything is compiled."
+      how="The pipeline and color plays send every file in tokens/src/ before compiling. Blocking failures stop the build until they’re fixed; advisory ones are reported to the person. It checks the DTCG format and aliases, the required color roles, contrast for every pair the roles imply in every theme, mode files, dark surface steps, visible states, line heights, and the spacing scale."
+      limits={
+        <>
+          <p className="m-0">It reads Sistema’s shape: DTCG JSON with colors as strings, color roles named <code className="font-mono text-code">color.&lt;role&gt;</code> from Sistema’s role list, and modes as files named <code className="font-mono text-code">&lt;name&gt;.&lt;mode&gt;.json</code>. Files in another shape get the format and alias checks; the role and contrast checks say what they couldn’t find.</p>
+          <p className="m-0">Translucent colors aren’t checked for contrast. The <Link href="/guides/color/architecture#pairs-to-check" className="text-link">color guide</Link> lists the pairs it derives from the roles.</p>
+          <p className="m-0">It checks tokens, not the interface: a component that uses the wrong role passes here. The review play looks at the screens.</p>
+        </>
+      }
+      request={`POST ${SITE_URL}/api/validate\n{"files": {"color.json": {...}, "color.dark.json": {...}, "palette.json": {...}}, "standard": "wcag-2.2 AA"}`}
+    >
+      <TokenValidator example={siteTokenFiles()} standards={standardOptions()} />
+    </ToolPage>
   )
 }

@@ -18,37 +18,37 @@ const TOOLS = [
     slug: 'palette',
     href: '/tools/palette',
     title: 'Palette generator',
-    description: 'Generate 19-stop OKLCH color ramps from any seed hex. The same algorithm the color scheme play uses through the palette API. Export as CSS variables, Tailwind config, or Figma Variables.',
+    description: 'Turns a seed color into a 19-stop ramp where each stop number means the same contrast in every hue. The color plays build every palette with it.',
   },
   {
     slug: 'contrast',
     href: '/tools/contrast',
     title: 'Contrast checker',
-    description: 'Check any foreground and background pair against the accessibility standard your project follows, using the same rules plays check. Also an API that checks many pairs at once.',
+    description: 'Measures a color pair and judges it against your accessibility standard. Plays check every text, icon, and edge pair with it before writing a color.',
   },
   {
     slug: 'type-scale',
     href: '/tools/type-scale',
     title: 'Type scale calculator',
-    description: 'Pick a base size and ratio to see how sizes distribute, with a suggested line height for each and the step names your component library uses. The same calculation the type scale play gets from the API.',
+    description: 'Builds a type scale from a base size and a ratio, with a line height for each step. The type scale play places the roles on it.',
   },
   {
     slug: 'specimen',
     href: '/tools/specimen',
     title: 'Specimen',
-    description: 'See how a few visual choices (color presence, warmth, roundness, how panels separate, density, typeface, theme) change a whole product screen, with every option of one choice side by side.',
+    description: 'Renders a whole product screen from a few visual choices, so you can flip between the options of one. The visual direction play shows the person their choices with it.',
   },
   {
     slug: 'validate',
     href: '/tools/validate',
     title: 'Token validator',
-    description: "Check DTCG token files against Sistema's rules: the format and aliases, the required color roles, contrast for every pair in every theme, mode files, line heights, and the spacing scale.",
+    description: "Checks token files against Sistema's rules, from aliases and required roles to contrast in every theme. Plays run it before compiling.",
   },
   {
     slug: 'dark-mode',
     href: '/tools/dark-mode',
     title: 'Dark mode mapping',
-    description: 'Propose a dark theme from your light color roles, as the color guide describes, with every pair checked in both themes and a passing stop suggested for each failure.',
+    description: 'Proposes a dark theme from your light color roles and checks every pair in both themes. The color scheme play starts the dark theme from it.',
   },
 ]
 

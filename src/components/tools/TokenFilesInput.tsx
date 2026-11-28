@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * Pick or drop DTCG token files (tokens/src/*.json), or load an example set.
- * Files are read in the browser and kept as text, keyed by file name.
+ * Pick or drop DTCG token files (tokens/src/*.json), or load an example set, inside a
+ * tool demo's control panel. Files are read in the browser and kept as text, keyed by file name.
  */
 import { useId, useState } from 'react'
 
@@ -44,20 +44,20 @@ export function TokenFilesInput({ files, onChange, example, exampleLabel, hint }
           setOver(false)
           void add(e.dataTransfer.files)
         }}
-        className={`rounded-radius-xl p-5 md:p-6 transition-colors motion-reduce:transition-none ${over ? 'bg-surface-selected' : 'bg-surface-raised'}`}
+        className={`rounded-radius-lg p-4 transition-colors motion-reduce:transition-none ${over ? 'bg-surface-selected' : 'bg-surface'}`}
       >
-        <p className="text-body text-on-surface m-0 mb-1">Drop your token files here, or choose them.</p>
-        <p className="text-body-sm text-on-surface-muted m-0 mb-4">{hint}</p>
+        <p className="text-label text-on-surface m-0 mb-1">Token files</p>
+        <p className="text-caption text-on-surface-muted m-0 mb-3">Drop them here or choose them. {hint}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor={id} className={`inline-flex items-center h-control-height px-4 rounded-radius-md bg-primary text-on-primary text-label cursor-pointer hover:bg-primary-hover focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-border-focus`}>
+          <label htmlFor={id} className={`inline-flex items-center h-control-height-sm px-3 rounded-radius-md bg-primary text-on-primary text-label cursor-pointer hover:bg-primary-hover focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-border-focus`}>
             Choose files
             <input id={id} type="file" accept=".json,application/json" multiple className="sr-only" onChange={e => void add(e.target.files)} />
           </label>
-          <button type="button" onClick={() => { setError(''); onChange(example) }} className={`h-control-height px-4 rounded-radius-md border border-border-strong text-on-surface text-label hover:bg-surface-hover ${focusRing}`}>
+          <button type="button" onClick={() => { setError(''); onChange(example) }} className={`h-control-height-sm px-3 rounded-radius-md border border-border-strong text-on-surface text-label hover:bg-surface-hover ${focusRing}`}>
             {exampleLabel}
           </button>
           {names.length > 0 && (
-            <button type="button" onClick={() => onChange({})} className={`h-control-height px-3 rounded-radius-md text-label text-on-surface-muted hover:text-on-surface hover:bg-surface-hover ${focusRing}`}>
+            <button type="button" onClick={() => onChange({})} className={`h-control-height-sm px-3 rounded-radius-md text-label text-on-surface-muted hover:text-on-surface hover:bg-surface-hover ${focusRing}`}>
               Clear
             </button>
           )}
@@ -67,7 +67,7 @@ export function TokenFilesInput({ files, onChange, example, exampleLabel, hint }
       {names.length > 0 && (
         <ul className="flex flex-wrap gap-2 m-0 mt-3 p-0 list-none" aria-label="Loaded files">
           {names.map(n => (
-            <li key={n} className="inline-flex items-center gap-1 h-control-height-sm pl-3 pr-1 rounded-radius-full bg-surface-raised text-caption font-mono text-on-surface">
+            <li key={n} className="inline-flex items-center gap-1 h-control-height-sm pl-3 pr-1 rounded-radius-full bg-surface text-caption font-mono text-on-surface">
               {n}
               <button
                 type="button"
@@ -85,19 +85,6 @@ export function TokenFilesInput({ files, onChange, example, exampleLabel, hint }
           ))}
         </ul>
       )}
-    </div>
-  )
-}
-
-/** The standard picker shared by both tools. */
-export function StandardSelect({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
-  const id = useId()
-  return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="text-label text-on-surface">Standard</label>
-      <select id={id} value={value} onChange={e => onChange(e.target.value)} className={`h-control-height-sm px-2 rounded-radius-md border border-border-strong bg-surface-raised text-body-sm text-on-surface ${focusRing}`}>
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
     </div>
   )
 }
