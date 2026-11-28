@@ -1,176 +1,100 @@
 'use client'
 
+/**
+ * The prepared palette library: every family from one algorithm, with export per
+ * family or all at once. Swatches copy their hex.
+ */
 import { useState } from 'react'
-import { PaletteSwatch } from './PaletteSwatch'
-import {
-  STOPS, toCss, toTailwind, toFigmaCollection, downloadJson,
-  type Format, type PaletteResult,
-} from '@/lib/palette-format'
+import { STOPS, toCss, toTailwind, toFigmaCollection, downloadJson, type Format, type PaletteResult } from '@/lib/palette-format'
 
 export type { Format }
 
 const GRAY_NAMES = ['slate', 'gray', 'zinc', 'neutral', 'stone']
 const CHROMATIC_NAMES = ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose']
-
-const GRID_COLS = '64px repeat(19, minmax(3rem, 1fr))'
-
-function useCopyButton() {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null)
-  function copy(key: string, text: string) {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedKey(key)
-      setTimeout(() => setCopiedKey(null), 1500)
-    })
-  }
-  return { copiedKey, copy }
-}
-
-function FormatTab({ label, value, current, onClick }: {
-  label: string; value: Format; current: Format; onClick: (f: Format) => void
-}) {
-  return (
-    <button
-      onClick={() => onClick(value)}
-      className={`px-3 py-1.5 text-sm rounded transition-colors ${
-        value === current ? 'bg-primary text-on-primary' : 'text-on-surface-muted hover:text-on-surface'
-      }`}
-    >
-      {label}
-    </button>
-  )
-}
-
-function CopyButton({ label, onClick, copied }: { label?: string; onClick: () => void; copied: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      className="text-[11px] text-on-surface-muted hover:text-on-surface transition-colors leading-none mt-0.5 text-left"
-    >
-      {copied ? '✓ copied' : (label ?? 'copy')}
-    </button>
-  )
-}
-
-function PaletteGridRow({ name, palette, format, copiedKey, onCopy }: {
-  name: string
-  palette: PaletteResult
-  format: Format
-  copiedKey: string | null
-  onCopy: (key: string, text: string) => void
-}) {
-  function handleCopy() {
-    if (format === 'css') onCopy(name, toCss(name, palette))
-    else if (format === 'tailwind') onCopy(name, toTailwind(name, palette))
-    else downloadJson(`${name}-palette.json`, toFigmaCollection([name], { [name]: palette }))
-  }
-
-  return (
-    <>
-      <div className="flex flex-col justify-center pr-1" style={{ position: 'sticky', left: 0, background: 'var(--color-surface)', zIndex: 1, alignSelf: 'stretch', padding: ".5rem 0" }}>
-        <span className="text-sm text-on-surface font-medium capitalize leading-tight">{name}</span>
-        <CopyButton
-          label={format === 'figma' ? 'export' : 'copy'}
-          onClick={handleCopy}
-          copied={copiedKey === name}
-        />
-      </div>
-      {STOPS.map(stop => {
-        const s = palette.stops[stop]
-        return (
-          <PaletteSwatch
-            key={stop}
-            hex={s.hex}
-            stop={stop}
-            contrastWhite={s.contrast_white}
-            contrastBlack={s.contrast_black}
-          />
-        )
-      })}
-    </>
-  )
-}
+const FORMATS: Array<{ value: Format; label: string }> = [
+  { value: 'css', label: 'CSS variables' },
+  { value: 'tailwind', label: 'Tailwind' },
+  { value: 'figma', label: 'Figma variables' },
+]
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
+const ROW = 'grid grid-cols-[88px_repeat(19,minmax(2.25rem,1fr))] gap-1 items-center'
 
 export function PaletteControls({ library }: { library: Record<string, PaletteResult> }) {
   const [format, setFormat] = useState<Format>('css')
-  const { copiedKey, copy } = useCopyButton()
+  const [copied, setCopied] = useState<string | null>(null)
 
-  const allNames = [...GRAY_NAMES, ...CHROMATIC_NAMES].filter(n => library[n])
-
-  function handleExportAll() {
-    if (format === 'css') {
-      copy('__all__', allNames.map(n => toCss(n, library[n])).join('\n\n'))
-    } else if (format === 'tailwind') {
-      const inner = allNames.map(n => toTailwind(n, library[n])).join('\n')
-      copy('__all__', `// tailwind.config.js — extend.colors\ncolors: {\n${inner}\n}`)
-    } else {
-      downloadJson('sistema-palette-library.json', toFigmaCollection(allNames, library))
-    }
+  function copy(key: string, text: string) {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(key)
+      setTimeout(() => setCopied(null), 1500)
+    }, () => {})
+  }
+  function exportOne(name: string) {
+    if (format === 'css') copy(name, toCss(name, library[name]))
+    else if (format === 'tailwind') copy(name, toTailwind(name, library[name]))
+    else downloadJson(`${name}-palette.json`, toFigmaCollection([name], { [name]: library[name] }))
+  }
+  const groups = [GRAY_NAMES, CHROMATIC_NAMES].map(g => g.filter(n => library[n]))
+  const all = groups.flat()
+  function exportAll() {
+    if (format === 'css') copy('__all__', all.map(n => toCss(n, library[n])).join('\n\n'))
+    else if (format === 'tailwind') copy('__all__', `// tailwind.config.js — extend.colors\ncolors: {\n${all.map(n => toTailwind(n, library[n])).join('\n')}\n}`)
+    else downloadJson('sistema-palette-library.json', toFigmaCollection(all, library))
   }
 
   return (
-    <>
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-1 bg-surface-raised rounded-radius-lg p-1">
-          <FormatTab label="CSS Variables" value="css" current={format} onClick={setFormat} />
-          <FormatTab label="Tailwind Config" value="tailwind" current={format} onClick={setFormat} />
-          <FormatTab label="Figma Variables" value="figma" current={format} onClick={setFormat} />
+    <div className="rounded-radius-xl bg-surface-raised p-4 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div role="group" aria-label="Export format" className="inline-flex flex-wrap p-1 rounded-radius-lg bg-surface-hover">
+          {FORMATS.map(f => (
+            <button key={f.value} type="button" aria-pressed={format === f.value} onClick={() => setFormat(f.value)}
+              className={`h-control-height-sm px-3 rounded-radius-md text-label text-on-surface-muted hover:text-on-surface aria-pressed:bg-surface-raised aria-pressed:text-on-surface aria-pressed:shadow-control ${focusRing}`}>{f.label}</button>
+          ))}
         </div>
-        <button
-          onClick={handleExportAll}
-          className="text-sm text-on-surface-muted hover:text-on-surface border border-border hover:border-on-surface-muted rounded-radius-sm px-3 py-1.5 transition-colors"
-        >
-          {copiedKey === '__all__'
-            ? '✓ copied'
-            : format === 'figma'
-            ? 'Export all as Figma JSON'
-            : format === 'tailwind'
-            ? 'Copy all (Tailwind)'
-            : 'Copy all (CSS)'}
+        <button type="button" onClick={exportAll}
+          className={`inline-flex items-center h-control-height-sm px-3 rounded-radius-md text-label ${focusRing} ${copied === '__all__' ? 'bg-success text-on-success' : 'border border-border-strong text-on-surface hover:bg-surface-hover'}`}>
+          {copied === '__all__' ? 'Copied' : format === 'figma' ? 'Download all for Figma' : 'Copy all'}
         </button>
       </div>
-
       {format === 'figma' && (
-        <p className="text-xs text-on-surface-muted mb-4 -mt-2">
-          Import the downloaded JSON using the{' '}
-          <span className="font-medium text-on-surface-muted">Variables Import &amp; Export</span>{' '}
-          Figma community plugin or any plugin that accepts the{' '}
-          <code className="font-mono">collections</code> format.
-        </p>
+        <p className="text-caption text-on-surface-muted m-0 mb-4">Import the file with a Figma plugin that reads the <code className="font-mono">collections</code> format, such as Variables Import &amp; Export.</p>
       )}
 
-      <div className="overflow-x-auto">
-        <div
-          className="min-w-[500px]"
-          style={{ display: 'grid', gridTemplateColumns: GRID_COLS, columnGap: 2, rowGap: 8, alignItems: 'center' }}
-        >
-          {/* Header row: empty name cell + stop labels */}
-          <div style={{ position: 'sticky', left: 0, background: 'var(--color-surface)', zIndex: 1 }} />
-          {STOPS.map(stop => (
-            <div key={stop} className="text-center">
-              <span className="text-[10px] text-on-surface-muted font-mono">{stop}</span>
+      <div className="overflow-x-auto -mx-1 px-1 pb-1">
+        <div className="min-w-[860px] grid gap-1.5">
+          <div className={ROW} aria-hidden="true">
+            <span />
+            {STOPS.map(s => <span key={s} className="text-caption text-on-surface-muted text-center tabular-nums">{s}</span>)}
+          </div>
+          {groups.map((names, gi) => (
+            <div key={gi} className={`grid gap-1.5 ${gi > 0 ? 'pt-3 mt-1.5 border-t border-border' : ''}`}>
+              {names.map(name => (
+                <div key={name} className={ROW}>
+                  <span className="flex flex-col items-start pr-2">
+                    <span className="text-label text-on-surface capitalize">{name}</span>
+                    <button type="button" onClick={() => exportOne(name)}
+                      className={`text-caption text-link hover:underline rounded-radius-sm ${focusRing}`}>
+                      {copied === name ? 'Copied' : format === 'figma' ? 'Download' : 'Copy'}
+                    </button>
+                  </span>
+                  {STOPS.map(s => {
+                    const stop = library[name].stops[s]
+                    const key = `${name}-${s}`
+                    return (
+                      <button key={s} type="button" onClick={() => copy(key, stop.hex)}
+                        aria-label={`${name} ${s}, ${stop.hex}`}
+                        title={`${name}-${s}: ${stop.hex}, ${stop.contrast_white} : 1 on white, ${stop.contrast_black} : 1 on black`}
+                        className={`h-10 rounded-radius-sm ${focusRing}`} style={{ background: stop.hex }}>
+                        {copied === key && <span className="text-caption" style={{ color: stop.contrast_white > stop.contrast_black ? '#FFFFFF' : '#000000' }}>✓</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              ))}
             </div>
-          ))}
-
-          {/* Gray families */}
-          {GRAY_NAMES.filter(n => library[n]).map(name => (
-            <PaletteGridRow
-              key={name} name={name} palette={library[name]}
-              format={format} copiedKey={copiedKey} onCopy={copy}
-            />
-          ))}
-
-          {/* Separator spanning all columns */}
-          <div style={{ gridColumn: '1 / -1', borderTop: '1px solid var(--color-border)' }} />
-
-          {/* Chromatic colors */}
-          {CHROMATIC_NAMES.filter(n => library[n]).map(name => (
-            <PaletteGridRow
-              key={name} name={name} palette={library[name]}
-              format={format} copiedKey={copiedKey} onCopy={copy}
-            />
           ))}
         </div>
       </div>
-    </>
+    </div>
   )
 }

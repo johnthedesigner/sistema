@@ -21,6 +21,7 @@ export function ToolPage({
   children,
   limits,
   request,
+  more,
 }: {
   tool: ToolName
   title: string
@@ -33,6 +34,8 @@ export function ToolPage({
   limits: ReactNode
   /** The request agents send, exactly. */
   request: string
+  /** A further section after the demonstration, such as the palette library. */
+  more?: { id: string; title: string; lead: ReactNode; content: ReactNode }
 }) {
   const users = catalog().plays.filter(p => p.tools.includes(tool)).sort((a, b) => a.title.localeCompare(b.title))
   return (
@@ -74,6 +77,14 @@ export function ToolPage({
         <p className="text-body text-on-surface-muted m-0 mb-8">A demonstration of what the tool does when a play calls it.</p>
         {children}
       </section>
+
+      {more && (
+        <section aria-labelledby={more.id} className={`${container} pt-16 md:pt-24`}>
+          <h2 id={more.id} className="text-heading-md font-serif text-on-surface m-0 mb-2">{more.title}</h2>
+          <p className="text-body text-on-surface-muted m-0 mb-8 max-w-[70ch]">{more.lead}</p>
+          {more.content}
+        </section>
+      )}
 
       <section className={`${container} pt-16 md:pt-24 pb-8`}>
         <div className="grid gap-10 md:grid-cols-2 md:gap-14 border-t border-border pt-12">
