@@ -178,7 +178,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 - **Approval cards**: blue (primary container) with the approval check icon.
 - **Status in results**: a colored dot beside a plain label, never colored text.
 - **Landing pages** (How Sistema works): a centered hero; a timeline of the stages, solid through the stages and dotted past the last, running off the edge; alternating rows of text and image in equal columns with generous space; screenshots of real Sistema pages framed with the featured shadow; comparisons in one raised panel with a "vs" divider.
-- **Tool pages**: controls and a featured result.
+- **Tool pages**: breadcrumbs; the title and lead beside a raised "How Sistema uses it" panel naming the plays that call the tool; a "Try it" demonstration with the controls in a sticky raised panel on the left and the result on the right, starting from something good (library swatches, Sistema's own tokens); then what the tool assumes and the request agents send. The result is the featured item; when it is an outcome, it leads with a heading-size line in Fraunces (a ratio, "2 advisory to look at"). Short choices are a segmented control (the chosen option raised on a hover-tone track); longer ones a grid of options with the chosen one's reason underneath; standards always through the standard picker.
 - **The command palette**; the "For agents" corner button, whose panel holds the plain-text links.
 - **The footer**: the Sistema lockup across the content width, on a solid logo-color background (blue; red or yellow while that shape is hovered), with the divider and the theme switch track one stop darker than the background.
 

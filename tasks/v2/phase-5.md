@@ -69,7 +69,7 @@ From the owner's notes (review section 7), with comparison pages for consequenti
 
 ## Task V5.7: Tool pages
 
-**Status:** in progress.
+**Status:** built, awaiting the owner's approval (2026-11-28). All six pages on `ToolPage` and `DemoLayout`; palette with a live seed ramp and the restyled library; specimen flipping one choice on one large screen; validator and dark mode starting on Sistema's own tokens; tools index descriptions rewritten; raw values in the tool components gone except data colors; the pattern recorded in DESIGN.md and DECISIONS.md.
 
 D46 on all six tools: the shared layout, the standard picker with a line per standard, swatch-led color inputs, how Sistema uses each tool first, and limits stated.
 
