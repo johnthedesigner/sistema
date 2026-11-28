@@ -1,6 +1,14 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+/**
+ * The specimen tool's demonstration (D46): pick a page and a few visual choices,
+ * then flip between the options of one choice on the same screen. Every option
+ * stays loaded, so flipping is instant and the differences are easy to see.
+ */
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { trackToolPage } from '@/lib/analytics/browser'
+import type { Swatch } from '@/lib/tools/swatches'
+import { ColorField, ControlGroup, DemoLayout, Segmented } from '@/components/tools/ToolControls'
 
 type Params = {
   layout: string
@@ -108,15 +116,19 @@ const LAYOUT_OPTIONS = [
 
 const W = 1280
 const H = 900
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
+const selectClass = `w-full h-10 px-3 rounded-radius-md border border-border-strong bg-surface-raised text-body-sm text-on-surface ${focusRing}`
 
 function src(p: Params): string {
-  const q = new URLSearchParams({ ...p, format: 'html' })
-  return `/api/specimen?${q.toString()}`
+  return `/api/specimen?${new URLSearchParams({ ...p, format: 'html' }).toString()}`
 }
 
-function Frame({ url, title, onOpen }: { url: string; title: string; onOpen: () => void }) {
+type Variant = { value: string; label: string; says: string; url: string }
+
+/** The screen at the width of the column, every option stacked and only the chosen one visible. */
+function Stage({ variants, current }: { variants: Variant[]; current: number }) {
   const box = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState(0.5)
+  const [scale, setScale] = useState(0.6)
   useEffect(() => {
     const el = box.current
     if (!el) return
@@ -125,36 +137,22 @@ function Frame({ url, title, onOpen }: { url: string; title: string; onOpen: () 
     return () => ro.disconnect()
   }, [])
   return (
-    <div ref={box} className="group relative w-full overflow-hidden rounded-radius-lg bg-surface-subtle" style={{ height: H * scale }}>
-      <iframe
-        src={url}
-        title={title}
-        loading="lazy"
-        tabIndex={-1}
-        style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: '0 0', border: 0, display: 'block', pointerEvents: 'none' }}
-      />
-      <button
-        onClick={onOpen}
-        aria-label={`Open ${title} full size`}
-        className="absolute inset-0 flex items-end justify-end p-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-      >
-        <span className="rounded-full bg-on-surface px-3 py-1.5 text-[13px] text-surface-raised">Open full size</span>
-      </button>
+    <div ref={box} className="relative w-full overflow-hidden rounded-radius-lg bg-surface" style={{ height: H * scale }}>
+      {variants.map((v, k) => (
+        <iframe key={v.url} src={v.url} title={v.label || 'Specimen'} tabIndex={-1} aria-hidden={k !== current}
+          className="absolute top-0 left-0 block border-0 pointer-events-none"
+          style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: '0 0', visibility: k === current ? 'visible' : 'hidden' }} />
+      ))}
     </div>
   )
 }
 
-type Variant = { label: string; says: string; url: string }
-
-/**
- * Full-size viewer. Every option stays loaded, stacked in the same place, and
- * only the current one is visible, so flipping is instant (no slide or fade)
- * and keeps the scroll position, which makes differences easy to see.
- */
-function Viewer({ variants, start, heading, onClose }: { variants: Variant[]; start: number; heading: string; onClose: () => void }) {
+/** Full size, over the page. Flips keep the scroll position. */
+function Viewer({ variants, start, heading, onPick, onClose }: { variants: Variant[]; start: number; heading: string; onPick: (k: number) => void; onClose: () => void }) {
   const [i, setI] = useState(start)
   const [size, setSize] = useState({ w: 1200, h: 800 })
   const frames = useRef<Array<HTMLIFrameElement | null>>([])
+  const close = useRef<HTMLButtonElement>(null)
   const n = variants.length
 
   const go = (next: number) => {
@@ -165,11 +163,13 @@ function Viewer({ variants, start, heading, onClose }: { variants: Variant[]; st
       frames.current[to]?.contentWindow?.scrollTo(0, y)
     } catch {}
     setI(to)
+    onPick(to)
   }
 
   useEffect(() => {
     const measure = () => setSize({ w: window.innerWidth, h: window.innerHeight })
     measure()
+    close.current?.focus()
     window.addEventListener('resize', measure)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -188,148 +188,117 @@ function Viewer({ variants, start, heading, onClose }: { variants: Variant[]; st
   })
 
   const bar = 64
-  const availW = size.w - 32
-  const scale = Math.min(1, availW / W)
-  const frameH = (size.h - bar - 16) / scale
+  const scale = Math.min(1, (size.w - 32) / W)
+  const btn = `h-8 rounded-radius-md px-3 text-label hover:bg-on-surface-inverse/10 ${focusRing}`
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={heading} className="fixed inset-0 z-[100] flex flex-col" style={{ background: '#0c0c0d' }}>
-      <div className="flex shrink-0 items-center gap-4 px-4 text-[14px] text-white" style={{ height: bar }}>
-        <div className="min-w-0 flex-1 truncate">
-          <span className="text-white/60">{heading}</span>
+    <div role="dialog" aria-modal="true" aria-label={heading} className="fixed inset-0 z-[100] flex flex-col bg-surface-inverse text-on-surface-inverse">
+      <div className="flex shrink-0 items-center gap-4 px-4" style={{ height: bar }}>
+        <p className="min-w-0 flex-1 truncate text-body-sm m-0">
+          <span className="opacity-70">{heading}</span>
           {variants[i].label && <span className="ml-3 font-medium">{variants[i].label}.</span>}
-          {variants[i].says && <span className="ml-1.5 text-white/70">{variants[i].says}</span>}
-        </div>
+          {variants[i].says && <span className="ml-1.5 opacity-80">{variants[i].says}</span>}
+        </p>
         {n > 1 && (
-          <div className="flex items-center gap-1">
-            <button onClick={() => go(i - 1)} className="h-8 rounded-md px-2.5 text-white/80 hover:bg-white/10" aria-label="Previous option">←</button>
+          <div className="hidden md:flex items-center gap-1">
+            <button type="button" onClick={() => go(i - 1)} className={btn} aria-label="Previous option">←</button>
             {variants.map((v, k) => (
-              <button
-                key={v.url}
-                onClick={() => go(k)}
-                aria-pressed={k === i}
-                className={`h-8 rounded-md px-3 ${k === i ? 'bg-white text-black' : 'text-white/80 hover:bg-white/10'}`}
-              >
-                <span className="mr-1.5 text-[11px] opacity-50">{k + 1}</span>{v.label}
+              <button key={v.url} type="button" onClick={() => go(k)} aria-pressed={k === i}
+                className={`${btn} aria-pressed:bg-on-surface-inverse aria-pressed:text-surface-inverse`}>
+                <span className="mr-1.5 text-caption opacity-60">{k + 1}</span>{v.label}
               </button>
             ))}
-            <button onClick={() => go(i + 1)} className="h-8 rounded-md px-2.5 text-white/80 hover:bg-white/10" aria-label="Next option">→</button>
+            <button type="button" onClick={() => go(i + 1)} className={btn} aria-label="Next option">→</button>
           </div>
         )}
-        <button onClick={onClose} className="h-8 rounded-md px-3 text-white/80 hover:bg-white/10">Close <span className="text-white/40">Esc</span></button>
+        <button ref={close} type="button" onClick={onClose} className={btn}>Close <span className="opacity-60">Esc</span></button>
       </div>
-      <div className="relative mx-auto overflow-hidden rounded-[6px]" style={{ width: W * scale, height: size.h - bar - 16 }}>
+      <div className="relative mx-auto overflow-hidden rounded-radius-md" style={{ width: W * scale, height: size.h - bar - 16 }}>
         {variants.map((v, k) => (
-          <iframe
-            key={v.url}
-            ref={el => { frames.current[k] = el }}
-            src={v.url}
-            title={v.label || 'Specimen'}
-            style={{
-              position: 'absolute', top: 0, left: 0, width: W, height: frameH, border: 0,
-              transform: `scale(${scale})`, transformOrigin: '0 0',
-              visibility: k === i ? 'visible' : 'hidden',
-            }}
-          />
+          <iframe key={v.url} ref={el => { frames.current[k] = el }} src={v.url} title={v.label || 'Specimen'}
+            className="absolute top-0 left-0 border-0"
+            style={{ width: W, height: (size.h - bar - 16) / scale, transform: `scale(${scale})`, transformOrigin: '0 0', visibility: k === i ? 'visible' : 'hidden' }} />
         ))}
       </div>
     </div>
   )
 }
 
-export function SpecimenTool() {
-  const [p, setP] = useState<Params>(DEFAULTS)
+export function SpecimenTool({ accents }: { accents: Swatch[] }) {
+  const [p, setP] = useState<Params>({ ...DEFAULTS, accent: accents[0]?.hex ?? DEFAULTS.accent })
   const [compare, setCompare] = useState<keyof Params | ''>('separation')
-  const [open, setOpen] = useState<number | null>(null)
+  const [open, setOpen] = useState(false)
+  const pageId = useId()
+  const compareId = useId()
   const set = (k: keyof Params, v: string) => setP(prev => ({ ...prev, [k]: v }))
+  const valid = /^#[0-9a-fA-F]{6}$/.test(p.accent)
+  const shown = valid ? p : { ...p, accent: DEFAULTS.accent }
 
-  const variants = useMemo(() => {
-    if (!compare) return [{ label: '', says: '', url: src(p) }] as Variant[]
-    const choice = CHOICES.find(c => c.key === compare)!
-    const opts = compare === 'font' ? choice.options.slice(0, 3) : choice.options
-    return opts.map(o => ({ label: o.label, says: o.says, url: src({ ...p, [compare]: o.value }) }))
-  }, [p, compare])
+  useEffect(() => { trackToolPage('specimen', { ...p, compare }) }, [p, compare])
 
-  const apiUrl = src(p).replace('&format=html', '')
+  const choice = CHOICES.find(c => c.key === compare)
+  // The variants change when anything but the compared choice changes, so flipping keeps every frame loaded.
+  const rest = JSON.stringify(compare ? { ...shown, [compare]: '' } : shown)
+  const variants: Variant[] = useMemo(() => {
+    const base = JSON.parse(rest) as Params
+    return choice
+      ? choice.options.map(o => ({ value: o.value, label: o.label, says: o.says, url: src({ ...base, [choice.key]: o.value }) }))
+      : [{ value: '', label: '', says: '', url: src(base) }]
+  }, [choice, rest])
+  const current = choice ? Math.max(0, choice.options.findIndex(o => o.value === p[choice.key])) : 0
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center gap-2 text-[14px]">
-        <span className="text-on-surface-muted mr-1">Page</span>
-        {LAYOUT_OPTIONS.map(l => (
-          <button
-            key={l.value}
-            onClick={() => set('layout', l.value)}
-            aria-pressed={p.layout === l.value}
-            className={`h-8 rounded-full px-3.5 transition-colors ${p.layout === l.value ? 'bg-on-surface text-surface-raised' : 'bg-surface-subtle text-on-surface hover:bg-border'}`}
-          >
-            {l.label}
-          </button>
-        ))}
-      </div>
-      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="flex flex-col gap-1.5 text-[13px] text-on-surface-muted">
-          Brand color
-          <span className="flex items-center gap-2">
-            <input type="color" value={p.accent} onChange={e => set('accent', e.target.value.toUpperCase())} className="h-9 w-10 cursor-pointer rounded-radius-sm border border-border bg-surface-raised p-0.5" />
-            <input value={p.accent} onChange={e => set('accent', e.target.value)} className="h-9 w-full rounded-radius-sm border border-border bg-surface-raised px-2.5 font-mono text-[13px] text-on-surface" />
-          </span>
-        </label>
-        {CHOICES.map(c => (
-          <label key={c.key} className="flex flex-col gap-1.5 text-[13px] text-on-surface-muted">
-            {c.label}
-            <select
-              value={p[c.key]}
-              disabled={compare === c.key}
-              onChange={e => set(c.key, e.target.value)}
-              className="h-9 rounded-radius-sm border border-border bg-surface-raised px-2 text-[14px] text-on-surface disabled:opacity-50"
-            >
-              {c.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+    <DemoLayout
+      controls={
+        <>
+          <ControlGroup label="Page" hint="Pick the one closest to your product." htmlFor={pageId}>
+            <select id={pageId} value={p.layout} onChange={e => set('layout', e.target.value)} className={selectClass}>
+              {LAYOUT_OPTIONS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
             </select>
-          </label>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 text-[14px]">
-        <span className="text-on-surface-muted mr-1">Compare</span>
-        {[{ key: '' as const, label: 'Nothing' }, ...CHOICES.filter(c => c.key !== 'chips').map(c => ({ key: c.key, label: c.label }))].map(c => (
-          <button
-            key={c.key || 'none'}
-            onClick={() => setCompare(c.key)}
-            className={`h-8 rounded-full px-3.5 transition-colors ${compare === c.key ? 'bg-on-surface text-surface-raised' : 'bg-surface-subtle text-on-surface hover:bg-border'}`}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
-
-      <div className={`grid grid-cols-1 gap-6 ${variants.length === 2 ? 'lg:grid-cols-2' : variants.length >= 3 ? 'lg:grid-cols-3' : ''}`}>
-        {variants.map((v, k) => (
-          <figure key={v.url} className="m-0 flex min-w-0 flex-col gap-3">
-            <Frame url={v.url} title={v.label || 'Specimen'} onOpen={() => setOpen(k)} />
-            {v.label && (
-              <figcaption className="text-[14px] leading-snug">
-                <span className="font-medium text-on-surface">{v.label}.</span>{' '}
-                <span className="text-on-surface-muted">{v.says}</span>
-              </figcaption>
+          </ControlGroup>
+          <ColorField label="Brand color" hint="The accent the whole screen is built from." value={p.accent} onChange={v => set('accent', v)} swatches={accents} />
+          {CHOICES.map(c => (
+            <ControlGroup key={c.key} label={c.label}>
+              {c.options.length > 3
+                ? <select aria-label={c.label} value={p[c.key]} onChange={e => set(c.key, e.target.value)} className={selectClass}>
+                    {c.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                : <Segmented full label={c.label} value={p[c.key]} onChange={v => set(c.key, v)} options={c.options} />}
+            </ControlGroup>
+          ))}
+        </>
+      }
+      output={
+        <div className="grid gap-4">
+          <div className="rounded-radius-xl bg-surface-raised shadow-featured p-4 md:p-5 grid gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <label htmlFor={compareId} className="text-label text-on-surface">Compare</label>
+                <select id={compareId} value={compare} onChange={e => setCompare(e.target.value as keyof Params | '')} className={`${selectClass} w-auto`}>
+                  <option value="">Nothing</option>
+                  {CHOICES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
+                </select>
+              </div>
+              <button type="button" onClick={() => setOpen(true)}
+                className={`inline-flex items-center h-control-height-sm px-3 rounded-radius-md border border-border-strong text-label text-on-surface hover:bg-surface-hover ${focusRing}`}>Open full size</button>
+            </div>
+            {choice && (
+              <div className="grid gap-2">
+                <Segmented label={choice.label} value={p[choice.key]} onChange={v => set(choice.key, v)} options={choice.options} />
+                <p className="text-caption text-on-surface-muted m-0">{choice.options[current]?.says || 'Flip between the options; nothing else changes.'}</p>
+              </div>
             )}
-          </figure>
-        ))}
-      </div>
-
-      {open !== null && (
-        <Viewer
-          variants={variants}
-          start={open}
-          heading={compare ? CHOICES.find(c => c.key === compare)!.label : LAYOUT_OPTIONS.find(l => l.value === p.layout)!.label}
-          onClose={() => setOpen(null)}
-        />
-      )}
-
-      <p className="text-[13px] text-on-surface-muted">
-        Click any option to see it full size and flip between options with the arrow keys or number keys. Open <a className="underline" href={src(p)} target="_blank" rel="noreferrer">this page in a new tab</a>, or get the roles as JSON from{' '}
-        <a className="underline break-all" href={apiUrl} target="_blank" rel="noreferrer">the API</a>.
-      </p>
-    </div>
+            <Stage variants={variants} current={current} />
+          </div>
+          <p className="text-caption text-on-surface-muted m-0">
+            Every option stays loaded, so flipping is instant. Full size, the arrow and number keys flip too. Open <a className="text-link" href={src(shown)} target="_blank" rel="noreferrer">this screen in a new tab</a>, or see <a className="text-link" href={src(shown).replace('&format=html', '')} target="_blank" rel="noreferrer">its roles as JSON</a>.
+          </p>
+          {open && (
+            <Viewer variants={variants} start={current} heading={choice?.label ?? LAYOUT_OPTIONS.find(l => l.value === p.layout)!.label}
+              onPick={k => choice && set(choice.key, choice.options[k].value)} onClose={() => setOpen(false)} />
+          )}
+        </div>
+      }
+    />
   )
 }

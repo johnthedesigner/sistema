@@ -15,7 +15,7 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 export function DemoLayout({ controls, output }: { controls: ReactNode; output: ReactNode }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-10 items-start">
-      <div className="lg:sticky lg:top-24 rounded-radius-xl bg-surface-raised p-5 grid gap-6">{controls}</div>
+      <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto rounded-radius-xl bg-surface-raised p-5 grid gap-6">{controls}</div>
       <div className="min-w-0">{output}</div>
     </div>
   )
@@ -27,6 +27,18 @@ export function ControlGroup({ label, hint, htmlFor, children }: { label: string
       {htmlFor ? <label htmlFor={htmlFor} className="block text-label text-on-surface mb-1">{label}</label> : <p className="text-label text-on-surface m-0 mb-1">{label}</p>}
       {hint && <p className="text-caption text-on-surface-muted m-0 mb-2">{hint}</p>}
       <div className={hint ? '' : 'mt-2'}>{children}</div>
+    </div>
+  )
+}
+
+/** A few options in one row, the chosen one raised (export formats, short choices). */
+export function Segmented<T extends string>({ label, value, onChange, options, full }: { label: string; value: T; onChange: (v: T) => void; options: Array<{ value: T; label: string }>; full?: boolean }) {
+  return (
+    <div role="radiogroup" aria-label={label} className={`${full ? 'flex w-full' : 'inline-flex flex-wrap'} p-1 rounded-radius-lg bg-surface-hover`}>
+      {options.map(o => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}
+          className={`${full ? 'flex-1' : ''} h-control-height-sm px-3 rounded-radius-md text-label text-on-surface-muted hover:text-on-surface aria-checked:bg-surface-raised aria-checked:text-on-surface aria-checked:shadow-control ${focusRing}`}>{o.label}</button>
+      ))}
     </div>
   )
 }
