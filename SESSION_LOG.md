@@ -3,9 +3,9 @@
 ## Current State
 
 **Phase:** VF (final review and single merge). Phase 6 approved 2026-11-29. See `docs/v2/ROADMAP.md` section 4, `tasks/v2/phase-vf.md`, and `docs/v2/REVIEW_GUIDE.md`.
-**Branch:** `v2`. All work commits here. Nothing merges to `main` until Task VF.
-**Last completed task:** VF.1 (final checks).
-**Next task:** VF.2, the project files for the v2 structure: AGENTS.md, SESSION_LOG.md, and `docs/META-PLAN.md`.
+**Branch:** `v2` until the merge in VF.4. After it, `main` is production and each phase works on its own branch (`docs/META-PLAN.md`, proposed in VF.2, to confirm in VF.3).
+**Last completed task:** VF.2 (project files for the v2 structure).
+**Next task:** VF.3, the owner review, with `docs/v2/REVIEW_GUIDE.md` as its map. Fixes land on `v2` as `VF` commits.
 **Blockers:** none.
 **Notes:** Preview: https://sistema-git-v2-jtd-604ef502.vercel.app. `v1-baseline` tag marks `main` before v2. Production domain: https://sistema.johnthedesigner.com. Commit messages start with the task ID (`VF.1: ...`), and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses.
 
@@ -24,3 +24,7 @@
 ### 2026-11-29 — VF.1
 
 - Lint, typecheck, 258 tests, the content check at every level, and the build all pass; the one lint warning (command palette results) fixed. 33 behavior checks against the preview pass: `/raw` routes, every tool API's GET example, `/mcp`, the visit ID rewrite, and the three skill downloads. Results are in `docs/v2/REVIEW_GUIDE.md`. A visit ID must be `test-` or `internal-` plus a UUID to be added to links; `smoketest` is ignored by design.
+
+### 2026-11-29 — VF.2
+
+- `docs/META-PLAN.md` rewritten for v2: what Sistema is, where the working files are, how phases, tasks, sessions, checks, and phase ends run, and a proposed branch model for after the merge (a branch per phase, merged at its gate; urgent fixes on short branches). `AGENTS.md`'s top note and work conventions no longer describe the overhaul as in progress.

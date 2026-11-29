@@ -1,6 +1,6 @@
 # AGENTS.md — Sistema
 
-> **v2 overhaul in progress (branch `v2`).** Start every session with `SESSION_LOG.md` "Current State", then `docs/v2/ROADMAP.md` and the current `tasks/v2/phase-N.md`. The plan is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`. This file is updated at the end of each v2 phase (last: V6.3). Next is VF, the final review and merge; `docs/v2/REVIEW_GUIDE.md` is its map.
+> Start every session with `SESSION_LOG.md` "Current State", then the current task in `tasks/v2/phase-N.md`. `docs/META-PLAN.md` says how work is organized and checked; the plan behind Sistema is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`, and decisions are in `docs/v2/decisions.md`. This file is updated at the end of each phase (last: VF.2).
 
 ## What this repository is
 
@@ -32,7 +32,7 @@ src/
 tools/                Scripts with their own package.json
   scrape/             Firecrawl scraper (output to raw-scrape/, gitignored)
   validate/content/   Content checker (rules.ts, model-rules.ts, cli.ts) and the uses lookup (uses.ts)
-docs/v2/              Plan, roadmap, decisions, reviews, retros
+docs/                 META-PLAN.md (how work runs); v2/ holds the plan, decisions, tool APIs, reviews, retros
 tasks/v2/             Phase task files
 _meta/                BACKLOG.md, LICENSE_AUDIT.md, PENDING_SOURCES.md (older v1 files remain for history)
 logs/                 Archived session logs
@@ -127,7 +127,7 @@ Every tool page uses `ToolPage` (`src/components/tools/ToolPage.tsx`): what the 
 Design: `docs/v2/analytics.md` (decision D13). Analytics stores nothing on the visitor's device and visits are never linked (the only stored item is the footer's theme choice, `sistema-theme`). One visit ID lives in memory (`src/lib/analytics/browser.ts`), PostHog is started with it (`persistence: 'memory'`, `person_profiles: 'never'`), and copied prompts carry it as `c`. `src/middleware.ts` sends `agent_fetch` for `/raw` and `/llms.txt`, and rewrites `/raw/...?c=` to `/raw-with-id`, which adds `c` to every Sistema URL. Tool routes send `tool_call` through `trackToolCall` (`src/lib/tools/http.ts`), after the response. The MCP route sends `mcp_call` with the visit ID from its own URL (`/mcp?c=`), which the connect page adds. Server events (`src/lib/analytics/server.ts`) carry no IP; location comes from Vercel headers with `$geoip_disable`. Local builds send nothing unless `ANALYTICS_SEND_IN_DEV=1` (server) or `NEXT_PUBLIC_ANALYTICS_SEND_IN_DEV=1` (browser, at build time). `NEXT_PUBLIC_ANALYTICS_DEBUG=1` turns on PostHog's console logging. PostHog drops browser events from automated browsers (`navigator.webdriver`, or HeadlessChrome in `userAgentData`), so a Playwright check must hide both. Any new agent-facing URL is covered by `withVisitId` only if it starts with the site origin and `/raw` or `/api`. Routes that read files at request time (`/raw-with-id`, the tool APIs) list them in `outputFileTracingIncludes` in `next.config.ts`, with glob keys (`/raw-with-id/**`, not `[...path]`). Without it they work locally and fail on Vercel. Check `.next/server/app/<route>/route.js.nft.json` after a build.
 
 ### Work conventions
-All v2 work commits directly to `v2`, with messages starting with the task ID (`V2.3: ...`). Nothing merges to `main` until VF. There are no outside users, so no redirects or compatibility work. Show consequential visual choices as comparison pages, and check every new page in the browser at desktop and phone width before moving on.
+`main` is production. A phase works on its own branch, committed directly, and merges to `main` at its gate (`docs/META-PLAN.md`). Commit messages start with the task ID (`V7.1: ...`), and a commit runs only after `npm run build:check` passes. There are no outside users yet, so no redirects or compatibility work. Show consequential visual choices as comparison pages, and check every new page in the browser at desktop and phone width before moving on.
 
 ### Firecrawl
 Keep `--limit` at 25 or lower (1 for single pages), scrape subsections separately, and wait 60 seconds between calls. JS-heavy pages need `--wait 2000`. A result under about 80 lines from a content-rich page is a render shell; flag it. Strip everything before the first H1 and the previous and next footer.

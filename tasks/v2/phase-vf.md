@@ -44,11 +44,11 @@
 
 ## Task VF.2: Project files for the v2 structure
 
-**Status:** not started
+**Status:** done (2026-11-29)
 
 Bring `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` up to date for the v2 structure, dropping the "overhaul in progress" framing that applies only while on the branch.
 
-- [ ] Files current
+- [x] Files current (the post-merge branch model is a proposal for VF.3)
 
 ## Task VF.3: Owner review
 

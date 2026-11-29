@@ -132,6 +132,6 @@ A map for the owner's single review of the `v2` branch before it merges to `main
   - every tool's GET example from the `/api` index (contrast, palette, type scale, specimen, validate, dark mode, Figma), and an error that carries an example URL;
   - `/mcp`: initialize, the nine tools, `next_step`, a palette call, and the four prompts;
   - the three skill downloads.
-- [ ] `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` current
+- [x] `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` current (VF.2, 2026-11-29). `docs/META-PLAN.md` proposes the branch model after the merge; confirm it in the review.
 - [ ] Owner review; fixes as `VF` commits
 - [ ] Merged to `main`; production smoke test of `/raw`, `/bundle`, every tool API through GET, and `/mcp`
