@@ -39,7 +39,7 @@ function fakeFigma() {
         const modeId = id('m')
         const c = {
           id: id('VariableCollectionId'), name, modes: [{ modeId, name: 'Mode 1' }], ...plugin(),
-          renameMode(m: string, n: string) { this.modes.find((x: any) => x.modeId === m).name = n },
+          renameMode(m: string, n: string) { this.modes.find((x: any) => x.modeId === m)!.name = n },
           addMode(n: string) { const m = id('m'); this.modes.push({ modeId: m, name: n }); return m },
         }
         collections.push(c)
@@ -106,16 +106,19 @@ describe('scopes', () => {
     expect(scopesByName('color.link', 'COLOR')).toEqual(['TEXT_FILL', 'SHAPE_FILL'])
     expect(scopesByName('color.border-strong', 'COLOR')).toEqual(['STROKE_COLOR'])
     expect(scopesByName('color.surface', 'COLOR')).toBeNull()
+    expect(scopesByName('color.primary-container', 'COLOR')).toBeNull()
+    expect(scopesByName('color.error', 'COLOR')).toEqual(['ALL_FILLS', 'STROKE_COLOR'])
     expect(scopesByName('radius.md', 'FLOAT')).toEqual(['CORNER_RADIUS'])
     expect(scopesByName('space.4', 'FLOAT')).toEqual(['GAP'])
     expect(scopesByName('layout.control-height', 'FLOAT')).toEqual(['WIDTH_HEIGHT'])
     expect(scopesByName('type.body.line-height', 'FLOAT')).toEqual(['LINE_HEIGHT'])
   })
-  it('gives primitives the scopes of the roles that link to them, or none when hidden', () => {
+  it('gives color primitives every color picker, other primitives their group\'s use, or none when hidden', () => {
     const vars = (s: FigmaSetup) => s.steps.flatMap(st => JSON.parse(st.code.slice('const D = '.length, st.code.indexOf(';\n'))).vars)
     const scoped = vars(toFigmaSetup(files))
     const byName = (n: string, list = scoped) => list.find((v: any) => v.n === n)
-    expect(byName('palette/neutral/900').s).toEqual(['ALL_FILLS', 'STROKE_COLOR'])
+    expect(byName('palette/neutral/900').s).toEqual(['ALL_FILLS', 'EFFECT_COLOR', 'STROKE_COLOR'])
+    expect(byName('palette/neutral/50').s).toEqual(byName('palette/neutral/900').s)
     expect(byName('size/base').s).toEqual(['FONT_SIZE'])
     expect(byName('font/sans').s).toEqual(['FONT_FAMILY'])
     expect(byName('space/4').s).toEqual(['GAP'])
@@ -244,6 +247,17 @@ describe('toFigmaSetup', () => {
     const themed = structuredClone(files) as any
     themed['shape.dark.json'] = { shadow: { raised: tok('shadow', [{ offsetX: '0px', offsetY: '2px', blur: '4px', spread: '0px', color: 'rgba(0, 0, 0, 0.4)' }]) } }
     expect(toFigmaSetup(themed).summary.styles).toBe(2)
+  })
+
+  it('reads descriptions back as Figma returns them, with HTML entities', async () => {
+    const setup = toFigmaSetup(files)
+    const f = fakeFigma()
+    await writeAll(f.figma, setup)
+    const v = f.variables.find(x => x.name === 'color/surface')
+    v.description = 'The page&#39;s &amp; &quot;base&quot;'
+    const changed = structuredClone(files) as any
+    changed['color.json'].color.surface.$description = 'The page\'s & "base"'
+    expect((await run(f.figma, toFigmaSetup(changed).check.code)).different).toEqual([])
   })
 
   it('keeps the fingerprint in step with Figma\'s 32-bit values', () => {

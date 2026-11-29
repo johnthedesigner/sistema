@@ -15,6 +15,7 @@
  */
 import { ALIAS_EXTENSION, ALIAS_KEYS, toFigma, toFigmaColor, toPx, type FigmaNote, type FigmaOptions } from './figma'
 import { readTokenFiles, resolve, withMode } from './tokens'
+import { toFigmaSpecimen, type SpecimenStep } from './figma-specimen'
 
 export const NAMESPACE = 'sistema'
 /** `use_figma` takes at most 50,000 characters of code; steps stay well under. */
@@ -24,8 +25,9 @@ export type PrimitiveScopes = 'scoped' | 'hidden'
 
 export interface SetupOptions extends FigmaOptions {
   /**
-   * How primitives appear in Figma's variable pickers. `scoped` (default): where the roles that use
-   * them appear, or by type. `hidden`: in no picker, so designers pick roles. The person chooses.
+   * How primitives appear in Figma's variable pickers. `scoped` (default): colors in every fill,
+   * stroke, and effect picker; other primitives where the roles that use their group appear, or by
+   * name. `hidden`: in no picker, so designers pick roles. The person chooses.
    */
   primitives?: PrimitiveScopes
   /** Take over variables, collections, and styles with Sistema's names that Sistema didn't create (for example from the file import). */
@@ -77,6 +79,8 @@ export interface FigmaSetup {
   styles?: SetupStep
   /** Deletes the variables Sistema created whose tokens are gone. Run only after the person agrees. */
   remove: SetupStep
+  /** Specimen pages that use the variables: run after the steps (and styles), one page per call. */
+  specimen: SpecimenStep[]
   not_carried: FigmaNote[]
   converted: FigmaNote[]
   errors: Array<{ file: string; message: string }>
@@ -98,7 +102,9 @@ export function scopesByName(name: string, type: FigmaType): string[] | null {
     if (/^on-|(^|-)(text|link)($|-)|^link/.test(last)) return ['TEXT_FILL', 'SHAPE_FILL']
     if (/border|outline|divider|stroke|ring/.test(last)) return ['STROKE_COLOR']
     if (/shadow/.test(last)) return ['EFFECT_COLOR']
-    return null
+    // Backgrounds are fills. Anything else (primary, status, brand colors) serves text, icons, fills, and edges.
+    if (/surface|container|background|^bg|hover|selected|highlight|footer|section|wash|subtle|scrim|overlay/.test(last)) return null
+    return ['ALL_FILLS', 'STROKE_COLOR']
   }
   if (type === 'FLOAT') {
     const words = parts.join('-')
@@ -229,13 +235,28 @@ export function toFigmaSetup(files: Record<string, unknown>, opts: SetupOptions 
       usedBy.set(k, set)
     }
   }
+  const group = (v: SetupVariable) => `${v.c}|${v.n.split('/').slice(0, -1).join('/')}`
+  const groupUse = new Map<string, Set<string>>()
+  for (const v of vars) {
+    const used = usedBy.get(key(v.c, v.n))
+    if (!used) continue
+    const set = groupUse.get(group(v)) ?? new Set<string>()
+    for (const s of used) set.add(s)
+    groupUse.set(group(v), set)
+  }
   for (const v of vars) {
     if (collections[v.c].name !== 'Primitives') continue
     if (primitivesHidden) {
       v.s = []
       continue
     }
-    const used = usedBy.get(key(v.c, v.n))
+    // A color primitive can serve any role, and a ramp shows the same in every picker.
+    if (v.t === 'COLOR') {
+      v.s = fallbackScopes('COLOR', true)
+      continue
+    }
+    // Other primitives take the scopes of their whole group (all of size.*), so a scale has no gaps.
+    const used = groupUse.get(group(v))
     v.s = normalizeScopes(used && !used.has('ALL_SCOPES') ? used : scopesByName(v.k, v.t) ?? fallbackScopes(v.t, true))
   }
 
@@ -296,6 +317,7 @@ export function toFigmaSetup(files: Record<string, unknown>, opts: SetupOptions 
     check: { name: 'check', does: 'Reads every variable back and returns the ones that differ from the tokens. Changes nothing.', code: stepCode({ op: 'check', vars: prints }) },
     ...(shadows.styles.length ? { styles: { name: 'styles', does: `Creates or updates ${shadows.styles.length} effect styles for the shadow tokens.`, code: stepCode({ op: 'styles', styles: shadows.styles }) } } : {}),
     remove: { name: 'remove', does: 'Deletes variables Sistema created whose tokens no longer exist. Run only after the person agrees.', code: stepCode({ op: 'remove', keys }) },
+    specimen: toFigmaSpecimen(files, opts),
     not_carried: exp.not_carried,
     converted: [...exp.converted, ...shadows.notes],
     errors: exp.errors,
@@ -425,7 +447,9 @@ const valText = (x) => {
   if (typeof x === 'number') return String(milli(x));
   return JSON.stringify(x);
 };
-const print = (v, ci) => fnv([v.resolvedType, C[ci].modes.map(m => valText(v.valuesByMode[m])).join(';'), v.scopes.slice().sort().join(','), (v.codeSyntax && v.codeSyntax.WEB) || '', v.description].join('|'));
+// Figma returns some characters in descriptions as HTML entities (an apostrophe as &#39;).
+const decode = (s) => String(s || '').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const print = (v, ci) => fnv([v.resolvedType, C[ci].modes.map(m => valText(v.valuesByMode[m])).join(';'), v.scopes.slice().sort().join(','), (v.codeSyntax && v.codeSyntax.WEB) || '', decode(v.description)].join('|'));
 
 if (D.op === 'plan') {
   const plan = { create: 0, update: 0, rename: [], conflicts: [] };
