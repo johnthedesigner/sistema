@@ -59,7 +59,7 @@ One task per session, or one clearly bounded part of one.
 
 1. The agent reads `SESSION_LOG.md` "Current State", then the task in the current task file, then whatever the task cites. It works from the files, not from memory of the plan.
 2. It does the task.
-3. It runs the checks below, commits with the task ID, and pushes.
+3. It runs the checks below and commits with the task ID. It pushes only when a preview or production is needed: a smoke test, the owner's review, or a gate. Each push is a Vercel build, and `vercel.json` skips builds for pushes that change only working records (`docs/`, `tasks/`, `logs/`, `_meta/`, `SESSION_LOG.md`, `AGENTS.md`). After a push, it checks that CI passed on that commit.
 4. It updates `SESSION_LOG.md` and ticks the task's boxes.
 5. It reports what was done and what it found, and asks to proceed. The owner approves the next task ("Approved, proceed to V7.2").
 
