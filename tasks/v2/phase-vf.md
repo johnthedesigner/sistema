@@ -34,13 +34,13 @@
 
 ## Task VF.1: Final checks
 
-**Status:** not started
+**Status:** done (2026-11-29)
 
 - Finish `docs/v2/REVIEW_GUIDE.md`: the open items as they stand, and the check results.
 - Run lint, the content check, tests, and the build on `v2`.
 - Smoke-test the Vercel preview: `/raw` and `/bundle`, every tool API through GET (from the `/api` index examples), `/mcp`, and a skill download.
 
-- [ ] Every check passes, with results in the review guide
+- [x] Every check passes, with results in the review guide (33 preview checks; one lint warning fixed)
 
 ## Task VF.2: Project files for the v2 structure
 

@@ -124,8 +124,14 @@ A map for the owner's single review of the `v2` branch before it merges to `main
 
 ## Final checks (VF fills these in)
 
-- [ ] Lint, content check, tests, and build on `v2`
-- [ ] Behavior tests against the Vercel preview
+- [x] Lint, content check, tests, and build on `v2` (VF.1, 2026-11-29): lint clean after one fix (the command palette's results memoized), typecheck clean, 258 tests in 27 files, 0 content violations at every level, build and output checks pass.
+- [x] Behavior tests against the Vercel preview (VF.1, 2026-11-29), 33 checks, all passing:
+  - `/llms.txt`, `/raw/agents`, and each workflow's starter and full text (`/raw/workflows/<id>/full`), with no placeholder left and the firmer outline text in `start` and `patterns`;
+  - a play, two guides (the Figma section, the AI guide's credits), rules, opinions, sources, the `sistema.json` schema, and the DESIGN.md page;
+  - the visit ID added to every Sistema link when `c` is a valid ID;
+  - every tool's GET example from the `/api` index (contrast, palette, type scale, specimen, validate, dark mode, Figma), and an error that carries an example URL;
+  - `/mcp`: initialize, the nine tools, `next_step`, a palette call, and the four prompts;
+  - the three skill downloads.
 - [ ] `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` current
 - [ ] Owner review; fixes as `VF` commits
 - [ ] Merged to `main`; production smoke test of `/raw`, `/bundle`, every tool API through GET, and `/mcp`
