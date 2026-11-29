@@ -112,7 +112,7 @@ export function TypeScaleCalculator() {
                   <span className="font-mono text-on-surface">{s.name}</span> · {s.px}px · {s.line_height}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-on-surface truncate" style={{ fontSize: `${s.px}px`, lineHeight: s.line_height }}>Firm foundations</span>
+                  <span className="block text-on-surface truncate" style={{ fontSize: `${s.px}px`, lineHeight: s.line_height }}>Solid foundations</span>
                   {s.notes && <span className="block text-caption text-on-surface-muted mt-1">{s.notes.join(' ')}</span>}
                 </span>
               </div>

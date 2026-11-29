@@ -8,10 +8,10 @@ import { AgentNote, ArrowRight } from '@/components/site/ui'
 import { catalog } from '@/lib/content/site'
 
 export const metadata: Metadata = {
-  title: 'Sistema: firm foundations for design and code',
+  title: 'Sistema: solid foundations for design and code',
   description: 'Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage, grounded in principles from established design systems, standards, and research.',
   openGraph: {
-    title: 'Sistema: firm foundations for design and code',
+    title: 'Sistema: solid foundations for design and code',
     description: 'Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage, grounded in principles from established design systems, standards, and research.',
   },
 }
@@ -64,7 +64,7 @@ export default function Home() {
 
       <section className={`${section} pt-6 md:pt-10 pb-16 md:pb-24`}>
         <h1 className="text-heading-xl md:text-display font-heading text-on-surface m-0 mx-auto max-w-[16ch] text-center">
-          Firm foundations for design &amp; code.
+          Solid foundations for design &amp; code.
         </h1>
         <p className="text-body-lg text-on-surface-muted mt-5 mb-0 mx-auto max-w-[62ch] text-center">
           Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage. Every decision is written down with its reason, so nothing is lost between sessions, and the work that follows, by hand or with AI, stays on course as the product grows.

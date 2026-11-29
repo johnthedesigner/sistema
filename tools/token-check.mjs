@@ -17,7 +17,7 @@ export function buildTokenCheck({ base, dark, sistema }) {
   const swatches = roles.map(r => `<tr><td><span class="sw" style="background:var(--color-${r})"></span><code>${r}</code></td><td>${ref(src[r].$value)}</td><td>${srcDark[r] ? ref(srcDark[r].$value) : 'same'}</td><td class="m">${esc(src[r].$description ?? '')}${notes[r] ? `<br><b>${esc(notes[r])}</b>` : ''}</td></tr>`).join('')
   const types = Object.keys(base).filter(k => k.startsWith('type.')).map(k => {
     const r = k.slice(5); const v = base[k].value
-    return `<div class="trow"><div class="m">${r}<br>${v.fontSize} · ${v.fontWeight} · ${v.lineHeight}</div><div style="font-family:var(--type-${r}-family);font-size:var(--type-${r}-size);font-weight:var(--type-${r}-weight);line-height:var(--type-${r}-line-height);letter-spacing:var(--type-${r}-tracking)">Firm foundations for AI-built apps</div></div>`
+    return `<div class="trow"><div class="m">${r}<br>${v.fontSize} · ${v.fontWeight} · ${v.lineHeight}</div><div style="font-family:var(--type-${r}-family);font-size:var(--type-${r}-size);font-weight:var(--type-${r}-weight);line-height:var(--type-${r}-line-height);letter-spacing:var(--type-${r}-tracking)">Solid foundations for design and code</div></div>`
   }).join('')
   const radii = Object.keys(base).filter(k => k.startsWith('radius.')).map(k => `<div class="rad"><div style="border-radius:var(--radius-${k.slice(7)})"></div><span>${k.slice(7)} · ${base[k].value}</span></div>`).join('')
   const shadows = Object.keys(base).filter(k => k.startsWith('shadow.')).map(k => `<div class="shd" style="box-shadow:var(--shadow-${k.slice(7)})">${k.slice(7)}</div>`).join('')
