@@ -146,3 +146,10 @@ Approved by the owner, with:
 - Cross-collection links work by name once the target collection carries the name the link gives (Primitives).
 
 Still open: which spelling of the alias keys Figma reads (both are written), and whether it reads descriptions.
+
+## 2026-11-29 — Figma setup through Figma's MCP server (V7.1)
+
+| # | Decision | Detail |
+|---|---|---|
+| D48 | Direct Figma setup is its own play, and Sistema ships the setup code | When Figma's MCP server is connected, a new play sets up the person's Figma file directly; the import files (D47) stay the path without it. The token pipeline's Figma step hands off to the play, and the play can be rerun alone after token changes. Figma's server writes through `use_figma`, which runs Plugin API code in the file; Sistema generates that code from the same `toFigma` result as the import files, tested like the other tools, and the agent sends it in steps. Collections and modes are named directly, links between collections use the variables themselves (`createVariableAlias`), so the "name it Primitives" step goes away. Reruns match variables by name and update them; what Sistema created is marked (shared plugin data), so it never changes or deletes anyone else's variables. `sistema.json` records the Figma file link. To confirm in V7.2: the calls work through `use_figma`, marks persist, descriptions, scopes, and code syntax are set, and a rerun adds nothing. Owner, 2026-11-29. |
+

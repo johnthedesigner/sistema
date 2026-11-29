@@ -35,7 +35,7 @@ Site search listed four of the seven tools under old names. It also matched only
 
 ## Task V7.1: Figma's MCP tools
 
-**Status:** not started
+**Status:** done (2026-11-29). D48.
 
 Bring Figma's MCP server documentation through source intake (AGENTS.md "Bringing in a new source"). Cover its tool reference, writing to the canvas, and the setup page for Claude Code. Record, from Figma's pages:
 
@@ -47,8 +47,8 @@ Bring Figma's MCP server documentation through source intake (AGENTS.md "Bringin
 
 Write the reference notes, update the `figma` entry in `sources.yaml`, and record the route in `docs/v2/decisions.md`. Decide between a new play and a branch of `tokens.pipeline` step 9, and say what `sistema.json` must record (for example the Figma file link).
 
-- [ ] Reference notes and `sources.yaml` updated from Figma's own pages
-- [ ] Route decided with the owner and recorded
+- [x] Reference notes and `sources.yaml` updated from Figma's own pages (`reference/design-systems/figma/guidance/agents/mcp-tools` and `plugin-api-variables`)
+- [x] Route decided with the owner and recorded: its own play, with setup code Sistema generates from `toFigma` (D48)
 
 ## Task V7.2: A trial in the owner's Figma
 
