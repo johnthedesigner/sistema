@@ -7,7 +7,7 @@
 **Last completed task:** V7.1 (Figma's MCP tools; D48).
 **Next task:** V7.2, a trial of the setup calls in a draft file in the owner's Figma account (the owner connects Figma's MCP server).
 **Blockers:** none.
-**Notes:** Production: https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push. Push only when a preview or production is needed; `vercel.json` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses.
+**Notes:** `v7` is local only (nothing pushed since VF.4); push when a preview or the gate needs it. Production: https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push. Push only when a preview or production is needed; `vercel.json` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses.
 
 ---
 
@@ -45,4 +45,6 @@
 - `tasks/v2/phase-7.md` written: Figma setup through Figma's MCP server (V7.1 to V7.6), with V7.0 done.
 - V7.0: site search listed four of seven tools under old names and matched only whole phrases ("palette generator" found nothing). The tool list now lives in `src/lib/tools/pages.ts` for the tools page and search; multi-word queries match word by word. 262 tests.
 - V7.0 follow-ups (owner): search results show the kind's icon badge and a colored kind badge right after the title, colored by site section (Get started blue, Plays red, Guides green, Tools yellow, Reference purple; purple ramp from the palette library); wider overlay.
+- V7.0 follow-up (owner): when a choice changes the prompt, the box flashes yellow and the changed words get a `highlight` mark; the prompt box grows with its text (fixes long prompts cut to one line on phones).
+- Figma's remote MCP server added to Claude Code for this project (`claude mcp add --transport http figma https://mcp.figma.com/mcp`, local scope); the owner signs in through `/mcp`. The claude.ai Figma connector returned "Server not found"; use the plain `figma` server.
 - V7.1: notes on Figma's MCP tools and the Plugin API for variables. Writing goes through `use_figma`, which runs Plugin API code. D48: its own play, with setup code Sistema generates from `toFigma`.
