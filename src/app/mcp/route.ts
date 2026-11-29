@@ -204,6 +204,7 @@ const handler = createMcpHandler(
           files: z.string().optional().describe('color.json and palette.json, as a JSON object of file name to file contents'),
           roles: z.string().optional().describe('Instead of files: a JSON object of role to light ramp stop, such as {"surface": "neutral.50", "on-surface": "neutral.850"}'),
           colors: z.string().optional().describe('With roles: a JSON object of ramp name to seed color, such as {"neutral": "#6B7280"}'),
+          surfaces: z.string().optional().describe('For roles named another way: a JSON object of role to Sistema surface name, such as {"bg-card": "surface-raised"}'),
           standard: z.string().optional(),
         }),
       },

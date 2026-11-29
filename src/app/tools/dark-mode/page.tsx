@@ -20,8 +20,8 @@ export default function DarkModePage() {
       how={<>The color scheme play sends the light theme’s color.json and the palette it points to. It writes the proposed color.dark.json, moves any failing pair to the nearest stop that passes, and shows the person both themes, following <Link href="/guides/color/architecture#stops-in-a-dark-theme" className="text-link">the color guide</Link>.</>}
       limits={
         <>
-          <p className="m-0">It reads a light theme built on ramps: roles that point to stops from 50 to 950 in steps of 50, named with Sistema’s roles. Values not on a ramp are kept as they are, so choose those by hand.</p>
-          <p className="m-0">Surfaces step only for Sistema’s surface names (surface, surface-raised, and so on); every other role mirrors. A stop the ramp doesn’t have gets no value or check.</p>
+          <p className="m-0">It maps a light theme built on ramps: roles that point to stops, on Sistema’s 19-stop ramps or 11-stop ones like Tailwind’s, as strings or DTCG color objects. A stop the ramp doesn’t have takes the nearest one it has, and the notes say which. When most roles are fixed colors, it says so and stops: there’s nothing to step.</p>
+          <p className="m-0">Surfaces step for Sistema’s surface names. Roles named another way mirror like text unless the request says which surface each one is (<code className="font-mono text-code">{'"surfaces": {"bg-card": "surface-raised"}'}</code>). Values not on a ramp are kept as they are, so choose those by hand.</p>
           <p className="m-0">It’s a starting point. The numbers say what passes; which of the passing stops looks right is still a choice made by eye.</p>
         </>
       }

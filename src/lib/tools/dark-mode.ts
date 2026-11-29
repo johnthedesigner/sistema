@@ -11,7 +11,7 @@ import { parseColor } from '@/lib/color'
 import { generatePalettes } from '@/lib/palette'
 import { checkPair, contrastRules, type PairResult, type Purpose } from './contrast'
 import { rolePairs } from './pairs'
-import { flatten } from './tokens'
+import { colorText, flatten } from './tokens'
 
 /** Dark surface stops (color.dark.surface-steps; the guide's table for hover, selected, and menu highlights). */
 export const DARK_SURFACE_STEPS: Record<string, number> = {
@@ -74,7 +74,7 @@ export interface DarkModeResult {
   notes: string[]
 }
 
-type Hexes = (r: Ref) => string | undefined
+type Hexes = ((r: Ref) => string | undefined) & { stops?: (ramp: string) => number[] }
 
 /** Hex values for ramp stops, from a DTCG palette file or from seeds through the palette tool. */
 export function hexSource(palette: unknown, colors: Record<string, string> | undefined): Hexes {
@@ -82,9 +82,11 @@ export function hexSource(palette: unknown, colors: Record<string, string> | und
   const byPath = new Map<string, string>()
   if (palette && typeof palette === 'object') {
     for (const t of flatten(palette, 'palette.json')) {
-      if (typeof t.value === 'string') byPath.set(t.name, t.value)
+      const c = colorText(t.value)
+      if (!c.ok) continue
+      byPath.set(t.name, c.text)
       const m = t.name.match(/(?:^|\.)([a-z][a-z0-9-]*)\.(\d{2,3})$/i)
-      if (m && typeof t.value === 'string') table.set(`${m[1]}.${Number(m[2])}`, t.value)
+      if (m) table.set(`${m[1]}.${Number(m[2])}`, c.text)
     }
   }
   if (colors) {
@@ -92,7 +94,7 @@ export function hexSource(palette: unknown, colors: Record<string, string> | und
       for (const [stop, s] of Object.entries(result.stops)) if (!table.has(`${ramp}.${Number(stop)}`)) table.set(`${ramp}.${Number(stop)}`, s.hex)
     }
   }
-  return r => {
+  const lookup: Hexes = r => {
     if (r === 'white') return '#FFFFFF'
     if (r === 'black') return '#000000'
     if ('fixed' in r) {
@@ -103,26 +105,39 @@ export function hexSource(palette: unknown, colors: Record<string, string> | und
     }
     return table.get(`${r.ramp}.${r.stop}`)
   }
+  lookup.stops = ramp => [...table.keys()].filter(k => k.startsWith(`${ramp}.`)).map(k => Number(k.slice(ramp.length + 1))).sort((a, b) => a - b)
+  return lookup
+}
+
+/** The stop a ramp has nearest to the one asked for; on a tie, the lighter one. */
+export function nearestStop(stops: number[], want: number): number | undefined {
+  let best: number | undefined
+  for (const s of stops) if (best === undefined || Math.abs(s - want) < Math.abs(best - want) || (Math.abs(s - want) === Math.abs(best - want) && s < best)) best = s
+  return best
 }
 
 const mirror = (r: Ref): Ref => (r === 'white' ? 'black' : r === 'black' ? 'white' : isStop(r) ? { ramp: r.ramp, stop: 1000 - r.stop } : r)
 
 export function mapDarkMode(
   input: Record<string, Ref>,
-  opts: { hex: Hexes; standard: string; level: string; paths?: Record<string, string | undefined> },
+  opts: { hex: Hexes; standard: string; level: string; paths?: Record<string, string | undefined>; surfaces?: Record<string, string> },
 ): DarkModeResult {
   const notes: string[] = []
-  const surfaceRef = input.surface
-  const surfaceRamp = surfaceRef && isStop(surfaceRef) ? surfaceRef.ramp : 'neutral'
+  /** The Sistema surface a role plays: its own name, or what the caller's surfaces map says. */
+  const surfaceOf = (role: string) => (role in DARK_SURFACE_STEPS ? role : opts.surfaces?.[role])
+  // White surfaces step on the ramp of the page surface, or of any surface that's on a ramp.
+  const surfaceRoles = Object.keys(input).filter(r => surfaceOf(r))
+  const onRamp = [...surfaceRoles.filter(r => surfaceOf(r) === 'surface'), ...surfaceRoles].map(r => input[r]).find(isStop)
+  const surfaceRamp = onRamp ? onRamp.ramp : 'neutral'
   const dark: Record<string, Ref> = {}
   const how: Record<string, DarkRole['how']> = {}
   for (const [role, ref] of Object.entries(input)) {
     if (typeof ref !== 'string' && 'fixed' in ref) {
       dark[role] = ref
       how[role] = 'kept (not on a ramp)'
-    } else if (role in DARK_SURFACE_STEPS) {
+    } else if (surfaceOf(role)) {
       const ramp = isStop(ref) ? ref.ramp : surfaceRamp
-      dark[role] = { ramp, stop: DARK_SURFACE_STEPS[role] }
+      dark[role] = { ramp, stop: DARK_SURFACE_STEPS[surfaceOf(role)!] }
       how[role] = 'surface step'
     } else if (KEEPS_STOP.test(role)) {
       dark[role] = ref
@@ -132,6 +147,20 @@ export function mapDarkMode(
       how[role] = 'mirrored'
     }
   }
+
+  // A stop the ramp doesn't have (an 11-stop ramp has no 850) takes the nearest one it has.
+  const moved: string[] = []
+  for (const role of Object.keys(dark)) {
+    const r = dark[role]
+    if (!isStop(r) || opts.hex(r) || !opts.hex.stops) continue
+    const near = nearestStop(opts.hex.stops(r.ramp), r.stop)
+    if (near === undefined) continue
+    moved.push(`${role} (${r.ramp}.${r.stop} → ${near})`)
+    dark[role] = { ramp: r.ramp, stop: near }
+  }
+  if (moved.length) notes.push(`Some stops aren't on their ramp, so the nearest stop it has was used: ${moved.join(', ')}. Check these by eye; two roles may now share a stop.`)
+  const unfamiliar = Object.keys(input).filter(r => how[r] === 'mirrored' && !/^(on-|border|primary|secondary|tertiary|error|warning|success|info|link|focus|accent)/.test(r))
+  if (unfamiliar.length) notes.push(`These roles aren't Sistema's names, so they were mirrored like text: ${unfamiliar.slice(0, 8).join(', ')}${unfamiliar.length > 8 ? ', …' : ''}. If any is a surface (a page, panel, or menu background), send "surfaces" mapping it to Sistema's surface name, such as {"bg-card": "surface-raised"}.`)
 
   // Aliases in the same shape the light roles used, so the file drops into the project.
   const prefix = Object.values(opts.paths ?? {}).map(p => p?.match(/^(.*)\.[a-z][a-z0-9-]*\.\d{2,3}$/i)?.[1]).find(Boolean) ?? 'palette'

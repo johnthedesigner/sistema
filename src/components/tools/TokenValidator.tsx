@@ -13,6 +13,8 @@ interface Check {
   pass: boolean
   message: string
   items?: string[]
+  skipped?: boolean
+  looked_at?: string[]
 }
 interface Result {
   error?: string
@@ -21,7 +23,8 @@ interface Result {
   level: string
   themes: string[]
   tokens: number
-  summary: { blocking_failures: number; advisory_failures: number; passed: number }
+  shape: { colors: string; notes: string[] }
+  summary: { blocking_failures: number; advisory_failures: number; passed: number; not_checked: number }
   checks: Check[]
 }
 
@@ -50,7 +53,8 @@ export function TokenValidator({ example, standards }: { example: TokenFiles; st
   }, [files, standard])
 
   const failing = result?.checks?.filter(c => !c.pass) ?? []
-  const passing = result?.checks?.filter(c => c.pass) ?? []
+  const passing = result?.checks?.filter(c => c.pass && !c.skipped) ?? []
+  const skipped = result?.checks?.filter(c => c.skipped) ?? []
   return (
     <DemoLayout
       controls={
@@ -74,12 +78,25 @@ export function TokenValidator({ example, standards }: { example: TokenFiles; st
                 {result.details && <ul className="m-0 mt-2 pl-5 text-body-sm">{result.details.map(d => <li key={d}>{d}</li>)}</ul>}
               </div>
             )}
+            {result && !result.error && result.shape.notes.length > 0 && (
+              <ul className="m-0 mt-4 pl-5 space-y-1 text-body-sm text-on-surface">
+                {result.shape.notes.map(n => <li key={n}>{n}</li>)}
+              </ul>
+            )}
             {result && !result.error && failing.length > 0 && (
               <ul className="list-none m-0 mt-5 p-0 divide-y divide-border">
                 {failing.map((c, i) => <li key={i} className="py-4"><CheckRow c={c} /></li>)}
               </ul>
             )}
           </div>
+          {skipped.length > 0 && (
+            <div className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
+              <p className="text-label text-on-surface m-0 mb-2">{skipped.length} not checked</p>
+              <ul className="list-none m-0 p-0 grid gap-1">
+                {skipped.map((c, i) => <li key={i}><CheckRow c={c} quiet /></li>)}
+              </ul>
+            </div>
+          )}
           {passing.length > 0 && (
             <div className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
               <p className="text-label text-on-surface m-0 mb-2">{passing.length} checks pass</p>
@@ -107,8 +124,8 @@ function Headline({ r }: { r: Result }) {
 }
 
 function CheckRow({ c, quiet }: { c: Check; quiet?: boolean }) {
-  const dot = c.pass ? 'bg-success' : c.severity === 'blocking' ? 'bg-error' : 'bg-warning'
-  const label = c.pass ? 'Pass' : c.severity === 'blocking' ? 'Blocking' : 'Advisory'
+  const dot = c.skipped ? 'bg-on-surface-faint' : c.pass ? 'bg-success' : c.severity === 'blocking' ? 'bg-error' : 'bg-warning'
+  const label = c.skipped ? 'Skipped' : c.pass ? 'Pass' : c.severity === 'blocking' ? 'Blocking' : 'Advisory'
   return (
     <div className={quiet ? 'py-0.5' : ''}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -116,6 +133,9 @@ function CheckRow({ c, quiet }: { c: Check; quiet?: boolean }) {
         <span className={quiet ? 'text-body-sm text-on-surface-muted' : 'text-body text-on-surface'}>{c.message}</span>
         <code className="font-mono text-caption text-on-surface-faint">{c.rule}</code>
       </div>
+      {c.looked_at && c.looked_at.length > 0 && (
+        <p className="text-caption text-on-surface-faint m-0 mt-0.5 pl-5 break-words">Looked at {c.looked_at.length > 6 ? `${c.looked_at.slice(0, 6).join(', ')}, and ${c.looked_at.length - 6} more` : c.looked_at.join(', ')}.</p>
+      )}
       {c.items && c.items.length > 0 && (
         <ul className="m-0 mt-2 pl-5 text-body-sm text-on-surface-muted space-y-1 break-words">
           {c.items.slice(0, 40).map(item => <li key={item}>{item}</li>)}

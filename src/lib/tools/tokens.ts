@@ -3,6 +3,7 @@
  * and dark mode mapping. Files are keyed by name: `color.json` holds defaults,
  * and `color.dark.json` holds the dark mode's overrides (tokens.modes.overrides-only).
  */
+import { formatHex, toGamut, type Color } from 'culori'
 
 export interface Token {
   name: string
@@ -54,7 +55,7 @@ export interface TokenSet {
 export function readTokenFiles(files: Record<string, unknown>): TokenSet {
   const set: TokenSet = { base: new Map(), modes: {}, errors: [] }
   for (const [path, raw] of Object.entries(files)) {
-    const file = path.split('/').pop() ?? path
+    const file = path.split('/').slice(-2).join('/')
     let tree = raw
     if (typeof raw === 'string') {
       try {
@@ -69,7 +70,10 @@ export function readTokenFiles(files: Record<string, unknown>): TokenSet {
       continue
     }
     const parts = file.replace(/\.json$/, '').split('.')
-    const mode = parts.length > 1 ? parts[parts.length - 1] : undefined
+    // A mode comes from the file name (color.dark.json) or from a folder named for one (dark/color.json); light is the default.
+    const folder = path.split('/').slice(-2, -1)[0]?.toLowerCase()
+    const fromFolder = folder && modeKind(folder) !== 'other' && folder !== 'light' ? folder : undefined
+    const mode = parts.length > 1 ? parts[parts.length - 1] : fromFolder
     const target = mode ? (set.modes[mode] ??= { kind: modeKind(mode), files: [], tokens: new Map() }) : undefined
     if (target) target.files.push(file)
     for (const t of flatten(tree, file)) {
@@ -141,3 +145,63 @@ export function rampStop(name: string, tokens: TokenMap): { ramp: string; stop: 
 /** Color role names in a token map: "color.on-surface" -> "on-surface". */
 export const colorRoles = (tokens: TokenMap): string[] =>
   [...tokens.values()].filter(t => t.type === 'color' && /^color\.[a-z0-9-]+$/.test(t.name)).map(t => t.name.slice('color.'.length))
+
+// ─── DTCG color values ──────────────────────────────────────────────────────
+
+/**
+ * The DTCG color spaces (Design Tokens Color Module 2025.10, section 4.2), each as a
+ * culori color from its components. hsl and hwb percentages are 0 to 100 in DTCG and
+ * 0 to 1 in culori; lab and lch lightness is 0 to 100 in both.
+ */
+const SPACES: Record<string, (c: number[]) => Color> = {
+  srgb: ([r, g, b]) => ({ mode: 'rgb', r, g, b }),
+  'srgb-linear': ([r, g, b]) => ({ mode: 'lrgb', r, g, b }),
+  hsl: ([h, s, l]) => ({ mode: 'hsl', h, s: s / 100, l: l / 100 }),
+  hwb: ([h, w, b]) => ({ mode: 'hwb', h, w: w / 100, b: b / 100 }),
+  lab: ([l, a, b]) => ({ mode: 'lab', l, a, b }),
+  lch: ([l, c, h]) => ({ mode: 'lch', l, c, h }),
+  oklab: ([l, a, b]) => ({ mode: 'oklab', l, a, b }),
+  oklch: ([l, c, h]) => ({ mode: 'oklch', l, c, h }),
+  'display-p3': ([r, g, b]) => ({ mode: 'p3', r, g, b }),
+  'a98-rgb': ([r, g, b]) => ({ mode: 'a98', r, g, b }),
+  'prophoto-rgb': ([r, g, b]) => ({ mode: 'prophoto', r, g, b }),
+  rec2020: ([r, g, b]) => ({ mode: 'rec2020', r, g, b }),
+  'xyz-d65': ([x, y, z]) => ({ mode: 'xyz65', x, y, z }),
+  'xyz-d50': ([x, y, z]) => ({ mode: 'xyz50', x, y, z }),
+}
+export const DTCG_COLOR_SPACES = Object.keys(SPACES)
+const intoSrgb = toGamut('rgb', 'oklch')
+
+export type ColorText = { ok: true; text: string; mapped?: true } | { ok: false; error: string }
+
+/**
+ * A color token's value as text the color parser reads: strings pass through, and a DTCG
+ * object ({ colorSpace, components, alpha?, hex? }) becomes hex (#RRGGBBAA when translucent),
+ * mapped into sRGB if it falls outside. An unknown space falls back to its `hex`.
+ */
+export function colorText(value: unknown): ColorText {
+  if (typeof value === 'string') return { ok: true, text: value }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, error: 'is not a color: use a string or a DTCG color object' }
+  const v = value as { colorSpace?: unknown; components?: unknown; alpha?: unknown; hex?: unknown }
+  if (v.alpha !== undefined && (typeof v.alpha !== 'number' || v.alpha < 0 || v.alpha > 1)) return { ok: false, error: 'has an alpha outside 0 to 1' }
+  if (v.hex !== undefined && (typeof v.hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(v.hex))) return { ok: false, error: 'has a hex that isn\'t six-digit CSS hex' }
+  const alpha = typeof v.alpha === 'number' && v.alpha < 1 ? Math.round(v.alpha * 255).toString(16).padStart(2, '0').toUpperCase() : ''
+  const make = typeof v.colorSpace === 'string' ? SPACES[v.colorSpace] : undefined
+  if (!make) {
+    if (typeof v.hex === 'string') return { ok: true, text: v.hex.toUpperCase() + alpha }
+    return { ok: false, error: `has an unknown colorSpace ${JSON.stringify(v.colorSpace)} (use one of ${DTCG_COLOR_SPACES.join(', ')})` }
+  }
+  if (!Array.isArray(v.components) || v.components.length !== 3 || v.components.some(c => typeof c !== 'number' && c !== 'none'))
+    return { ok: false, error: 'needs "components": three numbers (or "none")' }
+  const nums = v.components.map(c => (c === 'none' ? 0 : (c as number)))
+  const color = make(nums)
+  const hex = formatHex(intoSrgb(color))
+  if (!hex) return { ok: false, error: 'could not be converted' }
+  const mapped = outside(color)
+  return { ok: true, text: hex.toUpperCase() + alpha, ...(mapped ? { mapped: true } : {}) }
+}
+
+/** True when a color lies outside sRGB: formatHex clamps, so a gamut-mapped color that differs means it moved. */
+function outside(color: Color): boolean {
+  return formatHex(color)?.toLowerCase() !== formatHex(intoSrgb(color))?.toLowerCase()
+}

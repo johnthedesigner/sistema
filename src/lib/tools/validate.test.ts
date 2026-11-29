@@ -127,3 +127,61 @@ describe('tools follow the rules registry', () => {
     expect(rolePairs(['on-surface', 'on-surface-muted', 'surface-highlight']).map(p => p.foreground)).toEqual(['on-surface'])
   })
 })
+
+describe('token validator: shapes and color formats', () => {
+  const obj = (components: number[], alpha?: number) => ({ $type: 'color', $value: { colorSpace: 'srgb', components, ...(alpha !== undefined ? { alpha } : {}) } })
+
+  it('reads DTCG color objects, and blends a translucent background over the page surface', () => {
+    const files = {
+      'color.json': {
+        color: {
+          surface: obj([1, 1, 1]),
+          'surface-raised': obj([1, 1, 1]),
+          'surface-overlay': obj([0, 0, 0], 0.04),
+          'on-surface': { $type: 'color', $value: { colorSpace: 'oklch', components: [0.25, 0.01, 260] } },
+          'on-surface-muted': { $type: 'color', $value: { colorSpace: 'hsl', components: [220, 10, 40] } },
+          primary: obj([0.07, 0.39, 0.85]),
+          'on-primary': obj([1, 1, 1]),
+        },
+      },
+    }
+    const r = validateTokens(files, 'wcag-2.2', 'AA')
+    expect(r.shape.colors).toBe('sistema')
+    expect(check(r, 'tokens.source.dtcg').pass).toBe(true)
+    const contrast = check(r, 'color.contrast.text')
+    expect(contrast.skipped).toBeUndefined()
+    expect(contrast.message).toMatch(/pairs pass/)
+    expect(contrast.items ?? []).toEqual([])
+  })
+
+  it('reports bad color objects as format problems', () => {
+    const files = { 'color.json': { color: { surface: { $type: 'color', $value: { colorSpace: 'cmyk', components: [0, 0, 0, 0] } }, 'on-surface': { $type: 'color', $value: { colorSpace: 'srgb', components: [0, 0] } } } } }
+    const items = check(validateTokens(files, 'wcag-2.2', 'AA'), 'tokens.source.dtcg').items ?? []
+    expect(items.join('\n')).toMatch(/unknown colorSpace "cmyk"/)
+    expect(items.join('\n')).toMatch(/three numbers/)
+  })
+
+  it("says when color tokens aren't in Sistema's shape, and skips the checks that need it instead of failing them", () => {
+    const files = {
+      'tokens.json': {
+        color: { $type: 'color', text: { primary: { $value: '#111111' }, secondary: { $value: '#555555' } }, bg: { default: { $value: '#FFFFFF' }, subtle: { $value: '#F5F5F5' } } },
+      },
+      'dark/tokens.json': { color: { $type: 'color', text: { primary: { $value: '#EEEEEE' } } } },
+    }
+    const r = validateTokens(files, 'wcag-2.2', 'AA')
+    expect(r.shape.colors).toBe('other')
+    expect(r.shape.notes.join(' ')).toMatch(/color\.text\.primary/)
+    expect(r.themes).toEqual(['default', 'dark'])
+    for (const rule of ['color.roles.required', 'color.contrast.text', 'color.states.visible', 'tokens.naming.role']) {
+      expect(check(r, rule).skipped, rule).toBe(true)
+    }
+    expect(r.summary.blocking_failures).toBe(0)
+    expect(r.summary.not_checked).toBeGreaterThan(0)
+  })
+
+  it('names the tokens the line height and spacing checks looked at', () => {
+    const r = validateTokens(siteFiles, 'wcag-2.2', 'AA')
+    expect(check(r, 'typography.line-height.by-role').looked_at?.length).toBeGreaterThan(2)
+    expect(check(r, 'spacing.scale.base-unit').looked_at?.length).toBeGreaterThan(2)
+  })
+})

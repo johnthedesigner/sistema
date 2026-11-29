@@ -20,8 +20,8 @@ export default function ValidatePage() {
       how="The pipeline and color plays send every file in tokens/src/ before compiling. Blocking failures stop the build until they’re fixed; advisory ones are reported to the person. It checks the DTCG format and aliases, the required color roles, contrast for every pair the roles imply in every theme, mode files, dark surface steps, visible states, line heights, and the spacing scale."
       limits={
         <>
-          <p className="m-0">It reads Sistema’s shape: DTCG JSON with colors as strings, color roles named <code className="font-mono text-code">color.&lt;role&gt;</code> from Sistema’s role list, and modes as files named <code className="font-mono text-code">&lt;name&gt;.&lt;mode&gt;.json</code>. Files in another shape get the format and alias checks; the role and contrast checks say what they couldn’t find.</p>
-          <p className="m-0">Translucent colors aren’t checked for contrast. The <Link href="/guides/color/architecture#pairs-to-check" className="text-link">color guide</Link> lists the pairs it derives from the roles.</p>
+          <p className="m-0">Colors may be strings or DTCG color objects, in any of the format’s color spaces; colors outside sRGB are mapped into it. Modes are files named for the mode (<code className="font-mono text-code">color.dark.json</code>) or folders named for it (<code className="font-mono text-code">dark/color.json</code>). Modes kept in <code className="font-mono text-code">$extensions</code> aren’t read.</p>
+          <p className="m-0">The role, contrast, and state checks need color roles named <code className="font-mono text-code">color.&lt;role&gt;</code> from Sistema’s role list. Files named another way get the format, alias, and mode checks, and the rest say they weren’t run instead of failing. The <Link href="/guides/color/architecture#pairs-to-check" className="text-link">color guide</Link> lists the pairs it derives from the roles.</p>
           <p className="m-0">It checks tokens, not the interface: a component that uses the wrong role passes here. The review play looks at the screens.</p>
         </>
       }
