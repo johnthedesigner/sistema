@@ -14,7 +14,7 @@ knowledge:
   - guide.tokens.architecture#setting-up-figma-directly
   - guide.tokens.architecture#importing-the-files
 rules: [tokens.source.dtcg, tokens.naming.role]
-evidence: The Figma file link; the collections with their modes and counts; what was created, updated, renamed, and left alone; the check's result with every list empty; what wasn't carried, and the effect styles if the person wanted them; one screenshot of a frame using a role in each theme. Without Figma's MCP server, the person's confirmation that a role shows as a link to a primitive.
+evidence: The Figma file link; the collections with their modes and counts; what was created, updated, renamed, and left alone; the check's result with every list empty; what wasn't carried, and the effect styles if the person wanted them; the specimen pages' results and a screenshot of the Color page. Without Figma's MCP server, the person's confirmation that a role shows as a link to a primitive.
 overrides: [primitives]
 last_reviewed: 2026-11-29
 ---
@@ -24,7 +24,7 @@ The repo is the source. Tokens change in `tokens/src/` and go to Figma, never th
 
 2. **Choose the route.** Check whether Figma's MCP server is connected, by calling its `whoami` tool.
    - **Connected,** with a plan and seat that can write (Professional or above, with a Full seat): set up the file directly, from step 3.
-   - **Not connected:** ask whether the person wants to connect it. The guide's "Setting up Figma directly" says how, per client. If they don't, use the import files (step 10).
+   - **Not connected:** ask whether the person wants to connect it. The guide's "Setting up Figma directly" says how, per client. If they don't, use the import files (step 11).
 
 3. **Get the file.** Use `project.figma_file` from `sistema.json`. If there's none, ask for the link to the file, or offer to create a new one with Figma's `create_new_file`. Load Figma's own skill for `use_figma` before the first call, if the client has it.
 
@@ -47,8 +47,11 @@ The repo is the source. Tokens change in `tokens/src/` and go to Figma, never th
 9. **Check, then tidy.**
    - Send `check.code`. Every list must be empty. For anything in `different`, read that variable with `use_figma` and compare it with the token. Fix the cause, then run the steps and the check again.
    - If the plan listed `stale` variables (ones Sistema created whose tokens are gone), list them and ask before removing them. Send `remove.code` only if the person agrees.
-   - Draw a small frame that uses a surface role and a text role, once in each theme mode, and take one screenshot. Remove the frame afterwards unless the person wants to keep it.
 
-10. **Without Figma's MCP server,** use the files `tokens.pipeline` wrote under `tokens/figma/`. Give the person the guide's "Importing the files" steps, as written there. Ask them to import, and confirm that a role such as `color/surface` shows as a link to a primitive.
+10. **Draw the specimen pages.** Send each step's `code` in `specimen` to `use_figma`, one page per call, after the styles step if the person wanted styles. They make the pages Tokens / Color, Tokens / Type, and Tokens / Spacing and shape, with every swatch, size, and text style bound to a variable, so they update when the variables do. Running them again redraws only what Sistema drew there.
+    - Each returns `unbound`, `fonts`, and `errors`. All three should be empty. A family missing from the person's Figma account is shown in Inter and listed in `fonts`; tell the person, since it means the type roles can't be checked in Figma until the family is added to the account.
+    - Take one screenshot of the Color page and show it to the person.
 
-11. **Record the result.** Set `project.figma_file` in `sistema.json` to the file's link. In DECISIONS.md, note that designers use these variables, and that changes come from the repo. Show the evidence.
+11. **Without Figma's MCP server,** use the files `tokens.pipeline` wrote under `tokens/figma/`. Give the person the guide's "Importing the files" steps, as written there. Ask them to import, and confirm that a role such as `color/surface` shows as a link to a primitive.
+
+12. **Record the result.** Set `project.figma_file` in `sistema.json` to the file's link. In DECISIONS.md, note that designers use these variables, and that changes come from the repo. Show the evidence.

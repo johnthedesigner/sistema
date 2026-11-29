@@ -4,8 +4,8 @@
 
 **Phase:** V7, Figma setup through Figma's MCP server (`tasks/v2/phase-7.md`). v2 is live (VF.4, 2026-11-29).
 **Branch:** `v7`, from `main`; merges at the V7 gate (`docs/META-PLAN.md`). `main` is production. `v2` is finished; GitHub's `v2` stops at `a4e1011`.
-**Last completed task:** V7.3 (the `tokens.figma-setup` play and `/api/figma` `output: "setup"`; D49).
-**Next task:** V7.4, specimen pages in Figma: drawn in the draft file, waiting for the owner's review of the layout before the play step is written.
+**Last completed task:** V7.4 (specimen pages in Figma, layout approved; `tokens.figma-setup` step 10).
+**Next task:** V7.5, the run on a real project (Sistema's own tokens into a new Figma file, with Sistema's and Figma's MCP servers).
 **Blockers:** none.
 **Notes:** `v7` is local only (nothing pushed since VF.4); push when a preview or the gate needs it. Production: https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push. Push only when a preview or production is needed; `vercel.json` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses (V7.2 used the Plugin API, not the import). The V7.2 draft file holds the trial collections and frame.
 
@@ -52,3 +52,4 @@
 - V7.3: `tokens.figma-setup` play; `/api/figma` `output: "setup"` generates Plugin API steps from `toFigma` (plan, write, check, effect styles, removal), matching by mark then name, never changing what Sistema didn't create unless `adopt`. Owner: hiding primitives from pickers is a choice (`primitives`), not automatic (D49). Tested against a fake `figma`, then run in the draft file on a small token set: plan, write with adopt, clean check, styles.
 - V7.4 (in progress): specimen pages generated as `use_figma` steps (Color, Type, Spacing and shape), every value bound to a variable. Ran the full setup of Sistema's tokens in the draft file first (336 variables, styles). Found: every text property binds (Figma's skill says otherwise); descriptions read back HTML-escaped (`&#39;`), so the check decodes; ramps had uneven scopes and status colors were fill-only, both fixed (D49 amended).
 - V7.4: owner's review: palette.logo split into palette.logo-blue/-red/-yellow (still primitives; the footer roles carry the purpose). In Figma the rerun created the 6 new names, the remove step deleted the 6 old ones, and the pages redrew in place with layout fixes. Figma's panel shows description apostrophes correctly. Waiting for layout approval.
+- V7.4 done: owner approved the layout; the play draws the specimen pages after the check (step 10), replacing its test frame. Guide, tool docs, and API index mention them.

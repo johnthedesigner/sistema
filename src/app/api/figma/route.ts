@@ -12,7 +12,7 @@ import { LIMITS } from '@/lib/tools/limits'
  * save each file, then in Figma drag each collection's files into a new collection (one mode per file).
  *
  * With output=setup (D48), returns the same conversion as Plugin API code for Figma's MCP server
- * (`use_figma`) instead of files: { collections, plan, steps, check, styles?, remove, not_carried, converted, errors, summary }.
+ * (`use_figma`) instead of files: { collections, plan, steps, check, styles?, remove, specimen, not_carried, converted, errors, summary }.
  * Options: primitives=scoped|hidden (how primitives appear in Figma's pickers), adopt=true (take over
  * same-named variables Sistema didn't create).
  */

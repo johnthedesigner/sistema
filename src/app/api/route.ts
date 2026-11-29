@@ -75,7 +75,7 @@ export function GET(request: Request) {
       },
       {
         name: 'figma',
-        does: 'Writes a project\'s DTCG token files as the files Figma\'s own variable import reads (Professional plan and up; no token or plugin): a Primitives collection, a Roles collection with a file per theme whose roles alias the primitives, and a report of what Figma can\'t hold. With output=setup, the same conversion as code for Figma\'s MCP server (use_figma): a read-only plan, write steps, a check, effect styles for shadows, and a removal step.',
+        does: 'Writes a project\'s DTCG token files as the files Figma\'s own variable import reads (Professional plan and up; no token or plugin): a Primitives collection, a Roles collection with a file per theme whose roles alias the primitives, and a report of what Figma can\'t hold. With output=setup, the same conversion as code for Figma\'s MCP server (use_figma): a read-only plan, write steps, a check, effect styles for shadows, a removal step, and specimen pages bound to the variables.',
         get: u('/api/figma?files=<JSON: {"<file name>": <token file>}>&rem=<px per rem>&base_mode=<name>&output=<files|setup>&primitives=<scoped|hidden>&adopt=<true|false>'),
         example: u(`/api/figma?files=${encodeURIComponent(JSON.stringify({ 'palette.json': { palette: { blue: { '600': { $type: 'color', $value: '#1F5FD1' } } } }, 'color.json': { color: { primary: { $type: 'color', $value: '{palette.blue.600}' } } } }))}`),
         post: { url: u('/api/figma'), body: '{"files": {"palette.json": {...}, "color.json": {...}, "color.dark.json": {...}}}' },

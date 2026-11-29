@@ -178,6 +178,7 @@ Sistema generates the code from the tokens, in steps the agent sends one at a ti
 - **Reruns that update instead of adding copies.** Variables are matched by name. Sistema marks what it creates, and changes only what it marked. A variable with the same name that someone else made is left alone unless the person says Sistema can take it over.
 - **Descriptions** from each token's `$description`.
 - **Code syntax:** each role shows the custom property code uses, such as `var(--color-surface)`, in Figma's Dev Mode.
+- **Specimen pages:** a Color page (each ramp, and each role in every theme with the contrast against its pair), a Type page (each type role), and a Spacing and shape page (spacing, radii, elevation). Everything on them is bound to the variables, so designers see the system and the pages change with it.
 - **Scopes** decide which of Figma's variable pickers show a variable. Unset, every variable shows everywhere. Sistema scopes roles by what they're for: text roles to text and icon fills, border roles to strokes, surfaces to fills, radius, spacing, and type parts to their own fields.
 
 How primitives should appear is the project's choice:
