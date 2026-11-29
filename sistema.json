@@ -68,7 +68,7 @@
     "tokens.figma-setup": {
       "status": "complete",
       "date": "2026-11-29",
-      "evidence": "Set up directly through Figma's MCP server: Primitives (Value, 206) and Roles (Light and Dark, 130) created, nothing renamed or adopted, no conflicts; check 336 with every list empty; 8 shadow effect styles; specimen pages Color, Type, Spacing and shape with nothing unbound, no missing fonts, no errors."
+      "evidence": "Set up directly through Figma's MCP server: Primitives (Value, 203) and Roles (Light and Dark, 133) created, nothing renamed or adopted, no conflicts; check 336 with every list empty; 8 shadow effect styles; specimen pages Color, Type, Spacing and shape with nothing unbound, no missing fonts, no errors."
     }
   },
   "gates": {
