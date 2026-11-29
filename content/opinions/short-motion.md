@@ -11,7 +11,7 @@ last_reviewed: 2026-11-20
 
 ## Why
 
-Motion that explains a change (where a menu came from, that something was saved) helps; motion for its own sake makes a product feel slow. Ease-out starts fast and settles, which feels responsive. Interactions repeated hundreds of times a day, such as a command menu, feel slower with entrance motion.
+Motion that explains a change (where a menu came from, that something was saved) helps; motion for its own sake makes a product feel slow. Ease-out starts fast and settles, which feels responsive. Interactions repeated hundreds of times a day, such as a command menu, feel slower with entrance motion; Emil Kowalski makes the same point about actions started from the keyboard.
 
 ## When you'd choose otherwise
 

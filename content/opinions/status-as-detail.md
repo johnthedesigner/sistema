@@ -13,7 +13,7 @@ last_reviewed: 2026-11-20
 
 A colored icon and title on a neutral panel says "error" or "done" clearly, without turning every notice into an alarm. In a dark theme, large status fills become deep, saturated blocks; this keeps messages calm in both themes.
 
-This is Sistema's default, not settled practice. Atlassian, Polaris, and Material use tinted message backgrounds, which work well, especially in light themes. Small marks like chips take a tinted fill either way.
+This is Sistema's default, not settled practice. Atlassian and Material use tinted message backgrounds, which work well, especially in light themes. Small marks like chips take a tinted fill either way.
 
 ## When you'd choose otherwise
 

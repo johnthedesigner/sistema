@@ -43,6 +43,7 @@ Key characteristics:
 | Color palette | https://github.com/carbon-design-system/carbon/blob/main/packages/colors/src/colors.ts | Raw TypeScript source |
 | Theme tokens | https://github.com/carbon-design-system/carbon/blob/main/packages/themes/src/white.js | White theme semantic mappings |
 | Motion | https://github.com/carbon-design-system/carbon-website/blob/main/src/pages/elements/motion/overview.mdx | Website source; Firecrawl returned nothing for the live page |
+| Carbon for AI | https://github.com/carbon-design-system/carbon-website/blob/main/src/pages/guidelines/carbon-for-ai/index.mdx | Website source; Firecrawl returned nothing for the live page |
 
 ---
 
@@ -54,6 +55,7 @@ Key characteristics:
 | guidance/foundations/typography@2026-05-12.md | Typography — IBM Plex, type tokens, productive/expressive sets | guidance | latest | 2026-05-12 |
 | guidance/foundations/themes@2026-05-12.md | Themes — built-in themes, token categories, customization | guidance | latest | 2026-05-12 |
 | guidance/foundations/motion@2026-11-28.md | Motion: productive and expressive styles, easing curves, duration tokens | guidance | latest | 2026-11-28 |
+| guidance/ai/carbon-for-ai@2026-11-29.md | Carbon for AI: marking AI, the AI label, explainability, AI component variants and revert | guidance | latest | 2026-11-29 |
 | implementation/getting-started@2026-05-12.md | React installation, components, styles, icons | implementation | latest | 2026-05-12 |
 | assets/tokens/colors@2026-05-12.json | IBM Design Language color palette (all hues, steps 10–100) | asset | latest | 2026-05-12 |
 | assets/tokens/white-theme@2026-05-12.json | White theme semantic token assignments | asset | latest | 2026-05-12 |
@@ -76,3 +78,4 @@ Key characteristics:
 | 2026-05-12 | Initial capture — 7 content files added across guidance (3), implementation (1), assets (2), and design-md (1) |
 | 2026-05-12 | Task 3.5 — Component documentation added: button, text-input, modal, ui-shell (4 content files + 4 stubs) |
 | 2026-05-16 | Content guidelines added: voice-and-tone, writing-style (2 content files + 2 stubs) |
+| 2026-11-29 | Carbon for AI added from the website source (VF.0) |

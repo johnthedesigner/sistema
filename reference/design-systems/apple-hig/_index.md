@@ -27,3 +27,4 @@ Apple's Human Interface Guidelines cover design for Apple platforms. They are of
 | Stub path | Topic | Type | Status |
 |---|---|---|---|
 | `apple-hig/guidance/foundations/materials-and-hierarchy` | Functional and content layers, materials by meaning, label contrast levels, grouping and alignment | guidance | latest |
+| `apple-hig/guidance/ai/generative-ai` | Generative AI: transparency, hallucinations, refining and reverting results, coaching when blocked, progress messages, feedback (Firecrawl, 2026-11-29) | guidance | latest |

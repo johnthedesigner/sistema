@@ -151,3 +151,29 @@ Same standard and method as V3.5: each passage that leaned on one source was che
 | Visual direction page format | Sistema's own template | No change |
 
 **Still to audit:** the plays, opinions, and rules.
+
+## Source-closeness audit: plays, opinions, and rules (VF.0, 2026-11-29)
+
+Same standard as V3.5 and V5.9. Method: every mention of a named system in the 45 plays, 33 opinions, and 12 rule files was checked against the reference notes; every long quoted passage was read for borrowed wording; the opinion bodies and rule statements were read for frameworks taken from one source. Done by the drafting agent.
+
+| Item | Findings | Resolution |
+|---|---|---|
+| Plays | Systems named only as things to work with (a Tailwind config, shadcn/ui setup, Base UI, Radix, React Aria); Mailchimp credited for the baseline voice traits in `content.voice-and-tone`; quoted strings are Sistema's own prompts and examples | No change |
+| `opinion.status-as-detail` | Says Atlassian, Polaris, and Material use tinted message backgrounds; the notes support Atlassian (danger background tokens) and Material (`error-container` for banners), not Polaris | Polaris removed from the claim |
+| `opinion.short-motion` | The point about keyboard-driven menus is Emil Kowalski's, uncredited (the motion guide credits him elsewhere, not on its matching line) | Credited in the opinion and on the guide's line |
+| `opinion.elevation-by-role`, `radius-by-size`, `consistent-rhythm`, `text-tones` | Credit Geist, Radix, Linear, and Apple by name; each claim checked against the notes | No change |
+| Other opinions | Sistema's own reasoning; defaults stated as Sistema's | No change |
+| Rules | Sistema's own requirements. Accessibility values come from WCAG through the registry's parameters. `content.voice.baseline` credits Mailchimp. The quality bans use Impeccable's terms (first-order reflexes, opacity-derived containers; Apache 2.0) and cite the visual quality guide, which credits it | No change |
+
+## AI interface guide sourced (VF.0, 2026-11-29)
+
+`guide.ai.ui-patterns` had no sources (V5.9). Three were brought in through the intake process:
+
+| Source | Licence | Used for |
+|---|---|---|
+| Carbon for AI (website source on GitHub; Firecrawl returned nothing) | Tier 2, synthesis only | Marking AI content with one recognizable label that opens an explanation; dropping the AI marking once a person edits, with a way back |
+| Apple HIG, Generative AI (Firecrawl) | Tier 2, synthesis only | Never presenting AI content as a person's; warning that content can be wrong; specific progress messages; coaching after a declined request; a non-AI fallback; voluntary, unobtrusive feedback; edit, undo, and retry near the content; alternative results |
+| Google People + AI Guidebook, Explainability + Trust (Firecrawl) | CC BY-NC-SA 4.0, paraphrase only | Trust matched to reliability; confidence scores hard to read and possibly misleading; categories or alternatives instead; showing confidence only where it changes decisions |
+
+Each is credited by name where used. Streaming behavior, layout, and input details remain Sistema's defaults with reasons, and the guide says so.
+

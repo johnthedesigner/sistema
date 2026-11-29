@@ -97,7 +97,7 @@ A product that uses motion for character adds, sparingly:
 
 In the reduced-motion mode, the expressive layer goes entirely, and the basics become fades.
 
-Never animate something people do many times a day from the keyboard, such as opening a command menu: the animation stops being feedback and becomes a wait.
+Never animate something people do many times a day from the keyboard, such as opening a command menu: the animation stops being feedback and becomes a wait. Kowalski makes this point too.
 
 ## Motion tokens
 

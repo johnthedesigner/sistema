@@ -58,7 +58,9 @@ Items discovered during development or piloting that are not urgent enough to fi
 
   **Progress (V5.9, 2026-11-28):** every remaining guide audited and fixed; results in `_meta/LICENSE_AUDIT.md`. The plays, opinions, and rules remain.
 
-- **Source the AI interface patterns guide** — It states Sistema's defaults with reasons and no sources, because none of Sistema's registered sources cover AI interfaces. Before launch, bring in two or three (for example Carbon for AI, Atlassian's AI guidance, Microsoft's HAX toolkit, Google's People + AI Guidebook) through the source process, then credit them where they agree. *Found in V5.9.*
+  **Done (VF.0, 2026-11-29):** the plays, opinions, and rules audited; two opinion fixes; results in `_meta/LICENSE_AUDIT.md`. A reader comparison against the original pages is still worthwhile after launch.
+
+- **Done (VF.0, 2026-11-29): Source the AI interface patterns guide.** Carbon for AI, Apple's generative AI guidelines, and Google's People + AI Guidebook brought in and credited; see `_meta/LICENSE_AUDIT.md`. Original item:  It states Sistema's defaults with reasons and no sources, because none of Sistema's registered sources cover AI interfaces. Before launch, bring in two or three (for example Carbon for AI, Atlassian's AI guidance, Microsoft's HAX toolkit, Google's People + AI Guidebook) through the source process, then credit them where they agree. *Found in V5.9.*
 
   **First examples (found in fit review 2, `docs/v2/fit-review-2.md` section 4):** the voice and tone guide, rule `content.voice.baseline`, and `content.voice-and-tone` present "plainspoken, genuine, helpful, direct" as a cross-system baseline, but "plainspoken" and "genuine" are Mailchimp's named voice traits. The typography guide's "5-role pattern (display / headline / title / body / label)" is Material Design's role set.
 
