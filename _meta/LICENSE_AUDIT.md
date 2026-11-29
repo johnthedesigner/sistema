@@ -128,4 +128,26 @@ The standard is the backlog's "Originality and attribution" item: each guide's s
 | Visual quality | Built on impeccable's "AI slop" framing, first-order and second-order categories, and some of its deterministic bans (Apache 2.0) | Retitled and restructured around Sistema's craft baseline; the reflex and family framing and the bans credited to impeccable where they appear; the commitment levels moved into the color guide as chroma by color presence |
 | Voice and tone | Fit review 2: "plainspoken" and "genuine" are Mailchimp's named voice traits; verbatim Mailchimp quotes under a CC BY-NC 4.0 licence | Licence confirmed and recorded (tier 1, non-commercial: paraphrase only); the traits credited to Mailchimp in the guide, the rule, and the play; the quotes in the voice and writing guides paraphrased |
 
-**Still to audit:** the other guides, and the plays, opinions, and rules, as the backlog item describes.
+**Still to audit:** the other guides (done in V5.9, below), and the plays, opinions, and rules, as the backlog item describes.
+
+## Source-closeness audit: the remaining guides (V5.9, 2026-11-28)
+
+Same standard and method as V3.5: each passage that leaned on one source was checked against the reference notes in `reference/`, and the guides due for review were rewritten in Sistema's template. Done by the drafting agent; a reader comparison against the original pages before VF remains worthwhile.
+
+| Guide | Findings | Resolution |
+|---|---|---|
+| LLM compatibility | Credited only to the DESIGN.md format, though most of it is Sistema's own advice; naming examples contradicted Sistema's roles; line-count targets stated as fact | Rewritten as Sistema's defaults with reasons; the DESIGN.md section credits the format where used; numbers presented as starting points |
+| AI interface patterns | Credited to the DESIGN.md format, which has nothing on the subject; specifics (timings, row counts, retry counts) with no source | Credits removed: the guide now says the field is unsettled and states Sistema's defaults with reasons, unsourced; invented specifics removed. Sourcing it is a backlog item |
+| Voice and tone | Verbatim quotes from Carbon, Polaris, and Atlassian (tier 2: synthesis only) | Paraphrased, each credited by name where used; Mailchimp traits still credited (V3.5) |
+| UI copy patterns | Verbatim quotes from tier 2 sources; a Carbon sentence about "importance" quoted out of context; examples that echoed Polaris and Carbon | Paraphrased with credit; the out-of-context quote removed; all examples rewritten across three kinds of product |
+| Writing mechanics | Verbatim tier 2 quotes; Mailchimp's own examples (CC BY-NC, paraphrase only) and Atlassian's product list reused | Paraphrased with credit; the borrowed examples replaced with Sistema's own |
+| Depth | Material's tonal-elevation model and tone values presented as general practice; a short Fluent quote | Material credited where the tonal model is described, with Sistema's own stops as the example; Fluent paraphrased |
+| Motion | Material's standard easing curves given uncredited; Carbon's productive and expressive split presented as general; only two sources, neither used in the text | Carbon's motion page fetched (from its website source; Firecrawl returned nothing) into a reference note; productive and expressive credited to Carbon, its curves given as a credited example, Material's curves removed; Emil Kowalski credited for ease-out, short durations, interruptibility, and reduced motion keeping fades |
+| Shape | Material and Atlassian listed but unused; Radix credited | Material's and Atlassian's named scales and Material's full-radius buttons credited where described |
+| Spacing and layout | Base-unit claims about Material and Carbon with no support in the notes; a verbatim Fluent quote | Unsupported claims removed; Radix and Atlassian scales stated from the notes and credited; Fluent paraphrased |
+| Accessibility floor | Built on WCAG's success criteria (W3C Document License) | No change: following the standard's structure is expected, and it's credited |
+| Components | Each approach named with the systems that use it | No change |
+| Visual language overview | Practices credited to three or more systems each | No change |
+| Visual direction page format | Sistema's own template | No change |
+
+**Still to audit:** the plays, opinions, and rules.

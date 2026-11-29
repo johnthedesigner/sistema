@@ -85,11 +85,11 @@ D44: shape detection, object colors, and missing stops in the validator and dark
 
 ## Task V5.9: Content upkeep
 
-**Status:** in progress.
+**Status:** built, awaiting the owner's approval (2026-11-28). The nine guides due were reviewed and rewritten in Sistema's template; the closeness check covered every guide V3.5 didn't, with findings and fixes in `_meta/LICENSE_AUDIT.md`. A Carbon motion reference note was added through the source process. Plays, opinions, and rules remain for the closeness check (backlog), and sourcing the AI interface guide is a new backlog item.
 
 Review the guides the content check lists as due, and run the source-closeness check on the guides V3.5 didn't cover (backlog "Originality and attribution").
 
-- [ ] No guides due for review; closeness findings fixed or recorded
+- [x] No guides due for review; closeness findings fixed or recorded
 
 ## Task V5.10: Housekeeping and gate check
 

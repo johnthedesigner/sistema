@@ -56,6 +56,10 @@ Items discovered during development or piloting that are not urgent enough to fi
 
   **Progress (V3.5, 2026-11-20):** color, palette generation, tokens, typography, visual quality, and voice and tone audited and fixed; results in `_meta/LICENSE_AUDIT.md`. The other guides and the plays, opinions, and rules remain.
 
+  **Progress (V5.9, 2026-11-28):** every remaining guide audited and fixed; results in `_meta/LICENSE_AUDIT.md`. The plays, opinions, and rules remain.
+
+- **Source the AI interface patterns guide** — It states Sistema's defaults with reasons and no sources, because none of Sistema's registered sources cover AI interfaces. Before launch, bring in two or three (for example Carbon for AI, Atlassian's AI guidance, Microsoft's HAX toolkit, Google's People + AI Guidebook) through the source process, then credit them where they agree. *Found in V5.9.*
+
   **First examples (found in fit review 2, `docs/v2/fit-review-2.md` section 4):** the voice and tone guide, rule `content.voice.baseline`, and `content.voice-and-tone` present "plainspoken, genuine, helpful, direct" as a cross-system baseline, but "plainspoken" and "genuine" are Mailchimp's named voice traits. The typography guide's "5-role pattern (display / headline / title / body / label)" is Material Design's role set.
 
   **Note:** `reference/` stays visible in the public repository. That's fine; it's marked as internal working notes (`reference/README.md`) and isn't presented as Sistema content.
