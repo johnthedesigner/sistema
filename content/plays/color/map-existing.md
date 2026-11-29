@@ -37,6 +37,7 @@ Use this play when the project already has colors in another format, for example
      - **Keep and complete.** The anchored ramp: the hue's main value kept exactly at its `seed_stop`, with the stops around it eased to fit. Other existing values are pinned at the stops they match, the tool's stops fill the rest, and the jumps from step 3 stay visible.
      - **Regenerate.** The tool's ramp, with each old name mapped to its nearest stop.
    - The same small sample under each option: a primary button, an alert, and body text on the main surface.
+   - If the product runs (a dev server, Storybook), a link to its real screens with each option applied: one dev-only stylesheet that sets the product's existing color variables from the option, chosen by a query parameter such as `?colors=keep-and-complete`. Don't edit the product's own styles, and remove the file after the choice.
 
    End the page with the line naming the `continue` URL from `sistema.json`.
 

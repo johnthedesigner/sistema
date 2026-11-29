@@ -39,6 +39,8 @@ The person chooses the look by picking between options shown on a screen like th
 
 4. **Render the options** with the specimen tool. For each question, change only that setting; keep the rest at your proposals. Use the layout closest to the product (for a product people mostly use on phones, the phone layout) and pass its real content for every field in the response's `content_fields` (navigation, a title, a featured item, a few rows, a few numbers). Fields you leave out show another product's words: fill them until `placeholder_fields` is empty. Then render all proposals together, in every theme. Use each response's `render` URL.
 
+   **If the product already has screens you can run** (a dev server, Storybook), also show the options there, since the specimen is only a stand-in. Put the overrides in one dev-only file: a stylesheet that sets the product's existing CSS custom properties (or Tailwind theme variables) from each option's values, chosen by a query parameter such as `?direction=b`. Link each option's real screen from the review page, next to its rendering. Don't edit the product's own styles, and remove the file after approval. Where the product's colors and radii aren't variables, say so and rely on the specimen.
+
 5. **Get the ramps and check contrast.** Send the seeds from the specimen response to the palette tool in one request; feedback ramps come from the library. Check every text pair the rendering uses with the contrast tool, batched, against the project's standard. If a pair fails, change the proposal and render again.
 
 6. **Write what stands out:** for each kind of screen, what is featured, what is quiet, and whether there's a brand or inverse block. Keep strong emphasis rare; if several things compete, say which leads.

@@ -77,11 +77,11 @@ D46 on all six tools: the shared layout, the standard picker with a line per sta
 
 ## Task V5.8: Tool capabilities
 
-**Status:** in progress.
+**Status:** built, awaiting the owner's approval (2026-11-28). Contrast blends translucent colors (a translucent background needs a backdrop). The palette anchors a seed exactly and names every ramp's seed_stop. The validator and dark mode read DTCG color objects (all 2025.10 spaces, checked against the spec) and mode folders; the validator detects other shapes and skips, not fails, the checks that need Sistema's, and names the tokens it looked at; dark mode uses the nearest stop a ramp has, takes a surfaces map, and refuses with the reason when most roles are fixed. The specimen has a phone layout, shown at 1:1 on the page and in the review template. The direction and existing-colors plays preview options in the person's running app. Tests for each; pages, tool docs, and MCP descriptions updated. Alongside, at the owner's request: Plus Jakarta Sans for headings and the logo lockups.
 
 D44: shape detection, object colors, and missing stops in the validator and dark mode; the specimen's phone layout; previews in the person's own app in the direction and existing-colors plays; palette anchoring; translucent colors in contrast. Each with tests and its page and docs updated.
 
-- [ ] Each capability built, tested, and documented
+- [x] Each capability built, tested, and documented
 
 ## Task V5.9: Content upkeep
 
