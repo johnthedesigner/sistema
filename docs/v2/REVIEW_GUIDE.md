@@ -134,4 +134,4 @@ A map for the owner's single review of the `v2` branch before it merges to `main
   - the three skill downloads.
 - [x] `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` current (VF.2, 2026-11-29). `docs/META-PLAN.md` proposes the branch model after the merge; confirm it in the review.
 - [x] Owner review; fixes as `VF` commits (VF.3, 2026-11-29): the footer at rest on a dark neutral, and the Figma import steps rewritten as direct actions. Merge approved.
-- [ ] Merged to `main`; production smoke test of `/raw`, `/bundle`, every tool API through GET, and `/mcp`
+- [x] Merged to `main` (VF.4, 2026-11-29, `74f8689`); production smoke test of `/raw`, the full workflow texts, every tool API through GET, `/mcp`, and the skill downloads: 33 of 33 pass. Production built only once CI passed (`f4eaab5` fixed CI's test timeouts).

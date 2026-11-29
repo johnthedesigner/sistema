@@ -2,12 +2,12 @@
 
 ## Current State
 
-**Phase:** VF (final review and single merge). Phase 6 approved 2026-11-29. See `docs/v2/ROADMAP.md` section 4, `tasks/v2/phase-vf.md`, and `docs/v2/REVIEW_GUIDE.md`.
-**Branch:** `v2` until the merge in VF.4. After it, `main` is production and each phase works on its own branch (`docs/META-PLAN.md`, proposed in VF.2, to confirm in VF.3).
-**Last completed task:** VF.3 (owner review; merge approved).
-**Next task:** VF.4, still open: the merge is on `main` (`74f8689`), but Vercel didn't build it. CI had been failing since about 2026-11-23 (two tests over the 5-second limit on GitHub's runners); the fix is pushed to see whether production builds once CI passes.
+**Phase:** v2 is complete and live (VF.4, 2026-11-29). Next is V7, contingent work after launch (`docs/v2/ROADMAP.md` section 4); its first task is Figma setup through Figma's MCP server (`_meta/BACKLOG.md` "After launch"). Its task file, `tasks/v2/phase-7.md`, isn't written yet.
+**Branch:** `main` is production. A phase works on its own branch (`v7`) and merges at its gate (`docs/META-PLAN.md`). `v2` is finished; GitHub's `v2` stops at `a4e1011`.
+**Last completed task:** VF.4 (merge and production).
+**Next task:** write `tasks/v2/phase-7.md` when the owner starts V7.
 **Blockers:** none.
-**Notes:** Preview: https://sistema-git-v2-jtd-604ef502.vercel.app. `v1-baseline` tag marks `main` before v2. Production domain: https://sistema.johnthedesigner.com. Commit messages start with the task ID (`VF.1: ...`), and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses.
+**Notes:** Production: https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push. Push only when a preview or production is needed; `vercel.json` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses.
 
 ---
 
@@ -33,8 +33,9 @@
 
 - Owner review. Fixes: the footer rests on neutral.900, with blue, red, and yellow as equal hover states; the Figma import steps say what to do (create a collection named Primitives) everywhere they appear, and the demo builds its numbered steps from the export; content principle 10 on written steps. Figma MCP setup agreed as the first V7 task (backlog "After launch"). Merge approved.
 
-### 2026-11-29 — VF.4 (in progress)
+### 2026-11-29 — VF.4
 
 - `v2` merged into `main` (`74f8689`). Vercel made no deployment or status for it, though every `v2` push got a preview. No repo cause found: no `vercel.json`, `main` is the default branch, same author, under the daily limit.
 - Found while diagnosing: CI had failed on almost every `v2` commit since about 2026-11-23 and on all since 2026-11-28. The palette and specimen sweeps run over Vitest's 5-second limit on GitHub's runners. Unnoticed because the session notes said CI was green; previews built anyway. Fixed with `testTimeout: 30_000`.
 - Fewer deployments (owner): push only when a preview or production is needed; `vercel.json` skips builds for record-only pushes; check CI after each push.
+- CI passed on `f4eaab5`, and Vercel then built production: it was holding production until CI passed. 33 of 33 smoke checks pass on production, with every agent-facing link on the production domain. v2 is live.

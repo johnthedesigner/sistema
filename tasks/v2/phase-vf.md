@@ -60,8 +60,8 @@ The owner reviews with the review guide. Fixes land on `v2` as `VF` commits.
 
 ## Task VF.4: Merge and production
 
-**Status:** not started
+**Status:** done (2026-11-29)
 
 Merge `v2` into `main`. Confirm the production deploy at sistema.johnthedesigner.com, and smoke-test `/raw`, `/bundle`, every tool API through GET, and `/mcp` against the production domain.
 
-- [ ] Production confirmed
+- [x] Production confirmed: 33 of 33 smoke checks pass on sistema.johnthedesigner.com, and every agent-facing link uses the production domain. Vercel held the production build until CI passed; CI had been failing on test timeouts, fixed in `f4eaab5`.
