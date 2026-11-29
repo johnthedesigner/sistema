@@ -7,7 +7,7 @@ kind: orient
 milestone: direction
 entry: true
 requires: []
-produces: [sistema.json, DECISIONS.md, AGENTS.md, "project:a11y-standard", "project:theme", "project:density", "project:stack"]
+produces: [sistema.json, DECISIONS.md, AGENTS.md, "project:a11y-standard", "project:theme", "project:density", "project:stack", "project:design-tool"]
 tools: []
 knowledge: []
 rules: [project.a11y.standard-chosen, project.read-before-asking, project.state.pointer, project.state.valid]

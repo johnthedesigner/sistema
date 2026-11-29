@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { toFigma } from '@/lib/tools/figma'
+import { toFigmaSetup } from '@/lib/tools/figma-setup'
 import { badRequest, json, options, readJson, trackToolCall } from '@/lib/tools/http'
 import { LIMITS } from '@/lib/tools/limits'
 
@@ -9,13 +10,20 @@ import { LIMITS } from '@/lib/tools/limits'
  *   POST /api/figma { files: { "color.json": {...}, "color.dark.json": {...}, "palette.json": {...} }, rem?, base_mode? }
  * File names carry modes, as for the validator. Returns { collections, files, not_carried, converted, errors, summary }:
  * save each file, then in Figma drag each collection's files into a new collection (one mode per file).
+ *
+ * With output=setup (D48), returns the same conversion as Plugin API code for Figma's MCP server
+ * (`use_figma`) instead of files: { collections, plan, steps, check, styles?, remove, not_carried, converted, errors, summary }.
+ * Options: primitives=scoped|hidden (how primitives appear in Figma's pickers), adopt=true (take over
+ * same-named variables Sistema didn't create).
  */
 const EXAMPLE = `/api/figma?files=${encodeURIComponent(JSON.stringify({
   'palette.json': { palette: { blue: { '600': { $type: 'color', $value: '#1F5FD1' } } } },
   'color.json': { color: { primary: { $type: 'color', $value: '{palette.blue.600}' } } },
 }))}`
 
-function respond(request: Request, filesRaw: unknown, remRaw: unknown, baseModeRaw: unknown, bodyId?: unknown) {
+interface Extra { output?: unknown; primitives?: unknown; adopt?: unknown }
+
+function respond(request: Request, filesRaw: unknown, remRaw: unknown, baseModeRaw: unknown, bodyId?: unknown, extra: Extra = {}) {
   const fail = (error: string) => {
     trackToolCall(request, 'figma', { c: bodyId, status: 400, error })
     return badRequest(error, EXAMPLE)
@@ -43,6 +51,17 @@ function respond(request: Request, filesRaw: unknown, remRaw: unknown, baseModeR
     if (typeof baseModeRaw !== 'string' || !/^[\w -]{1,40}$/.test(baseModeRaw)) return fail('"base_mode" names the default theme\'s mode, such as "Light" (letters, numbers, spaces, hyphens).')
     baseMode = baseModeRaw
   }
+  const output = extra.output ?? 'files'
+  if (output !== 'files' && output !== 'setup') return fail('"output" is "files" (the import files, the default) or "setup" (code for Figma\'s MCP server).')
+  const primitives = extra.primitives ?? 'scoped'
+  if (primitives !== 'scoped' && primitives !== 'hidden') return fail('"primitives" is "scoped" (shown where the roles that use them are, the default) or "hidden" (in no variable picker).')
+  const adopt = extra.adopt === true || extra.adopt === 'true'
+  if (extra.adopt !== undefined && extra.adopt !== null && extra.adopt !== '' && !adopt && extra.adopt !== false && extra.adopt !== 'false') return fail('"adopt" is true or false.')
+  if (output === 'setup') {
+    const setup = toFigmaSetup(files as Record<string, unknown>, { remPx, baseMode, primitives, adopt })
+    trackToolCall(request, 'figma', { c: bodyId, status: 200, items: entries.length, output, ...setup.summary })
+    return json(setup)
+  }
   const result = toFigma(files as Record<string, unknown>, { remPx, baseMode })
   trackToolCall(request, 'figma', { c: bodyId, status: 200, items: entries.length, ...result.summary })
   return json(result)
@@ -50,13 +69,15 @@ function respond(request: Request, filesRaw: unknown, remRaw: unknown, baseModeR
 
 export function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams
-  return respond(request, q.get('files') ?? undefined, q.get('rem') ?? undefined, q.get('base_mode') ?? undefined)
+  return respond(request, q.get('files') ?? undefined, q.get('rem') ?? undefined, q.get('base_mode') ?? undefined, undefined, {
+    output: q.get('output') ?? undefined, primitives: q.get('primitives') ?? undefined, adopt: q.get('adopt') ?? undefined,
+  })
 }
 
 export async function POST(request: NextRequest) {
   const body = await readJson(request)
   const b = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {}
-  return respond(request, b.files, b.rem, b.base_mode, b.c)
+  return respond(request, b.files, b.rem, b.base_mode, b.c, { output: b.output, primitives: b.primitives, adopt: b.adopt })
 }
 
 export const OPTIONS = options

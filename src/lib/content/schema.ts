@@ -255,6 +255,8 @@ export const SistemaState = z
         component_library: z.string(),
         /** The design tool the team works in, such as figma, or none. tokens.pipeline exports to Figma when it is figma. */
         design_tool: z.string(),
+        /** The Figma file the tokens are set up in (tokens.figma-setup), as its browser link. */
+        figma_file: z.url(),
         /**
          * Modes beyond the theme (tokens.add-mode), by kind. The first value is the default,
          * for example { "density": ["comfortable", "compact"], "motion": ["standard", "reduced"] }.

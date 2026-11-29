@@ -15,6 +15,7 @@ sequence:
   - shape.tokens
   - spacing.tokens
   - tokens.pipeline
+  - tokens.figma-setup?
   - gate: foundations-approved
     prompt: Open sistema-review/token-check.html and confirm the compiled tokens match what was approved. Note anything listed as approved but not yet tokenized.
 continue_with: workflow.patterns

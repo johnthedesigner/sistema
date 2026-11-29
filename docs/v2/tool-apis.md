@@ -174,8 +174,26 @@ Built in V6.1 on the same conventions (GET and POST, `badRequest` with a working
   - typography splits into `font-family`, `font-size`, `font-weight`, `line-height` (multipliers to px at the role's size), and `letter-spacing` (em to px).
 - **Not carried, with the reason:** shadow, gradient, border, transition, cubicBezier, strokeStyle, units other than px, rem, and em, and anything unresolvable.
 - **The palette tool** exports one ramp or the library as the Primitives file through the same module (`toFigmaPalette` in `src/lib/palette-format.ts`), replacing the earlier file for a community plugin.
-- **Page:** `/tools/figma`, starting from Sistema's own token files. **Play:** `tokens.pipeline` step 9, when `project.design_tool` is `figma` (asked in `project.assess`).
+- **Page:** `/tools/figma`, starting from Sistema's own token files. **Plays:** `tokens.pipeline` step 9 writes the files when `project.design_tool` is `figma` (asked in `project.assess`); `tokens.figma-setup` puts them into Figma, directly or by import.
 - **Sistema's own files:** `tools/export-figma.ts` (run by `npm run tokens`) writes `tokens/figma/`, with `report.json`. A test checks the committed files against the module.
+
+### Setup code (`output: "setup"`, V7.3, D48, D49)
+
+`toFigmaSetup` (`src/lib/tools/figma-setup.ts`) turns the same `toFigma` result into Plugin API code for `use_figma`, served by `/api/figma` with `output: "setup"`.
+
+- **Options:** `primitives: "scoped" | "hidden"` (default `scoped`), `adopt: true | false` (default `false`). `rem` and `base_mode` as for the files.
+- **Returns** `{ collections, plan, steps, check, styles?, remove, not_carried, converted, errors, summary: { variables, aliases, steps, styles, not_carried } }`. Each of `plan`, `check`, `styles`, `remove`, and every entry in `steps` is `{ name, does, code }`. The files themselves aren't returned.
+- **Every step is a data block (`const D = {...}`) plus one fixed runtime** (`RUNTIME`), so any step can run on its own and again. Steps stay under `STEP_BUDGET` (40,000 characters; `use_figma` takes 50,000). Sistema's own 336 variables make two write steps; the plan is about 26 KB and the check about 20 KB.
+- **Matching:** collections by the `sistema` `collection` mark, then by name; variables by the `token` mark, then by name within the collection. A renamed collection or variable is found by its mark and named back, and the step reports it. Only marked variables are changed. A same-named variable or collection without the mark is a conflict, left alone and reported, unless `adopt` is true, which marks and takes it over. Figma can't change a variable's type, so a type mismatch is always a conflict.
+- **Links** are set by looking the target up by name in the file. The steps are ordered so a target is written first, and a step can link to an earlier step's variables.
+- **Scopes:** roles by name (`scopesByName`); primitives take the union of the scopes of the roles that link to them, or their name's, or by type, or none with `hidden`. Three fills collapse to `ALL_FILLS`, which Figma can't combine with single fills.
+- **Code syntax:** WEB `var(--<dotted name with hyphens>)`, the name `tokens.pipeline` compiles. None for `palette.*`, which isn't compiled, or for split typography parts. A test checks every one against Sistema's `generated.css`.
+- **Check:** a FNV-1a hash per variable of type, values by mode (numbers through `Math.fround` and rounded to thousandths, links as `@Collection/name`), sorted scopes, WEB code syntax, and description. The check returns `{ checked, missing, different, unmarked }`, so its return stays small at any size.
+- **Plan** returns the collections' state (`missing`, `sistema`, `other`, with missing and extra modes), counts to create and update, renames, conflicts, and `stale` (marked variables whose tokens are gone). **Remove** deletes exactly the stale ones.
+- **Styles:** each shadow token becomes an effect style named for it. Styles have no modes, so if any shadow differs between themes, every shadow gets one style per theme, grouped by the theme's name (`Light/shadow/raised`, `Dark/shadow/raised`).
+- **Tests** (`figma-setup.test.ts`) run the code against a fake `figma` object with only published calls and 32-bit numbers: first run, rerun, a changed value, conflicts and adopt, a renamed collection, removal, styles, and Sistema's own tokens end to end.
+- **Run in real Figma** (V7.3, the V7.2 draft file, a small token set): the plan reported the V7.2 trial collections as conflicts (they carried an older mark), the write step with `adopt` took them over and created the rest with no errors, the check returned every list empty, and the styles step made the effect style. The remove step has run only against the fake. V7.5 runs all of it at full size.
+- **Cost:** every step carries the runtime (about 7 KB), and the agent sends each step's code as its tool call, so a full setup of Sistema's tokens is about 130 KB of code passed through the agent.
 
 ### Direct setup through Figma's MCP server (V7.2 trial, D48)
 

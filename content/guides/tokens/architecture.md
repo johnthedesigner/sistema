@@ -12,6 +12,8 @@ sources:
   - { source: tailwind, url: "https://tailwindcss.com/docs/theme" }
   - { source: figma, url: "https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables" }
   - { source: figma, url: "https://developers.figma.com/docs/figma-mcp-server/" }
+  - { source: figma, url: "https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/" }
+  - { source: figma, url: "https://developers.figma.com/docs/plugins/working-with-variables/" }
 related:
   - guide.color.architecture
   - guide.typography.architecture
@@ -142,7 +144,7 @@ If a library variable has no matching role, say so; don't invent a value. Record
 
 When designers work in Figma, the tokens can reach it as variables, so designs and code use the same names and values. The repo stays the source: tokens change in `tokens/src/` and go to Figma, never the other way. Two-way sync tools, such as Tokens Studio, exist for teams that edit tokens in Figma. They suit a team where design owns the values, at the cost of two places to edit.
 
-Figma imports DTCG files into its variables natively, on its paid plans, with no plugin or account token ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). Sistema's Figma export (`{{sistema_url}}/api/figma`) writes those files from the project's sources:
+Either way in, the file ends up with the same collections:
 
 | Collection | Holds | Modes |
 |---|---|---|
@@ -155,7 +157,35 @@ What Figma can't hold changes on the way in:
 - **Units:** Figma numbers are pixels and seconds, so rem and ms are converted.
 - **Font families:** a stack becomes its first family.
 - **Typography roles** become separate size, line height, weight, letter spacing, and family variables, since Figma has no typography variable.
-- **Shadows,** gradients, borders, transitions, and easing curves have no variable type. The export lists them so they can become Figma styles by hand.
+- **Shadows,** gradients, borders, transitions, and easing curves have no variable type. Shadows can become effect styles; the rest are listed.
+
+There are two ways in. Both start from the same conversion (`{{sistema_url}}/api/figma`), so they can't drift apart.
+
+- **Directly,** through Figma's MCP server, when it's connected. The agent writes the variables into the file, sets what the import can't (scopes, code syntax, effect styles), and checks the result. Reruns update what's there.
+- **Importing files,** when it isn't. Figma imports DTCG files into its variables natively, on its paid plans, with no plugin or account token ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). The person does the import by hand.
+
+### Setting up Figma directly
+
+Figma's MCP server writes to a file through `use_figma`, which runs code against Figma's Plugin API in the file ([Figma: Write to the canvas](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/)). Writing needs a Professional plan or above, a Full seat, and edit access to the file. To connect it, add the remote server `https://mcp.figma.com/mcp` to the agent's client and sign in to Figma when asked ([Figma: Remote server installation](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/)):
+
+- **Claude Code:** `claude mcp add --transport http figma https://mcp.figma.com/mcp`, then sign in through `/mcp`.
+- **Codex:** `codex mcp add figma --url https://mcp.figma.com/mcp`.
+- **Cursor:** add a custom MCP server with that URL in Cursor's settings, or install Figma's plugin.
+
+Sistema generates the code from the tokens, in steps the agent sends one at a time. What a direct setup adds:
+
+- **Links by the variable itself,** across collections, so no collection has to be named a particular way first ([Figma Plugin API: Working with variables](https://developers.figma.com/docs/plugins/working-with-variables/)).
+- **Reruns that update instead of adding copies.** Variables are matched by name. Sistema marks what it creates, and changes only what it marked. A variable with the same name that someone else made is left alone unless the person says Sistema can take it over.
+- **Descriptions** from each token's `$description`.
+- **Code syntax:** each role shows the custom property code uses, such as `var(--color-surface)`, in Figma's Dev Mode.
+- **Scopes** decide which of Figma's variable pickers show a variable. Unset, every variable shows everywhere. Sistema scopes roles by what they're for: text roles to text and icon fills, border roles to strokes, surfaces to fills, radius, spacing, and type parts to their own fields.
+
+How primitives should appear is the project's choice:
+
+- **Scoped:** primitives show where the roles that use them show. Designers can still reach a ramp stop for a one-off, at the risk of designs that skip the roles.
+- **Hidden:** primitives show in no picker, so designs can only use roles, as code can only use roles. It suits a team that wants designs to match the code strictly; it gets in the way while a system is young and roles are still missing.
+
+### Importing the files
 
 Importing, in Figma's Variables view:
 
@@ -166,12 +196,9 @@ Importing, in Figma's Variables view:
 
 To update after a change, right-click a mode and choose Import mode with the new file. Figma matches variables by name.
 
-### Figma's MCP server
+### Figma's MCP server and code
 
-Figma's MCP server is a separate way for an agent to reach Figma. It reads designs as context for code (variables, components, layout), and with the remote server and a Full seat it can write to the canvas, variables included ([Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/)). It works alongside Sistema:
-
-- **Reading a design into code:** the agent maps what it reads onto the project's roles and components, never copying raw values from the frame. A value with no matching role is a question for the person, as anywhere else.
-- **Writing variables:** an agent can write the tokens through the MCP server instead of the file import. The repo is still the source, and every write starts from `tokens/src/`.
+Figma's MCP server also reads designs as context for code: variables, components, and layout ([Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/)). When an agent reads a design into code, it maps what it reads onto the project's roles and components, never copying raw values from the frame. A value with no matching role is a question for the person, as anywhere else.
 
 ## Rules
 

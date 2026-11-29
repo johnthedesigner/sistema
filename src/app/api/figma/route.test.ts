@@ -29,3 +29,22 @@ describe('/api/figma', () => {
     }
   })
 })
+
+describe('/api/figma output=setup', () => {
+  it('answers GET and POST with the same setup steps', async () => {
+    const q = `files=${encodeURIComponent(JSON.stringify(files))}&output=setup&primitives=hidden&adopt=true`
+    const get = await GET(new NextRequest(`http://x/api/figma?${q}`)).json()
+    const post = await (await POST(new NextRequest('http://x/api/figma', { method: 'POST', body: JSON.stringify({ files, output: 'setup', primitives: 'hidden', adopt: true }) }))).json()
+    expect(get).toEqual(post)
+    expect(get.steps.length).toBe(1)
+    expect(get.plan.code).toContain('"adopt":true')
+    expect(get.files).toBeUndefined()
+  })
+
+  it('rejects unknown options with an example', async () => {
+    for (const extra of [{ output: 'zip' }, { primitives: 'some' }, { adopt: 'maybe' }]) {
+      const res = await POST(new NextRequest('http://x/api/figma', { method: 'POST', body: JSON.stringify({ files, ...extra }) }))
+      expect(res.status).toBe(400)
+    }
+  })
+})

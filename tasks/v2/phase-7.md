@@ -79,7 +79,12 @@ For V7.3: find collections by mark before name (a renamed collection would other
 
 ## Task V7.3: The setup play
 
-**Status:** not started
+**Status:** done (2026-11-29). D49. Details in `docs/v2/tool-apis.md` section 9, "Setup code".
+
+- **Play** `tokens.figma-setup`: after `tokens.pipeline` in Start (optional), and in Session's `update-figma`, `add-mode`, and `bring-in-existing-colors` routes. It skips itself unless `project.design_tool` is `figma`. Direct setup when Figma's MCP server is connected, the import files otherwise. `tokens.pipeline` step 9 now only writes the files.
+- **Code:** `/api/figma` `output: "setup"` (`src/lib/tools/figma-setup.ts`): plan, write steps, check, effect styles, removal. Tested against a fake `figma` object, and run in the V7.2 draft file on a small token set (removal not yet in real Figma).
+- **Owner's change to the outline:** hiding primitives from Figma's pickers is an option the person chooses (`primitives`), not automatic.
+- `sistema.json` gains `project.figma_file`. `project.assess` now declares `project:design-tool` in its contract.
 
 Write the play, or the step, that V7.1 decided. Outline it first. It must:
 
@@ -93,8 +98,8 @@ Write the play, or the step, that V7.1 decided. Outline it first. It must:
 
 Update the tokens guide's "Tokens in Figma", the Figma export page, and the tool docs that name the import. Written steps follow `docs/v2/content-principles.md` section 10.
 
-- [ ] The play and its contract, passing the content check
-- [ ] The guide, the tool page, and the tool docs say when direct setup is used and when the import files are
+- [x] The play and its contract, passing the content check
+- [x] The guide, the tool page, and the tool docs say when direct setup is used and when the import files are
 
 ## Task V7.4: Specimen pages in Figma
 
