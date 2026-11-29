@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { CtaBand } from '@/components/site/CtaBand'
 import type { CSSProperties, ReactNode } from 'react'
 import { ArrowRight as Arrow, BadgeCheck, Blocks, Eye, FileText, FolderGit2, Package, Plug, Search, Terminal } from 'lucide-react'
 import { AgentNote, ArrowRight } from '@/components/site/ui'
@@ -336,16 +337,14 @@ export default function HowItWorksPage() {
 
       {/* 10. Closing */}
       <section className={`${section} pb-8`}>
-        <div className="rounded-radius-xl bg-surface-brand text-on-surface-brand px-6 md:px-12 py-12 md:py-16 grid md:grid-cols-[1.3fr_1fr] gap-8 items-center">
-          <div>
-            <h2 className="text-heading-xl font-heading m-0">Start with one prompt</h2>
-            <p className="text-body-lg m-0 mt-4 max-w-[48ch]">Copy it into your agent, in your project folder. It reads your project first and asks before it builds anything.</p>
-          </div>
-          <div className="flex flex-wrap gap-3 md:justify-end">
-            <Link href="/start" className={`inline-flex items-center h-control-height px-5 rounded-radius-md bg-surface-raised text-on-surface text-label no-underline ${focusRing}`}>Start a design system</Link>
-            <Link href="/audit" className={`inline-flex items-center h-control-height px-5 rounded-radius-md text-on-surface-brand text-label no-underline shadow-[inset_0_0_0_1px_currentColor] ${focusRing}`}>Audit what you have</Link>
-          </div>
-        </div>
+        <CtaBand
+          title="Start with one prompt"
+          text="Copy it into your agent, in your project folder. It reads your project first and asks before it builds anything."
+          cards={[
+            { href: '/start', title: 'Start a design system', text: 'For a new product, or a UI with little to keep.', graphic: 'start' },
+            { href: '/audit', title: 'Audit what you have', text: 'See what’s consistent, what fails, and what’s missing first.', graphic: 'audit' },
+          ]}
+        />
       </section>
     </main>
   )

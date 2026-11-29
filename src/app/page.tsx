@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { CtaBand } from '@/components/site/CtaBand'
 import { PromptBox } from '@/components/site/PromptBox'
 import { DEFAULT_ROUTE, promptOptions } from '@/lib/content/prompts'
 import { BookMarked, BookOpen, Compass, Play, Wrench, type LucideIcon } from 'lucide-react'
@@ -148,18 +149,14 @@ export default function Home() {
       </section>
 
       <section className={`${section} pb-8`}>
-        <div className="rounded-radius-xl bg-surface-brand text-on-surface-brand px-6 md:px-12 py-12 md:py-16 grid md:grid-cols-[1.3fr_1fr] gap-8 items-center">
-          <div>
-            <h2 className="text-heading-xl font-heading m-0">Your product, your look</h2>
-            <p className="text-body-lg m-0 mt-4 opacity-90 max-w-[48ch]">
-              Sistema has opinions about process, structure, and craft. What your product looks like is your call, and Sistema writes it down.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 md:justify-end">
-            <Link href="/start" className={`inline-flex items-center h-control-height px-5 rounded-radius-md bg-surface-raised text-on-surface text-label no-underline ${focusRing}`}>Start a design system</Link>
-            <Link href="/how-it-works" className={`inline-flex items-center h-control-height px-5 rounded-radius-md text-on-surface-brand text-label no-underline shadow-[inset_0_0_0_1px_currentColor] ${focusRing}`}>How it works</Link>
-          </div>
-        </div>
+        <CtaBand
+          title="Your product, your look"
+          text="Sistema has opinions about process, structure, and craft. What your product looks like is your call, and Sistema writes it down."
+          cards={[
+            { href: '/start', title: 'Start a design system', text: 'One prompt in your project folder. Your agent asks before it builds.', graphic: 'start' },
+            { href: '/how-it-works', title: 'How it works', text: 'The stages, what you see at each, and what lands in your repo.', graphic: 'how' },
+          ]}
+        />
       </section>
     </main>
   )
