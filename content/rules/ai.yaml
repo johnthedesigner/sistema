@@ -5,7 +5,7 @@
   severity: advisory
   applies_to: chat and conversation components
   applies_when: The product shows AI-generated content.
-  sources: [guide.ai.ui-patterns#11-visual-differentiation-of-message-sources]
+  sources: [guide.ai.ui-patterns#who-said-what]
 
 - id: ai.ui.generated-content-marked
   statement: Where AI-generated and human-written content appear together, the AI-generated content is marked.
@@ -14,7 +14,7 @@
   severity: advisory
   applies_to: components that show generated content
   applies_when: The product shows AI-generated content alongside human-written content.
-  sources: [guide.ai.ui-patterns#33-distinguishing-ai-generated-from-human-authored-content]
+  sources: [guide.ai.ui-patterns#who-said-what]
 
 - id: ai.ui.stop-generation
   statement: People can stop a response while it's being generated.
@@ -23,7 +23,7 @@
   severity: advisory
   applies_to: prompt input and streaming response components
   applies_when: The product streams AI responses.
-  sources: [guide.ai.ui-patterns#42-stop-generation]
+  sources: [guide.ai.ui-patterns#input]
 
 - id: ai.ui.retry
   statement: A failed response offers a retry in place, without making the person type their message again.
@@ -32,4 +32,4 @@
   severity: advisory
   applies_to: response and error components
   applies_when: The product shows AI responses that can fail.
-  sources: [guide.ai.ui-patterns#52-retry-patterns]
+  sources: [guide.ai.ui-patterns#errors]

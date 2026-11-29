@@ -1,242 +1,89 @@
 ---
 title: "AI interface patterns"
-description: "Patterns for interfaces that show AI output: conversation, streaming, uncertainty, input, errors, and feedback."
+description: "Patterns for interfaces that show AI output: who said what, streaming, uncertainty, input, errors, and feedback."
 topic: ai
-sources:
-  - { source: design-md, url: "https://stitch.withgoogle.com/docs/design-md/overview" }
-  - { source: design-md, url: "https://stitch.withgoogle.com/docs/design-md/specification" }
-last_reviewed: 2026-05-13
+sources: []
+related:
+  - guide.components.architecture
+  - guide.content.ui-copy-patterns
+last_reviewed: 2026-11-28
 ---
 
 # AI interface patterns
 
-## How to use this document
+## Where Sistema stands
 
-This document covers UI patterns specific to products that incorporate AI-generated or AI-assisted content. These patterns are not yet standardized across design systems — the field is still converging. The guidance here is synthesis from production patterns, accessibility requirements, and usability research. Use it when designing chat interfaces, generative content flows, or any UI where content is produced by a model at runtime.
+Interfaces that show AI output are still settling. Design systems haven't converged on these patterns, so what follows are Sistema's defaults, each with its reason. They apply to chat, to generated drafts inside a document or form, and to AI features in a data tool. Where your product works differently, keep the reason and change the pattern.
 
----
+Four of them are rules, because each protects trust or control: people can tell who said what, AI-generated content is marked, a response can be stopped, and a failure can be retried without retyping.
 
-## 1 Chat and conversation interfaces
+## Who said what
 
-### 1.1 Visual differentiation of message sources
+**Make the person's messages and the AI's distinct at a glance** (`ai.ui.sources-distinct`). Use at least two signals, so the difference doesn't rest on color alone: alignment or position, a different surface role, and a name or icon where position isn't enough (narrow screens, dense layouts, screen readers, which need the sender in text).
 
-**User and assistant messages must be visually distinct.** A user must be able to identify at a glance who sent each message.
+**Group a run of messages from one sender.** Show the name or icon once per run, and again when the sender changes or after a long pause.
 
-The standard approach uses a combination of:
-- **Alignment** — user messages aligned right (or left with a distinct background), assistant messages aligned left (full-width or contained)
-- **Surface color** — different background tokens for each sender
-- **Avatar or label** — an icon, initial, or explicit sender label when alignment alone is insufficient (especially in dense contexts or for accessibility)
+**Mark AI-generated content wherever it sits beside human writing** (`ai.ui.generated-content-marked`): a summary in a ticket, a suggested reply, a drafted paragraph. A text label ("Generated", "Draft") is the minimum. Where a person reviews the draft, show when it has been accepted or edited, so readers know a person stands behind it.
 
-Avoid distinguishing solely by color — that fails for colorblind users. Alignment + label is the minimum reliable pair.
+## Streaming
 
-**Consecutive messages from the same sender** should be visually grouped to reduce repetition. Suppress the avatar/label after the first message in a run; keep it only when the sender changes or when a significant timestamp gap occurs.
+**Show that a response has started** before the first words arrive, in the place the response will appear. A pause with nothing on screen reads as a failure.
 
----
+**Let text arrive as it streams,** and replace the waiting indicator with the text, not alongside it. Don't use a skeleton: it promises a size, and generated content has none.
 
-### 1.2 Message status states
+**Render formatting as it arrives.** AI responses often contain lists, code, and tables. Render them, and make sure half-finished formatting (an open code block, a table missing rows) doesn't break the page. Code gets the monospace face on its own surface; links look like links; wide tables scroll inside their container rather than being cut off. Show the person's own input as they typed it.
 
-Every message has a lifecycle. Each state must be visually distinguishable:
+**Keep the page still while it grows.** If the person is at the bottom, follow the new text. If they scroll up to read, stop following and offer a way back to the latest. Never move messages above the one being written.
 
-| State | What it means | Visual treatment |
-|---|---|---|
-| Sending | User message in transit | Reduced opacity or subtle spinner on the send indicator |
-| Processing | Assistant is generating | Typing indicator (see §2.1) |
-| Complete | Delivery confirmed, generation done | No indicator; default resting state |
-| Failed | Delivery or generation failed | Error color + retry affordance (see §5.2) |
+**Show actions when they work.** Copy, retry, and feedback appear when the response is complete, not while it streams.
 
-Do not show "delivered" or "read" receipts for assistant messages — they are not meaningful in an AI context.
+## Uncertainty
 
----
+**Signal uncertainty only when it matters,** or people learn to ignore it: claims about recent events, answers drawn from conflicting sources, or when the person asks whether something is right. Rewriting, summarizing, and formatting don't need it.
 
-### 1.3 Markdown rendering in assistant messages
+**Say it in words and show sources.** A link to where a claim came from helps more than any indicator. Avoid warning colors for ordinary uncertainty, which alarm more than they inform, and percentages, which look precise without being calibrated.
 
-**Design for rendered output, not raw text.** Assistant messages frequently contain markdown: code blocks, lists, bold text, inline code, tables. The message container must apply a prose renderer, not display raw characters.
+## Input
 
-Non-negotiables:
-- Code blocks must use a monospace font and a visually distinct surface (not inline)
-- Inline code must be visually distinct from surrounding prose
-- Links in assistant output must be clearly actionable (styled as links, not plain text)
-- Tables must not overflow their container — horizontal scroll is acceptable; truncation is not
+**Make the input easy to find and always in reach.** A text area that grows with the message up to a limit, then scrolls; a visible send button, since Enter alone fails people who need it for new lines; Enter to send and Shift+Enter for a new line, or whatever the product documents.
 
-**Do not render markdown in user messages.** User input is literal text.
+**Let people stop a response** (`ai.ui.stop-generation`). While it generates, the send button becomes a labeled Stop, next to the input, not in a menu. Keep the partial response on screen after stopping.
 
----
+**Show context the AI will use.** Attached files appear in the input before sending; where history or context runs out, say so before it's cut, not after.
 
-## 2 Streaming and generative states
+## Errors
 
-### 2.1 The typing / generation indicator
+AI features fail in their own ways. Name the kind in plain words, following the content guide's error pattern.
 
-**Indicate that the assistant is generating before any content appears.** The gap between user send and first token can feel like failure without a signal.
+| What happened | What to say |
+|---|---|
+| No response, or it timed out | Something went wrong, and a retry |
+| A usage limit | The limit, and when it resets |
+| The request was declined | That it can't help with this, without internal detail |
+| The AI feature is unavailable | What still works without it |
+| The response stopped partway | Keep what arrived, marked as incomplete |
 
-The standard pattern: a pulsing ellipsis or animated dot sequence in the assistant message position, appearing within 200–300ms of the user submitting. Do not wait for first token to show something.
+**Retry in place** (`ai.ui.retry`). A failed response offers retry on the message itself, resending what the person wrote, with the same waiting state as the first try. If retries keep failing, offer another way forward.
 
-Once content begins streaming, transition immediately from the indicator to the streaming text. The indicator and the first word should not coexist.
+## Feedback
 
----
+**Give each response a quick rating** where the product learns from it, shown after the response completes, with a selected state that confirms it was recorded. A short follow-up on a poor rating is optional and skippable.
 
-### 2.2 Streaming text rendering
+**Copy and regenerate** belong on the response's action row. Copy takes the text as written, with its formatting marks, and confirms. Regenerate replaces the response; on earlier messages, make clear which version the conversation continues from.
 
-**Text appears progressively as tokens arrive.** The component must handle partial strings correctly — do not buffer until a sentence is complete.
+## Failure modes
 
-Design constraints:
-- The cursor position (a blinking `|` or equivalent) should appear at the end of the last rendered character, not at the end of the placeholder area
-- Do not show a skeleton for streaming content — skeletons imply known final dimensions; generated content has unknown length
-- Apply markdown rendering incrementally — the renderer must handle partial markdown gracefully (unclosed code fences, incomplete tables) without throwing errors or producing broken output
+- **Color as the only difference** between the person's messages and the AI's.
+- **Generated text passed off as human,** with no label beside human writing.
+- **No way to stop** a long or wrong response.
+- **Retry that clears the input,** so the person types it all again.
+- **The page jumping** while someone reads earlier messages.
+- **Confidence everywhere,** so it means nothing where it matters.
 
----
+## Checking the work
 
-### 2.3 Preventing layout shift
-
-**Content growing in height during streaming must not cause the conversation history above it to scroll unexpectedly.**
-
-Implementation options, in preference order:
-
-1. **Anchor scroll to bottom** — when the user is already scrolled to the bottom, auto-scroll as content grows. If the user scrolls up during generation, stop auto-scrolling and show a "scroll to bottom" affordance.
-2. **Reserve minimum height** — assign a minimum container height for the current generation; grow downward from there.
-3. **Fixed viewport** — the conversation area has a fixed height and scrolls internally; only the input area is fixed relative to the viewport.
-
-Never re-flow previously rendered messages during streaming. Messages above the current generation must remain visually stable.
-
----
-
-### 2.4 End-of-generation transition
-
-**The transition from "generating" to "done" must be clear but not distracting.**
-
-Minimum: remove the cursor/streaming indicator. The message simply stops growing.
-
-Optional but recommended: briefly fade in the action affordances (copy, feedback thumbs, regenerate) after generation completes. Do not show them during streaming — they are not actionable mid-stream.
-
----
-
-## 3 Confidence and uncertainty signals
-
-### 3.1 When to signal uncertainty
-
-**Not all AI output carries equal confidence.** Surface uncertainty only when it is meaningful to the user — surfacing it on every response teaches users to ignore it.
-
-Situations that warrant a signal:
-- Factual claims about recent or rapidly-changing information ("as of my last update...")
-- Synthesis across multiple conflicting sources
-- Explicit user requests for verification ("is this accurate?")
-
-Situations that do not warrant a routine signal:
-- Formatting and transformation tasks (summarizing, rewriting, translating)
-- Clearly bounded instruction-following tasks (code generation, list generation)
-
----
-
-### 3.2 Visual language for uncertainty
-
-**Prefer text over iconography for uncertainty signals.** Icons for "uncertain" do not have established conventions and require learned literacy.
-
-Effective approaches:
-- **Inline hedging text** in the assistant response ("I'm not certain, but...", "You may want to verify...")
-- **Source citation** — linking to the source is stronger than an abstract confidence indicator
-- **Soft visual treatment** — a slightly reduced opacity or italic style for flagged claims; use sparingly and only when combined with a text explanation
-
-What to avoid:
-- Warning icons or error-state colors on normal uncertainty — these alarm users disproportionately
-- Percentage confidence values — they imply false precision and are not calibrated for user decision-making
-- Uncertainty signals on every message — this trains users to disregard them
-
----
-
-### 3.3 Distinguishing AI-generated from human-authored content
-
-**When both AI-generated and human-authored content appear in the same interface, they must be visually distinguishable.** This is a trust and transparency requirement, not a style decision.
-
-Minimum treatment: a label ("Generated", "AI-assisted", "Draft") in the message header or footer.
-
-Where AI output is a first draft that a human will review and edit, consider a visual state that changes when the human has approved or modified it — moving from a "draft" to a "published" state.
-
-Do not rely on color alone to make this distinction.
-
----
-
-## 4 Prompt and input UX
-
-### 4.1 The input area
-
-**The input area is the most important component in a chat interface.** It must be immediately obvious and continuously accessible.
-
-Required properties:
-- **Expandable textarea** — starts at 1–2 rows, grows to a maximum (4–6 rows is typical) before scrolling internally. Do not use a single-line input.
-- **Clear send affordance** — a visible send button. Do not rely on Enter alone; keyboard-only users may need Enter for line breaks.
-- **Keyboard shortcut** — `Enter` to send is the convention; `Shift+Enter` for line break within the message. Document it if non-standard.
-- **Disabled state while generating** — the input should be disabled (or clearly indicate it) while the assistant is responding. Allow re-enabling on "stop generation."
-
----
-
-### 4.2 Stop generation
-
-**Always provide a way to stop generation mid-stream.** This is a usability and trust requirement — users need to feel in control.
-
-The stop affordance must be:
-- Visible immediately when generation begins
-- Positioned near the input area (not in a menu or settings)
-- Labeled clearly ("Stop", "Cancel generation") — do not use an ambiguous icon alone
-
-After stopping, the partial response should remain visible. Do not clear it.
-
----
-
-### 4.3 Contextual affordances
-
-For products where context management matters (file attachments, selected text, conversation history):
-- **File attachment** — use a clip icon or explicit "Attach" button; show attached files as chips in the input area before send
-- **Context indicator** — when the model has a limited context window, a subtle indicator showing how much context is in use prevents user surprise when history is truncated
-- **Slash commands** — if supported, trigger the command menu on `/` with a popover listing available commands; support keyboard navigation within the popover
-
----
-
-## 5 Error states
-
-### 5.1 Error taxonomy
-
-AI-specific errors are different from standard application errors. Treat them differently.
-
-| Error type | Cause | User-facing framing |
-|---|---|---|
-| No response / timeout | Model unavailable, network failure | "Something went wrong. Try again." + retry |
-| Rate limit | Too many requests | "You've reached the limit. Try again in [time]." |
-| Content policy | Model refused the request | "I can't help with that." — no technical details |
-| Degraded mode | AI feature unavailable; fallback active | "AI features are temporarily unavailable." |
-| Partial failure | Generation stopped mid-response | Show partial content + "Generation stopped" label |
-
----
-
-### 5.2 Retry patterns
-
-**Every transient error must have a retry affordance in the message.** Requiring a user to re-type their message after a failure is a significant friction point.
-
-Retry behavior:
-- One-click retry: re-submits the same message without user re-entry
-- Position the retry affordance on or immediately below the failed message, not in a global toast
-- After retry, show the same generating state as an initial send
-- After two consecutive failures, offer an alternative path ("Try a different question" or a support link)
-
----
-
-## 6 Feedback mechanisms
-
-### 6.1 Per-response feedback
-
-**Thumbs up / thumbs down (or equivalent) on each assistant message is the minimum feedback pattern.** It provides signal without requiring the user to articulate their feedback in text.
-
-Implementation notes:
-- Show feedback affordances after generation completes, not during
-- Feedback is a one-time action per message — do not allow reversal in the same session unless the product requires it
-- A selected state (thumbs filled, color change) confirms the action was registered
-- Optional: on thumbs-down, offer a simple follow-up ("What went wrong?" with 3–4 options) — but make it skippable
-
----
-
-### 6.2 Copy and regenerate
-
-**"Copy response" and "Regenerate" are standard assistant message actions.** Include them in the action row that appears after generation completes.
-
-- **Copy** — copies the full message text (markdown source, not rendered HTML) to the clipboard; show a brief "Copied" confirmation
-- **Regenerate** — re-runs the same prompt; clears the current response and begins a new generation; use only for the most recent message (not historical)
-
-Do not include regenerate on past messages — it creates confusion about which version is canonical.
+- Turn off color (grayscale): who said what is still clear.
+- Start a response and stop it: the stop control is labeled and the partial text stays.
+- Make a request fail: retry is on the message and keeps what was written.
+- Scroll up while a response streams: the page stays put.
+- AI-generated content beside human writing carries a label.

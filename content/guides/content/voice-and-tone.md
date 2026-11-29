@@ -7,111 +7,82 @@ sources:
   - { source: polaris, url: "https://polaris.shopify.com/content/voice-and-tone" }
   - { source: carbon, url: "https://carbondesignsystem.com/guidelines/content/overview/" }
   - { source: atlassian, url: "https://atlassian.design/foundations/content/voice-tone" }
-last_reviewed: 2026-05-17
+related:
+  - guide.content.ui-copy-patterns
+  - guide.content.writing-mechanics
+last_reviewed: 2026-11-28
 ---
 
 # Voice and tone
 
-## How to use this document
+## Where Sistema stands
 
-Voice and tone are two separate things that are often confused. This document defines both precisely, synthesizes patterns across four production design systems, and gives the framework to apply them when writing new copy or auditing existing copy.
+**Voice** is the character behind everything a product writes. It stays the same. **Tone** is how that character speaks in a given moment. It changes with what the person is doing and how they feel. Mailchimp, Polaris, Carbon, and Atlassian all separate the two, and the common mistake is to merge them: one register everywhere, cheerful in errors and stiff in onboarding.
 
-Read this before establishing a voice guide for a design system. Reference the tone table when writing copy for emotionally charged UI contexts.
+Sistema starts every product's voice from a shared baseline of four traits, then adds one to three traits of the product's own. Tone is set per situation, in a table the product keeps.
 
----
+## The baseline
 
-## 1 Voice vs. tone
+These four traits are the minimum a product's voice meets before anything brand-specific (`content.voice.baseline`). Plainspoken and genuine are Mailchimp's names for two of its voice traits ([Mailchimp Content Style Guide](https://styleguide.mailchimp.com/voice-and-tone/), CC BY-NC 4.0). The same qualities appear, in other words, in Polaris, Carbon, and Atlassian. Helpful and direct are Sistema's summary of what all four ask for.
 
-**Voice** is the consistent character behind all your writing. Brand-constant — it does not change based on context or channel.
+**Plainspoken.** Everyday words, short sentences, no jargon or filler. Write at the reader's level, not your expertise's. Define a technical term the first time it appears. Carbon makes the same case for short, common words over impressive ones. Plain isn't condescending: it trusts the reader with the information and removes what's in the way.
 
-**Tone** is how that character expresses itself in a specific moment. Context-variable — it shifts based on what the user is doing, how they're feeling, and what they need to accomplish.
+**Genuine.** Say what you mean. No hollow praise, no extra apology, no corporate hedging. Polaris asks for language that sounds like a person; Carbon for a tone that's friendly and human. People can tell a product that helps from one performing helpfulness.
 
-Every production system surveyed — Mailchimp, Polaris, Carbon, Atlassian — makes this distinction explicitly and consistently. The failure mode is treating them as the same and applying a single register to all contexts: chirpy during errors, formal during onboarding, generic everywhere.
+**Helpful before entertaining.** Clarity comes first; personality is welcome when the moment is light. Mailchimp ranks clarity above entertainment, Polaris asks for the shortest clear way to give only what's needed, and Atlassian for practical answers without flourish. Humor is wrong when the person is confused, frustrated, or has just lost something.
 
----
+**Direct.** Say the thing. Lead with the action or the information, cut the preamble, and keep sentences short, as Polaris, Carbon, and Atlassian each ask.
 
-## 2 Sistema's voice baseline
+## The product's own traits
 
-Sistema's baseline has four traits. The first two, plainspoken and genuine, are Mailchimp's own names for two of its voice traits ([Mailchimp Content Style Guide](https://styleguide.mailchimp.com/voice-and-tone/), CC BY-NC 4.0); the same qualities appear, in other words, in Polaris, Carbon, and Atlassian. The last two, helpful and direct, are Sistema's summary of what all four guides ask for. These are the minimum: a product's voice meets them before any brand-specific traits are added.
+A product's own traits sit on top of the baseline; they don't replace it. The systems above each add a few:
 
-### 2.1 Plainspoken
+| System | What it adds |
+|---|---|
+| Mailchimp | Dry, understated humor; complex business topics explained plainly |
+| Polaris | The merchant's own vocabulary, and a low reading level as a target |
+| Carbon | A thoughtful, persuasive voice that speaks to people who think deeply about their work |
+| Atlassian | Bold, optimistic, and practical with a wink, each trait turned up or down by situation |
 
-Mailchimp describes this trait as stripping away jargon and filler so clarity comes first. Carbon puts it this way: "Use everyday language, not jargon. And choose short words to make the reading faster, rather than long, impressive-sounding words."
+Choose one to three traits that make this product sound like itself, name them precisely, and say what each permits and what it doesn't. "Warm, but never familiar in errors" is a usable trait; "friendly" alone isn't.
 
-This means: write at the level of the reader, not the level of your expertise. Define technical terms on first use. Use the simplest word that conveys the meaning.
+## Tone by situation
 
-**What it is NOT:** condescension. Plainspoken means trusting the reader with information. It means removing friction, not removing content.
+The same voice speaks differently depending on what the person is going through. A starting table:
 
-### 2.2 Genuine
-
-Mailchimp grounds this trait in understanding its customers from experience, rather than claiming it. Polaris: prioritize human-sounding language, read copy aloud to check. Carbon: "Keep the tone friendly, human, and inviting."
-
-Genuine means writing what you mean. No hollow affirmations. No excessive apology. No corporate hedging. Users distinguish between a system trying to help them and one performing helpfulness.
-
-### 2.3 Helpful, not entertaining
-
-Mailchimp ranks being clear above being entertaining. Polaris: lean content — "find the shortest, clearest way to give merchants only the info they need." Atlassian: "Satisfy by meeting expectations — deliver practical answers without unnecessary flourish."
-
-Humor and personality are welcome when the moment is light. They are wrong when the user is confused, frustrated, or has just lost something. Clarity comes first; personality second.
-
-### 2.4 Direct
-
-Polaris: "Start sentences with verbs so they feel like actionable instructions." Carbon: "Be succinct, and keep sentences as short and simple as possible." Atlassian: "Practical with a wink — getting to the point and being direct and concise."
-
-Say the thing. Cut the preamble. Verb-first. No announcements before information.
-
----
-
-## 3 Brand-specific voice traits
-
-These traits differentiate one product's voice from the cross-system baseline. They are additive — they layer on top of the baseline, not replace it.
-
-**Mailchimp:** A dry, understated humor, and a voice that explains complex business topics plainly without talking down.
-
-**Shopify Polaris:** Merchant-centered — uses vocabulary merchants actually use. 7th-grade reading level target.
-
-**Carbon (IBM):** Thought-leadership voice — "intellectually ambitious, expressing a bigger idea." Persuasive, not poetic. Engages the thinker by speaking like the thinker.
-
-**Atlassian:** Bold, optimistic, practical with a wink. Three independently scalable traits. Optimism is contextual — calibrated to the user's position in their journey, not applied uniformly.
-
-The lesson from surveying these systems: brand-specific traits are 1–3 additional dimensions, not a wholesale replacement of the baseline. Every system that has a memorable, authentic voice holds the baseline first.
-
----
-
-## 4 Tone adjustment by context
-
-All four sources agree on the fundamental tone adjustment principle: the same voice expresses differently depending on what the user is experiencing.
-
-| Context | Reader state | Tone direction |
+| Situation | The reader | Tone |
 |---|---|---|
-| Onboarding / first-run | Curious, uncertain | Warm, encouraging, minimal — don't overwhelm |
-| Normal task flow | Focused, in control | Neutral, efficient, invisible — don't interrupt |
-| Success / completion | Satisfied | Briefly affirming — don't overdo it |
-| Error state | Frustrated, possibly anxious | Direct, calm, solution-focused — no cheerfulness |
-| Destructive action | Cautious | Clear, specific, non-alarmist — give facts only |
-| Empty state | Uncertain about the product | Informative, welcoming — explain the value |
-| Major milestone | Joyful, relieved | This is when Atlassian's "wink" is appropriate |
+| First run, onboarding | Curious, unsure | Warm and brief; don't overwhelm |
+| Everyday tasks | Focused | Neutral and efficient; stay out of the way |
+| Success | Satisfied | A short confirmation; don't overdo it |
+| Error | Frustrated, maybe anxious | Calm, direct, and about the fix; no cheer |
+| Destructive action | Cautious | Clear and specific; facts, not alarm |
+| Empty state | Unsure what's possible | Informative and welcoming; say what to do first |
+| A real milestone | Pleased | The one place for a little celebration |
 
-**The most common tone mistake** across all systems surveyed: applying brand cheerfulness to error states. Mailchimp, Polaris, Carbon, and Atlassian all explicitly prohibit exclamation marks in error and failure states. The user who encountered an error needs information, not sympathy.
+The most common tone mistake is brand cheer in an error. Carbon, Mailchimp, and Polaris rule out exclamation marks in errors and failures, and Atlassian avoids them in interface copy altogether (`content.errors.no-exclamation`). Someone who just hit an error needs information, not enthusiasm.
 
----
+## Reading it aloud
 
-## 5 The human test
+Read the copy aloud and ask whether a person at the company would say it to a customer. Polaris recommends this check. It catches passive sentences, nouns made from verbs ("perform an update" for "update"), empty praise, and jargon that reads fine and sounds absurd.
 
-Read the copy aloud. Does it sound like something a real person at this company would say to a real user?
+## Writing a product's voice guide
 
-This test is stated explicitly in Polaris ("sounds like something a human would say") and is implicit in every other system's guidance. It catches passive constructions, nominalizations, hollow affirmations, and jargon that reads fine in writing but sounds absurd spoken.
+1. Start from the baseline.
+2. Choose one to three traits of the product's own, with what each permits and doesn't.
+3. Fill in the tone table for the product's situations: its errors, first run, successes, and destructive actions.
+4. Keep a word list: the domain's terms to use, terms to avoid, and why.
+5. Add before-and-after examples from the product's own screens.
 
-If yes: ship it. If not: rewrite it.
+## Failure modes
 
----
+- **One register everywhere:** the same cheer in a payment failure as in a welcome.
+- **Traits nobody can apply:** "friendly, modern, smart" with no limits or examples.
+- **Personality over clarity** in the moments people need clarity most.
+- **A voice guide with no tone table,** so each writer guesses how to handle an error.
 
-## 6 When establishing a voice guide
+## Checking the work
 
-1. Start from the baseline (section 2). Every principle here applies.
-2. Identify 1–3 brand-specific traits that differentiate this voice from the generic baseline. Name them precisely.
-3. Define explicit limits on each trait — what this trait permits and what it does not.
-4. Build a tone adjustment table for your specific product's contexts (errors, onboarding, success states, destructive actions).
-5. Define a words list: domain vocabulary to use and to avoid, with reasons.
-
-Do not start from scratch. Products that invent entirely novel voice frameworks without grounding in cross-system practice produce copy that is memorable as a brand exercise and confusing as a UI tool.
+- The voice guide names the baseline and the product's own traits, with limits.
+- Every error, warning, and destructive confirmation is calm and specific, with no exclamation mark.
+- A sample of screens read aloud sounds like one person.

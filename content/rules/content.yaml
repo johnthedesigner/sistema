@@ -6,7 +6,7 @@
   layer: sistema-default
   severity: advisory
   applies_to: VOICE_AND_TONE.md, interface copy
-  sources: [guide.content.voice-and-tone#2-sistemas-voice-baseline]
+  sources: [guide.content.voice-and-tone#the-baseline]
 
 - id: content.errors.no-exclamation
   statement: Errors, warnings, and failure messages never use exclamation points.

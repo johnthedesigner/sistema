@@ -36,7 +36,7 @@
   layer: sistema-default
   severity: advisory
   applies_to: tokens/src/*.json
-  sources: [guide.ai.llm-compatibility#12-consistent-naming-patterns-across-categories]
+  sources: [guide.ai.llm-compatibility#names-an-agent-can-predict]
 
 - id: tokens.modes.overrides-only
   statement: >-

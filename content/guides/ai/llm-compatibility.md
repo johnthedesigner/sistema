@@ -1,189 +1,65 @@
 ---
 title: "LLM compatibility"
-description: "How to name tokens, structure files, and write DESIGN.md so AI agents read a design system correctly."
+description: "How to name tokens, structure files, and write DESIGN.md so coding agents read a design system correctly and keep to it."
 topic: ai
 sources:
   - { source: design-md, url: "https://stitch.withgoogle.com/docs/design-md/overview" }
   - { source: design-md, url: "https://stitch.withgoogle.com/docs/design-md/specification" }
 related:
   - guide.tokens.architecture
-last_reviewed: 2026-05-13
+  - guide.components.architecture
+last_reviewed: 2026-11-28
 ---
 
 # LLM compatibility
 
-## How to use this document
+## Where Sistema stands
 
-This document covers how a design system's structure, naming, and documentation affect the quality of output produced by AI coding tools. An LLM working from a well-structured design system produces consistent, token-consuming output. An LLM working from a poorly-structured one invents values, ignores tokens, and produces inconsistent output that drifts from the system with every generation.
+A coding agent keeps to a design system when the system is easy to read and hard to misread. It invents values when it can't tell which token fits, can't find the rule, or reads a stale description. Sistema's choices follow from that:
 
-Use this document when making structural decisions about token architecture, file organization, and documentation format.
+- **Names say what a token is for,** so an agent can pick one from its name and guess the names of ones it hasn't seen.
+- **Every repeated decision has a token,** so there's nothing to invent.
+- **Each file works on its own,** and the most important thing in it comes first.
+- **DESIGN.md is the brief,** short enough to read at the start of every session, and regenerated when values change.
+- **Project state lives in files,** so a new session knows what's decided without being told.
 
----
+These are Sistema's defaults, reasoned from how agents use context. They aren't measured limits: no study sets a line count at which an agent stops paying attention, so the sizes below are starting points.
 
-## 1 Token naming for LLM comprehension
+## Names an agent can predict
 
-### 1.1 Semantic names over abbreviations
+An agent reads a token name as words. `color.on-surface-muted` says what it's for; `c-on-s` and `color-3` don't, and an agent that can't tell what a token is for will reach for a raw value instead.
 
-**Token names must communicate intent in plain language.** An LLM reads token names as natural language, not as symbols to look up.
+**Use one structure for every category.** When colors are `color.<role>`, spacing `space.<step>`, and radii `radius.<role>`, an agent writing a new component can work out a name it hasn't seen. The tokens guide sets the structure Sistema uses and how roles pair with their text (`surface-brand`, `on-surface-brand`).
 
-| Prefer | Avoid | Why |
-|---|---|---|
-| `--color-background-primary` | `--bg-p` | Unambiguous to both human and model |
-| `--color-text-on-surface` | `--c-on-s` | "on-surface" is a recognized role pattern |
-| `--spacing-component-gap` | `--sp-cg` | The role ("component gap") is recoverable from the name |
-| `--radius-interactive` | `--r1` | Ordinal numbers carry no semantic meaning |
+**Keep numbers to scales.** A number in a name is fine where it means a size on a documented scale (`space.4`, `size.lg`). In a role, it hides the purpose: `color.blue-600` tells an agent nothing about where to use it.
 
-Names that look like jargon to a human look like noise to a model. A model that cannot infer a token's purpose from its name will either ignore it or guess incorrectly.
+**Leave no gaps.** Every value used in more than one place needs a token: each state of each interactive color (default, hover, pressed, disabled, focus), the spacing inside components, every radius including the full one, the focus ring, each elevation, and each type role. A gap is where an agent falls back to a raw value or another system's names.
 
----
+## Files an agent can use on their own
 
-### 1.2 Consistent naming patterns across categories
+Agents often read one file, not the whole system. Write each file so it's useful alone.
 
-**The same structural pattern must apply across all token categories.** Consistent patterns allow a model to predict token names it hasn't seen.
+- **Put meaning next to values.** A token file that describes each role (`$description` in DTCG) needs no separate spec to be understood.
+- **Name tokens in component docs,** not "see the token file".
+- **Lead with the rule.** Put the constraint or the decision first, then the reason, then detail and examples. An agent skimming a long file should meet the part it must not get wrong early.
+- **Split long topics by subject,** each part complete, with a short index saying what's in each so an agent can load only what it needs.
+- **Keep reference chains to one step.** If understanding a component means reading three other files first, an agent's context fills before it writes anything. Summarize the concept in a sentence and link the rest.
 
-Recommended pattern: `--[category]-[role]-[variant]`
+## DESIGN.md as the brief
 
-```
---color-background-surface
---color-background-surface-raised
---color-text-primary
---color-text-secondary
---color-border-default
---color-border-focus
+DESIGN.md is the one file an agent reads at the start of a session to learn the product's look: colors, type, spacing, shape, components, and what to do and avoid. Its front matter holds the values in a format tools can parse; its sections explain the roles and the reasons. Sistema uses the format Google Stitch published; the [DESIGN.md page]({{sistema_url}}/raw/files/design-md) has the layout and how Sistema fills it.
 
---spacing-inset-sm
---spacing-inset-md
---spacing-stack-sm
+**Include what an agent needs to build a new screen without asking:** every color role by name, the type roles, the spacing and shape scales, the main components and the tokens they use, and the Do's and Don'ts, which head off the most common mistakes. The overview of the product's character fills gaps the rest leaves.
 
---radius-sm
---radius-md
---radius-interactive
-```
+**Leave out** a full token export (that's the token files), import paths and framework syntax, and history (that's DECISIONS.md).
 
-When the pattern is consistent, a model generating a new component can construct correct token names for cases not explicitly demonstrated in the context. When the pattern is inconsistent, the model falls back to hardcoded values.
+**Keep it short enough to read every time,** alongside the task. Sistema aims for a page or two of prose; a larger system keeps DESIGN.md at the level of the whole and puts the detail in files an agent opens when it needs them.
 
----
+**Keep it current.** A stale DESIGN.md is worse than none: an agent follows it confidently. In a Sistema project the front matter is generated from the token files on every compile, and the sections change when a role, a pattern, or the character changes.
 
-### 1.3 Avoid ordinal-only naming at the semantic tier
+## Project state agents can find
 
-**Ordinal names (`--color-1`, `--spacing-3`) belong in the primitive tier, not the semantic tier.** At the semantic tier, the name must communicate role.
-
-The exception: step scales where the number encodes relative magnitude with a consistent meaning (e.g., `--spacing-4` in an 8px-grid scale where the number maps to a multiplier). This is acceptable only when the mapping is documented and consistent.
-
----
-
-### 1.4 Token coverage density
-
-**Every repeatable design decision should have a named token.** When a value exists in components that does not have a named token, an LLM will use either a hardcoded value or another system's naming convention.
-
-Coverage checklist:
-- All color roles that appear in interactive states (default, hover, active, disabled, focus)
-- All spacing values used in component internal layout
-- All border radii — including the full/pill variant
-- Focus ring color and width
-- All elevation levels that appear in the component set
-- All type roles at all densities if density is a system feature
-
-Gaps in token coverage are gaps in LLM control.
-
----
-
-## 2 File structure for context window efficiency
-
-### 2.1 Each file must be independently useful
-
-**Any single documentation file must provide enough context to be actionable on its own.** A model given only one file from the system should be able to work from it without needing to resolve cross-references.
-
-This means:
-- Token files should include semantic meaning inline, not by reference to a separate spec file
-- Component docs should include the relevant token names directly, not "see the token file"
-- Section indexes (`_index.md`) should be compact summaries that allow a model to determine whether to load the full file
-
----
-
-### 2.2 File length targets
-
-**Keep any single documentation file under 300 lines.** Beyond that, a model given the full file approaches the useful range of a single context load — other files get crowded out.
-
-When a topic requires more than 300 lines:
-- Split by sub-topic, not by alphabet or arbitrary pagination
-- Ensure each split file is independently useful (see 2.1)
-- The index (`_index.md`) for the section should explicitly list what is in each file so a model can select the relevant one
-
----
-
-### 2.3 Front-load critical information
-
-**The most important information in any file should appear before line 50.** Models attending to context weight early content more heavily. If the non-negotiable constraint or the key decision framework is buried at line 200, it will be underweighted.
-
-Structure files as: constraint or decision first → rationale → detail → examples.
-
----
-
-## 3 DESIGN.md as the primary AI brief
-
-### 3.1 What DESIGN.md is for
-
-DESIGN.md is a single-file design system summary that AI coding agents read at the start of a session. It gives a model the visual language of a product — colors, typography, spacing, shape, component patterns — in a format that is both machine-parseable (YAML front matter) and human-readable (markdown body).
-
-It is the highest-leverage single file in a design system for AI-assisted development. A model with a well-written DESIGN.md produces more consistent output than a model with access to the full token file but no DESIGN.md — because DESIGN.md provides role, rationale, and intent alongside values.
-
-For the full format, see the DESIGN.md page in the reference section: `{{sistema_url}}/raw/files/design-md`.
-
----
-
-### 3.2 What to include
-
-**Include what a model needs to generate consistent new UI without asking follow-up questions.**
-
-Must include:
-- All semantic color tokens (role-named, not just hex values)
-- The full type scale with roles and key properties
-- The spacing scale with enough resolution to understand relative magnitude
-- The shape scale
-- The 3–5 most common components with their token consumption
-
-Should include:
-- Do's and Don'ts — this section directly prevents the most common generation errors
-- An overview section that communicates brand personality — models use this to fill gaps in the spec
-
-Should not include:
-- Every token in the system — DESIGN.md is a brief, not a full token export. Full token values belong in the token file.
-- Implementation details (import paths, framework-specific syntax)
-- Version history or changelogs
-
----
-
-### 3.3 Context window cost
-
-A DESIGN.md that grows past ~200 lines starts competing with other context for attention. The brief should be comprehensive enough that a model can generate confidently, but compact enough that it does not exhaust the context budget on its own.
-
-**Target: 80–150 lines of YAML front matter + 80–150 lines of markdown body.** A model can load this in full alongside a component spec and still have context for the task.
-
-When the system is large, prefer a DESIGN.md that covers the core system at the right abstraction level, with extended documentation in separate files that are loaded on demand.
-
----
-
-### 3.4 Keeping DESIGN.md current
-
-**A stale DESIGN.md produces consistent but incorrect output.** A model following an outdated brief will confidently generate UI that does not match the actual system.
-
-Update DESIGN.md when:
-- A token value changes (color, type size, radius)
-- A new semantic color role is added
-- A component pattern changes enough to affect the Do's and Don'ts
-- The brand personality shifts
-
-Do not update DESIGN.md for:
-- Purely structural changes that don't affect visual output (file moves, naming refactors)
-- Addition of new tokens that don't change the existing vocabulary
-- Implementation changes (build tooling, framework version)
-
----
-
-## 4 Keeping project state where agents find it
-
-An agent starting a new session needs to know what's decided, what's done, and what's open, without being told. Sistema keeps this in three files and one pointer:
+A new session needs to know what's decided, what's done, and what's open. Sistema keeps this in three files and one pointer:
 
 | File | Holds | Changes when |
 |---|---|---|
@@ -192,40 +68,26 @@ An agent starting a new session needs to know what's decided, what's done, and w
 | `sistema.json` | Project settings and workflow progress | A step or approval is recorded |
 | The agent instructions file | A short section pointing to `sistema.json` | Once, at the start |
 
-Keep each one short enough to read at the start of a session. Write decisions as decisions ("an 8px control radius, because…"), not descriptions. Record open questions, so an agent doesn't invent answers.
+Write decisions as decisions ("an 8px control radius, because…"), not descriptions. Record open questions, so an agent doesn't invent answers to them.
 
----
+## Component docs that show token use
 
-## 5 Structuring component documentation for LLM consumption
+Agents copy the patterns they see. A doc that shows `border: 1px solid #767676` teaches hardcoding; one that shows `var(--color-border)` teaches the system. Of everything in this guide, this has the most effect on new components.
 
-### 5.1 Per-component document structure
+Give every component doc the same order, so an agent finds what it needs: when to use it, its variants, the tokens it reads, its states and which tokens change in each, and its keyboard and accessible-name behavior. The components guide covers each part.
 
-**Every component document should follow a consistent structure** so a model can locate the information it needs without reading the whole file.
+## Failure modes
 
-Recommended order:
-1. **Purpose and when to use** — one paragraph; prevents misapplication
-2. **Variants** — list with brief description of each
-3. **Token consumption** — which tokens the component reads (not the values — the token names)
-4. **States** — default, hover, focus, active, disabled, error; which tokens change per state
-5. **Accessibility** — keyboard behavior, ARIA requirements, accessible name requirement
+- **Abbreviated or numbered role names.** The agent can't tell `bg-2` from `bg-3`, so it uses neither.
+- **Examples with raw values.** Every hex in a doc or a demo is a value an agent will copy.
+- **A DESIGN.md that drifted** from the tokens after a change nobody regenerated.
+- **One huge file.** The rule the agent needed sat at the bottom, under detail it didn't.
+- **Decisions only in chat.** The next session can't see them, so it decides again, differently.
 
-A model given a component doc in this format can implement the component correctly without additional context.
+## Checking the work
 
----
-
-### 5.2 Token consumption over token values
-
-**Component docs should reference token names, not token values.** A doc that says `border: 1px solid #767676` teaches the model to hardcode. A doc that says `border: 1px solid var(--color-border-default)` teaches the model to consume tokens.
-
-This is the single most impactful structural choice for LLM-assisted component development. When components demonstrate correct token consumption, a model generating a new component will follow the same pattern. When components demonstrate hardcoded values, a model will generalize from that pattern.
-
----
-
-### 5.3 Avoiding cross-file dependencies
-
-**A component doc should be usable without loading additional files.** If understanding a component requires reading the token file, the type scale doc, and the color architecture doc simultaneously, the model's context budget is exhausted before it writes a line.
-
-Techniques:
-- Inline the specific token names relevant to the component (not the full token file)
-- When a concept requires more explanation than fits inline, include a one-sentence summary and a path reference — not a requirement to load the full file first
-- Avoid "see also" chains longer than one hop
+- Every token name says its role; numbers appear only on scales.
+- Every value used twice in the code has a token.
+- DESIGN.md's front matter matches the token files, and its sections name roles, not values.
+- Component docs and examples use token names only.
+- `DECISIONS.md` and `sistema.json` record what this session decided and finished.

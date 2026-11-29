@@ -10,15 +10,15 @@ requires: [DECISIONS.md]
 produces: [VOICE_AND_TONE.md]
 tools: []
 knowledge:
-  - guide.content.voice-and-tone#2-sistemas-voice-baseline
-  - guide.content.voice-and-tone#3-brand-specific-voice-traits
-  - guide.content.voice-and-tone#4-tone-adjustment-by-context
-  - guide.content.ui-copy-patterns#1-buttons-and-primary-actions
-  - guide.content.ui-copy-patterns#4-error-messages
-  - guide.content.ui-copy-patterns#5-empty-states
-  - guide.content.ui-copy-patterns#6-confirmation-dialogs
-  - guide.content.writing-mechanics#1-capitalization
-  - guide.content.writing-mechanics#2-punctuation
+  - guide.content.voice-and-tone#the-baseline
+  - guide.content.voice-and-tone#the-products-own-traits
+  - guide.content.voice-and-tone#tone-by-situation
+  - guide.content.ui-copy-patterns#buttons-and-actions
+  - guide.content.ui-copy-patterns#error-messages
+  - guide.content.ui-copy-patterns#empty-states
+  - guide.content.ui-copy-patterns#confirmations
+  - guide.content.writing-mechanics#capitalization
+  - guide.content.writing-mechanics#punctuation
 rules: [content.voice.baseline, content.errors.no-exclamation]
 evidence: VOICE_AND_TONE.md with its six sections, and five sample strings written in the new voice (a primary button, an error, an empty state, a destructive confirmation, and a success message), each annotated with the rule it follows.
 overrides: [project_context]
