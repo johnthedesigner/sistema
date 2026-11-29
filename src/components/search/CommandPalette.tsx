@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import type { SearchEntry } from '@/lib/search'
 import { IconBadge, KIND_ICONS } from '@/components/site/icons'
+import { KindBadge } from '@/components/site/KindBadge'
 import { scoreEntry } from '@/lib/search'
 
 function SearchIcon() {
@@ -162,11 +163,11 @@ export function CommandPalette({ open, onClose }: Props) {
                     >
                       <IconBadge icon={KIND_ICONS[entry.type]} />
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline gap-3">
-                          <p className="flex-1 min-w-0 text-body-sm font-medium text-on-surface m-0 truncate">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <p className="min-w-0 text-body-sm font-medium text-on-surface m-0 truncate">
                             {entry.title}
                           </p>
-                          <span className="shrink-0 text-caption text-on-surface-muted">{entry.meta}</span>
+                          <KindBadge kind={entry.type} label={entry.meta} />
                         </div>
                         {entry.description && (
                           <p className="text-caption text-on-surface-muted m-0 mt-0.5 line-clamp-2">

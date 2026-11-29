@@ -180,6 +180,46 @@
       "$type": "color",
       "$value": "{palette.blue.250}"
     },
+    "section-start": {
+      "$type": "color",
+      "$value": "{palette.blue.850}"
+    },
+    "on-section-start": {
+      "$type": "color",
+      "$value": "{palette.blue.250}"
+    },
+    "section-plays": {
+      "$type": "color",
+      "$value": "{palette.red.850}"
+    },
+    "on-section-plays": {
+      "$type": "color",
+      "$value": "{palette.red.250}"
+    },
+    "section-guides": {
+      "$type": "color",
+      "$value": "{palette.green.850}"
+    },
+    "on-section-guides": {
+      "$type": "color",
+      "$value": "{palette.green.250}"
+    },
+    "section-tools": {
+      "$type": "color",
+      "$value": "{palette.yellow.850}"
+    },
+    "on-section-tools": {
+      "$type": "color",
+      "$value": "{palette.yellow.250}"
+    },
+    "section-reference": {
+      "$type": "color",
+      "$value": "{palette.purple.850}"
+    },
+    "on-section-reference": {
+      "$type": "color",
+      "$value": "{palette.purple.250}"
+    },
     "brand-yellow-subtle": {
       "$type": "color",
       "$value": "{palette.yellow.900}"

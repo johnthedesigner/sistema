@@ -8,7 +8,7 @@
           "file": "Primitives/Value.tokens.json"
         }
       ],
-      "variables": 184
+      "variables": 203
     },
     {
       "name": "Roles",
@@ -22,7 +22,7 @@
           "file": "Roles/Dark.tokens.json"
         }
       ],
-      "variables": 122
+      "variables": 132
     }
   ],
   "not_carried": [
@@ -220,8 +220,8 @@
     }
   ],
   "summary": {
-    "variables": 306,
-    "aliases": 85,
+    "variables": 335,
+    "aliases": 95,
     "not_carried": 4,
     "converted": 34
   }

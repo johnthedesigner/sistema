@@ -1100,6 +1100,226 @@
         }
       }
     },
+    "section-start": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8667,
+          0.9137,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#DDE9FF"
+      },
+      "$description": "Badges for Get started results in search: a category color, never status.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/blue/150",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/blue/150",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "on-section-start": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0.1608,
+          0.5686
+        ],
+        "alpha": 1,
+        "hex": "#002991"
+      },
+      "$description": "Text on section-start. Light: 9.95:1; dark: 9.99:1.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/blue/750",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/blue/750",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "section-plays": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.8863,
+          0.8667
+        ],
+        "alpha": 1,
+        "hex": "#FFE2DD"
+      },
+      "$description": "Badges for Plays results in search: a category color, never status.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/red/150",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/red/150",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "on-section-plays": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4431,
+          0.0157,
+          0.0314
+        ],
+        "alpha": 1,
+        "hex": "#710408"
+      },
+      "$description": "Text on section-plays. Light: 9.97:1; dark: 9.93:1.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/red/750",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/red/750",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "section-guides": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8,
+          0.949,
+          0.8196
+        ],
+        "alpha": 1,
+        "hex": "#CCF2D1"
+      },
+      "$description": "Badges for Guides results in search: a category color, never status.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/green/150",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/green/150",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "on-section-guides": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0.2471,
+          0.0902
+        ],
+        "alpha": 1,
+        "hex": "#003F17"
+      },
+      "$description": "Text on section-guides. Light: 9.97:1; dark: 9.97:1.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/green/750",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/green/750",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "section-tools": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.902,
+          0.6588
+        ],
+        "alpha": 1,
+        "hex": "#FFE6A8"
+      },
+      "$description": "Badges for Tools results in search: a category color, never status.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/yellow/150",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/yellow/150",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "on-section-tools": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3294,
+          0.1686,
+          0
+        ],
+        "alpha": 1,
+        "hex": "#542B00"
+      },
+      "$description": "Text on section-tools. Light: 9.95:1; dark: 10.02:1.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/yellow/750",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/yellow/750",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "section-reference": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9333,
+          0.8941,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#EEE4FF"
+      },
+      "$description": "Badges for Reference results in search: a category color, never status.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/purple/150",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/purple/150",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "on-section-reference": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3137,
+          0.0275,
+          0.5333
+        ],
+        "alpha": 1,
+        "hex": "#500788"
+      },
+      "$description": "Text on section-reference. Light: 9.95:1; dark: 9.99:1.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/purple/750",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/purple/750",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
     "brand-yellow-subtle": {
       "$type": "color",
       "$value": {

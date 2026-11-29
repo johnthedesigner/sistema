@@ -250,6 +250,56 @@
       "$value": "{palette.base.brand-blue}",
       "$description": "The logo blue, for the logo and brand moments; buttons and links use primary and link."
     },
+    "section-start": {
+      "$type": "color",
+      "$value": "{palette.blue.150}",
+      "$description": "Badges for Get started results in search: a category color, never status."
+    },
+    "on-section-start": {
+      "$type": "color",
+      "$value": "{palette.blue.750}",
+      "$description": "Text on section-start. Light: 9.95:1; dark: 9.99:1."
+    },
+    "section-plays": {
+      "$type": "color",
+      "$value": "{palette.red.150}",
+      "$description": "Badges for Plays results in search: a category color, never status."
+    },
+    "on-section-plays": {
+      "$type": "color",
+      "$value": "{palette.red.750}",
+      "$description": "Text on section-plays. Light: 9.97:1; dark: 9.93:1."
+    },
+    "section-guides": {
+      "$type": "color",
+      "$value": "{palette.green.150}",
+      "$description": "Badges for Guides results in search: a category color, never status."
+    },
+    "on-section-guides": {
+      "$type": "color",
+      "$value": "{palette.green.750}",
+      "$description": "Text on section-guides. Light: 9.97:1; dark: 9.97:1."
+    },
+    "section-tools": {
+      "$type": "color",
+      "$value": "{palette.yellow.150}",
+      "$description": "Badges for Tools results in search: a category color, never status."
+    },
+    "on-section-tools": {
+      "$type": "color",
+      "$value": "{palette.yellow.750}",
+      "$description": "Text on section-tools. Light: 9.95:1; dark: 10.02:1."
+    },
+    "section-reference": {
+      "$type": "color",
+      "$value": "{palette.purple.150}",
+      "$description": "Badges for Reference results in search: a category color, never status."
+    },
+    "on-section-reference": {
+      "$type": "color",
+      "$value": "{palette.purple.750}",
+      "$description": "Text on section-reference. Light: 9.95:1; dark: 9.99:1."
+    },
     "brand-yellow-subtle": {
       "$type": "color",
       "$value": "{palette.yellow.100}",
