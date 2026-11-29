@@ -3,7 +3,7 @@
  * a topic or kind looks the same on every page. Lucide icons, sized by the caller.
  */
 import {
-  Accessibility, BadgeCheck, BookOpen, Bot, Braces, ClipboardList, Component, Contrast, Eye, FileText, Layers, LayoutTemplate, Library, Lightbulb,
+  Accessibility, ArrowRightLeft, BadgeCheck, BookOpen, Bot, Braces, ClipboardList, Component, Contrast, Eye, FileText, Layers, LayoutTemplate, Library, Lightbulb,
   MessageSquareText, Moon, Palette, Play, Ruler, Scale, Shapes, ShieldCheck, Type, Waves, Workflow, Wrench, type LucideIcon,
 } from 'lucide-react'
 import type { ToolName, Topic } from '@/lib/content/schema'
@@ -45,6 +45,7 @@ export const TOOL_ICONS: Record<ToolName, LucideIcon> = {
   specimen: LayoutTemplate,
   validate: ShieldCheck,
   dark_mode: Moon,
+  figma: ArrowRightLeft,
 }
 
 /** An icon in a soft square, for group headings and counts. */

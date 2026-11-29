@@ -149,3 +149,27 @@ Built in V5.2, following the conventions above (GET and POST, `badRequest` with 
 - **`/api/dark-mode`** — `POST { files: { "color.json", "palette.json" } }` or `{ roles: { "<role>": "<ramp>.<stop>" }, colors?: { "<ramp>": "<seed>" }, palette? }`, or the same as JSON strings in GET. Up to 120 roles. Surfaces take `DARK_SURFACE_STEPS`, brand surfaces keep their stop, values off a ramp are kept as they are, and everything else mirrors (n to 1000 − n). Returns `{ roles: { <role>: { light, dark, how, hex? } }, tokens: <color.dark.json>, pairs: [{ foreground, background, purpose, when?, light?, dark?, suggestion? }], notes }`. A failing dark pair gets the nearest stop on the foreground's ramp that passes.
 - **Pages:** `/tools/validate` and `/tools/dark-mode`, with Sistema's own tokens as the example.
 - **Plays:** `color.scheme` (dark mapping, then the validator), `tokens.add-mode` (both), `tokens.pipeline` and `project.review` (the validator).
+
+## 9. Figma export (V6.1, D47)
+
+Built in V6.1 on the same conventions (GET and POST, `badRequest` with a working example, `trackToolCall`, listed in `GET /api`). No MCP tool yet: the plays that use it run in a coding agent, which can POST, and each MCP tool costs every turn. Revisit if an MCP-only client needs it.
+
+- **`/api/figma`**: `POST { files: { "<file name>": <DTCG JSON or its text> }, rem?, base_mode? }`, or `GET ?files=<JSON>&rem=&base_mode=`. Up to 20 files and 512 KB. Files are read as the validator reads them (`readTokenFiles`).
+- **Returns** `{ collections: [{ name, modes: [{ name, file }], variables }], files: { "<Collection>.<mode>.tokens.json": <DTCG JSON> }, not_carried: [{ token, type, note }], converted: [{ token, type, note }], errors, summary: { variables, aliases, not_carried, converted } }`.
+- **Collections:**
+  - **Primitives** (one mode, "Value"): literal values that no mode changes.
+  - **Roles** (the base theme, then each theme mode): tokens that alias another token or change with the theme.
+  - **Density, Motion**: tokens those kinds of mode change.
+
+  A token that changes with two kinds of mode is reported, not split.
+- **Every mode file holds the whole collection.** Figma creates a variable only when it is in every imported file with the same type, so overrides-only mode files aren't enough.
+- **Aliases:** inside a collection they stay DTCG aliases. Across collections, the resolved value plus `$extensions["com.figma.aliasData"]` with `targetVariableName` (slash-separated) and `targetVariableSetName`. The keys are in `ALIAS_KEYS`: Figma's help article spells them two ways, so one constant switches them if the import shows the other spelling.
+- **Values:**
+  - colors become `{ colorSpace: "srgb", components, alpha, hex }`, mapped into sRGB if needed;
+  - dimensions become `{ value, unit: "px" }`, with rem and em at `rem` px (default 16);
+  - durations become `{ value, unit: "s" }`;
+  - font families become the first name in the stack;
+  - font weights become numbers;
+  - typography splits into `font-family`, `font-size`, `font-weight`, `line-height` (multipliers to px at the role's size), and `letter-spacing` (em to px).
+- **Not carried, with the reason:** shadow, gradient, border, transition, cubicBezier, strokeStyle, units other than px, rem, and em, and anything unresolvable.
+- **Sistema's own files:** `tools/export-figma.ts` (run by `npm run tokens`) writes `tokens/figma/`, with `report.json`. A test checks the committed files against the module.

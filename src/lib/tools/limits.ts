@@ -4,4 +4,5 @@ export const LIMITS = {
   palette: { seeds: 12 },
   validate: { files: 20, total_kb: 512 },
   dark_mode: { roles: 120 },
+  figma: { files: 20, total_kb: 512 },
 } as const

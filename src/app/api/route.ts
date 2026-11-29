@@ -73,6 +73,15 @@ export function GET(request: Request) {
         limits: LIMITS.dark_mode,
         docs: u('/reference/tools#dark_mode'),
       },
+      {
+        name: 'figma',
+        does: 'Writes a project\'s DTCG token files as the files Figma\'s own variable import reads (Professional plan and up; no token or plugin): a Primitives collection, a Roles collection with a file per theme whose roles alias the primitives, and a report of what Figma can\'t hold.',
+        get: u('/api/figma?files=<JSON: {"<file name>": <token file>}>&rem=<px per rem>&base_mode=<name>'),
+        example: u(`/api/figma?files=${encodeURIComponent(JSON.stringify({ 'palette.json': { palette: { blue: { '600': { $type: 'color', $value: '#1F5FD1' } } } }, 'color.json': { color: { primary: { $type: 'color', $value: '{palette.blue.600}' } } } }))}`),
+        post: { url: u('/api/figma'), body: '{"files": {"palette.json": {...}, "color.json": {...}, "color.dark.json": {...}}}' },
+        limits: LIMITS.figma,
+        docs: u('/reference/tools#figma'),
+      },
     ],
   })
 }

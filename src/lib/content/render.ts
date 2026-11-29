@@ -119,6 +119,17 @@ export const TOOL_DOCS: Record<ToolName, ToolDoc> = {
         'Returns: {"roles": {"<role>": {"light", "dark", "how", "hex"}}, "tokens": <a color.dark.json to save>, "pairs": [{"foreground", "background", "purpose", "light": {"ratio", "pass"}, "dark": {"ratio", "pass"}, "suggestion"?}], "notes"}. Save tokens as tokens/src/color.dark.json, apply each suggestion for a failing pair or choose another stop, and check the result with the token validator.',
       ].join('\n'),
   },
+  figma: {
+    title: 'Figma export',
+    usage: base =>
+      [
+        `POST ${base}/api/figma  {"files": {"palette.json": {...}, "color.json": {...}, "color.dark.json": {...}, "typography.json": {...}}}`,
+        `GET ${base}/api/figma?files=<URL-encoded JSON>&rem=16&base_mode=Light`,
+        '  Send every token file, with modes in their names as for the validator (color.dark.json, or dark/color.json). Literal values that no mode changes go in a Primitives collection; tokens that alias another or change with the theme go in a Roles collection, a file per theme, aliasing the primitives. Density and motion modes get collections of their own.',
+        '  Figma reads px and seconds only, and one font family: rem converts at "rem" px (default 16), the stacks keep their first family, and typography splits into font-family, font-size, font-weight, line-height, and letter-spacing variables. Shadows, gradients, borders, transitions, and easing curves have no Figma variable type and are listed in not_carried.',
+        'Returns: {"collections": [{"name", "modes": [{"name", "file"}], "variables"}], "files": {"<file name>": <DTCG JSON>}, "not_carried": [{"token", "type", "note"}], "converted": [...], "errors", "summary"}. Save each file as it is named (for example in tokens/figma/), tell the person what wasn\'t carried and why, and how to import: in Figma\'s Variables panel, import each collection\'s files into a new collection, one mode per file, Primitives first.',
+      ].join('\n'),
+  },
 }
 
 /** For workflow starters: name the tools without their full usage, which each play carries. */

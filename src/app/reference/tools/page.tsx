@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'How agents call Sistema’s tools, and where the sistema.json schema lives.',
 }
 
-const PAGES: Record<ToolName, string> = { palette: '/tools/palette', contrast: '/tools/contrast', type_scale: '/tools/type-scale', specimen: '/tools/specimen', validate: '/tools/validate', dark_mode: '/tools/dark-mode' }
+const PAGES: Partial<Record<ToolName, string>> = { palette: '/tools/palette', contrast: '/tools/contrast', type_scale: '/tools/type-scale', specimen: '/tools/specimen', validate: '/tools/validate', dark_mode: '/tools/dark-mode' }
 
 export default function ToolsReferencePage() {
   const tools = Object.entries(TOOL_DOCS) as Array<[ToolName, (typeof TOOL_DOCS)[ToolName]]>
@@ -24,7 +24,7 @@ export default function ToolsReferencePage() {
       toc={[...tools.map(([name, doc]) => ({ id: name, text: doc.title, icon: TOOL_ICONS[name] })), { id: 'schema', text: 'sistema.json schema', icon: KIND_ICONS.file }]}
     >
       {tools.map(([name, doc]) => (
-        <DocSection key={name} id={name} title={doc.title} icon={TOOL_ICONS[name]} intro={<Link href={PAGES[name]} className="text-link">See the {doc.title.toLowerCase()} page</Link>}>
+        <DocSection key={name} id={name} title={doc.title} icon={TOOL_ICONS[name]} intro={PAGES[name] ? <Link href={PAGES[name]} className="text-link">See the {doc.title.toLowerCase()} page</Link> : undefined}>
           <pre className="font-mono text-code bg-surface-raised rounded-radius-lg p-4 m-0 overflow-x-auto whitespace-pre-wrap text-on-surface">{doc.usage(SITE_URL)}</pre>
         </DocSection>
       ))}

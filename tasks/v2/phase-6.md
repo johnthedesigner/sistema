@@ -48,7 +48,14 @@ Decision: D47, native import.
 
 ## Task V6.1: The export
 
-**Status:** not started
+**Status:** built (2026-11-28); the checkbox waits for the V6.3 import.
+
+- `src/lib/tools/figma.ts` (`toFigma`), `/api/figma` (GET and POST, in `GET /api` and the tool docs), and `tools/export-figma.ts`, run by `npm run tokens`, writing `tokens/figma/` for Sistema itself. Shapes in `docs/v2/tool-apis.md` section 9.
+- Collections: Primitives (literal values no mode changes), Roles (aliases and theme-dependent values, a file per theme), and Density or Motion when those modes exist.
+- Figma creates a variable only when it is in every file it imports, so each mode file holds the whole collection, not only the overrides.
+- Sistema's tokens: 304 variables (184 primitives, 120 roles), 83 aliases. The 4 shadows aren't carried and are listed in the report. Typography is split into 5 variables per role, with line height and letter spacing converted to px.
+- No MCP tool yet (tool-apis.md section 9 says why).
+- Tests: `figma.test.ts` (conversions, collections, aliases, every mode complete, typography, the report, density, Sistema's tokens, and committed files matching) and `route.test.ts`.
 
 From the project's DTCG files, produce what Figma imports:
 
