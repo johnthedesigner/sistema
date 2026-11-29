@@ -237,6 +237,12 @@ function wcagContrast(L1, L2):             // L1, L2 are relative luminances
 Contrast against white: `wcagContrast(L_candidate, 1.0)`
 Contrast against black: `wcagContrast(L_candidate, 0.0)` = `(L_candidate + 0.05) / 0.05`
 
+### Keeping a seed exactly
+
+Contrast targeting means the seed usually lands between two stops: a brand blue with a contrast of 5.0 against white sits between the stops aiming for 4.38 (500) and 5.54 (550). That gives the most even ramp, and it's the right default. When a color must appear exactly, such as an established brand color, the ramp can be **anchored** instead: the seed takes the place of its nearest stop, and the targets of the three stops on each side move toward it, by less the further away they are (a cosine falloff). The seed is always within half a step of its nearest target, so the shift never makes two stops cross. Stops further away don't change.
+
+Anchoring trades a little evenness for an exact value, so offer it per hue and only where the value has to stay.
+
 ---
 
 ## 7 Dual contrast tracking

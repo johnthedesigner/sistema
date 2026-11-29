@@ -69,15 +69,15 @@ From the owner's notes (review section 7), with comparison pages for consequenti
 
 ## Task V5.7: Tool pages
 
-**Status:** built, awaiting the owner's approval (2026-11-28). All six pages on `ToolPage` and `DemoLayout`; palette with a live seed ramp and the restyled library; specimen flipping one choice on one large screen; validator and dark mode starting on Sistema's own tokens; tools index descriptions rewritten; raw values in the tool components gone except data colors; the pattern recorded in DESIGN.md and DECISIONS.md.
+**Status:** done (2026-11-28). Approved by the owner. All six pages on `ToolPage` and `DemoLayout`; palette with a live seed ramp and the restyled library; specimen flipping one choice on one large screen; validator and dark mode starting on Sistema's own tokens; tools index descriptions rewritten; raw values in the tool components gone except data colors; the pattern recorded in DESIGN.md and DECISIONS.md.
 
 D46 on all six tools: the shared layout, the standard picker with a line per standard, swatch-led color inputs, how Sistema uses each tool first, and limits stated.
 
-- [ ] All six pages on the principles; approved by the owner
+- [x] All six pages on the principles; approved by the owner
 
 ## Task V5.8: Tool capabilities
 
-**Status:** not started
+**Status:** in progress.
 
 D44: shape detection, object colors, and missing stops in the validator and dark mode; the specimen's phone layout; previews in the person's own app in the direction and existing-colors plays; palette anchoring; translucent colors in contrast. Each with tests and its page and docs updated.
 

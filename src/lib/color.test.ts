@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseColor } from './color'
+import { composite, parseColor } from './color'
 
 const ok = (input: string) => {
   const r = parseColor(input)
@@ -48,5 +48,25 @@ describe('parseColor', () => {
       if (!r.ok) expect(r.error).toMatch(/hex|opaque/)
     }
     expect(parseColor(42).ok).toBe(false)
+  })
+
+  it('reads translucent colors only when allowed, keeping the opaque color and the opacity', () => {
+    for (const input of ['#1F5FD180', 'rgb(31 95 209 / 0.5)', 'oklch(0.52 0.19 261 / 0.5)']) {
+      const r = parseColor(input, { allowAlpha: true })
+      if (!r.ok) throw new Error(r.error)
+      expect(r.color.alpha, input).toBeCloseTo(0.5, 1)
+      expect(r.color.hex).toMatch(/^#[0-9A-F]{6}$/)
+    }
+    expect(ok('#1F5FD1FF').alpha).toBeUndefined()
+    const opaque = parseColor('#1F5FD1', { allowAlpha: true })
+    expect(opaque.ok && opaque.color.alpha).toBeUndefined()
+  })
+})
+
+describe('composite', () => {
+  it('blends per channel in sRGB, as browsers do', () => {
+    expect(composite('#000000', 0.5, '#FFFFFF')).toBe('#808080')
+    expect(composite('#FF0000', 1, '#FFFFFF')).toBe('#FF0000')
+    expect(composite('#FF0000', 0, '#0000FF')).toBe('#0000FF')
   })
 })

@@ -57,7 +57,8 @@ export const TOOL_DOCS: Record<ToolName, ToolDoc> = {
         `  Example: ${base}/api/palette?primary=%231F5FD1&neutral=oklch(0.55%200.01%20260)`,
         '  One query parameter per named seed, up to 12. Colors as hex, rgb(), or oklch(), URL-encoded (# is %23). Send every seed in one request.',
         `POST ${base}/api/palette  {"colors": {"<name>": "<color>", ...}}`,
-        'Returns: {"palettes": {"<name>": {"seed": "#...", "stops": {"50": {"hex", "oklch", "contrast_white", "contrast_black"}, ... "950": {...}}}}}',
+        `  To keep a seed exactly (an existing brand color), add anchor: {"colors": {...}, "anchor": ["brand"]}, or "anchor": true for every seed (in GET, anchor=brand or anchor=true). The seed becomes its nearest stop and the three stops on each side ease toward it. Anchor only when the person wants the exact value kept; otherwise the even ramp is better.`,
+        'Returns: {"palettes": {"<name>": {"seed": "#...", "seed_stop": "550", "anchored"?: true, "stops": {"50": {"hex", "oklch", "contrast_white", "contrast_black"}, ... "950": {...}}}}}. seed_stop is the stop nearest the seed.',
       ].join('\n'),
   },
   contrast: {
@@ -70,6 +71,7 @@ export const TOOL_DOCS: Record<ToolName, ToolDoc> = {
         `POST ${base}/api/contrast  {"standard": "wcag-2.2 AA", "pairs": [{"foreground", "background", "label"}, ...]}  (up to 200 pairs)`,
         'Returns: {"standard", "level", "results": [{"label", "ratio": 5.81, "checks": {"text": {"rule", "required", "pass"}, "large_text": {...}, "ui": {...}}}, ...]}  (same order; an invalid pair gets {"error"}; a check the standard does not set is left out)',
         'Each pair may set "purpose" (in GET, repeat purpose=, paired by position): text, large_text, or ui returns only that check; informational returns the ratio with no checks, for boundaries no standard requires, such as a decorative divider or a status dot beside its word. Without it, every check is returned.',
+        'Translucent colors (#RRGGBBAA, rgb(0 0 0 / 0.6), oklch(... / 0.6)) are blended where they land: a translucent foreground over its background, and a translucent background (a scrim or overlay) over "backdrop", the opaque color under it, which such a pair must give. Each translucent color comes back with its "alpha" and the "composited" hex the ratio was measured on. Text over an image is not checked; check it over the image\'s lightest and darkest areas.',
       ].join('\n'),
   },
   type_scale: {

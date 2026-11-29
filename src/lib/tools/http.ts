@@ -37,7 +37,7 @@ export async function readJson(request: Request): Promise<unknown | null> {
 }
 
 /** Query parameters reserved by every tool. `c` is the anonymous analytics ID. */
-export const RESERVED_PARAMS = new Set(['c', 'standard', 'level', 'format'])
+export const RESERVED_PARAMS = new Set(['c', 'standard', 'level', 'format', 'anchor'])
 
 /**
  * Record a tool call (docs/v2/analytics.md section 3) after the response is sent.

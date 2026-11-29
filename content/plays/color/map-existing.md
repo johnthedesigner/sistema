@@ -22,7 +22,7 @@ Use this play when the project already has colors in another format, for example
 
 1. **Collect the existing colors.** List each value with where it lives (file and name) and how it is used today. Spot-check components to see which values do which jobs. Group the values by hue.
 
-2. **Get reference ramps.** Send one seed per hue to the palette tool, in one request: the value the project uses most for that hue. For error, success, and warning with no existing value, use the pre-built ramps in `{{sistema_url}}/palettes/library.json`. Do not compute or adjust ramps yourself.
+2. **Get reference ramps.** Send one seed per hue to the palette tool, in one request: the value the project uses most for that hue. Each ramp's `seed_stop` is the stop that value is nearest. Send the same seeds again with `anchor` for every hue, for the "keep and complete" option below. For error, success, and warning with no existing value, use the pre-built ramps in `{{sistema_url}}/palettes/library.json`. Do not compute or adjust ramps yourself.
 
 3. **Diagnose each existing value against its hue's ramp.** Use the contrast against white from the palette tool's stops, and the contrast tool for the existing values. Flag:
    - **Misaligned index:** the value sits one stop or more away from the stop its name implies. For example, a `-500` that matches the ramp's `400`.
@@ -34,7 +34,7 @@ Use this play when the project already has colors in another format, for example
    - The existing values as a continuous strip, with each flag labeled.
    - One strip per option, with existing values marked and changed values called out:
      - **Keep exactly.** Only the existing values. Roles they can't fill, and pairings that fail, are listed for the person to decide one by one.
-     - **Keep and complete.** Existing values pinned at the stops they match. The tool's stops fill the rest, and the jumps from step 3 stay visible.
+     - **Keep and complete.** The anchored ramp: the hue's main value kept exactly at its `seed_stop`, with the stops around it eased to fit. Other existing values are pinned at the stops they match, the tool's stops fill the rest, and the jumps from step 3 stay visible.
      - **Regenerate.** The tool's ramp, with each old name mapped to its nearest stop.
    - The same small sample under each option: a primary button, an alert, and body text on the main surface.
 

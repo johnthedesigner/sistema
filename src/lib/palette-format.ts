@@ -10,6 +10,10 @@ export interface PaletteStop {
 
 export interface PaletteResult {
   seed: string
+  /** The stop nearest the seed (from the API). */
+  seed_stop?: string
+  /** True when the seed is kept exactly at seed_stop. */
+  anchored?: boolean
   stops: Record<string, PaletteStop>
 }
 

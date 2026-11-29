@@ -5,12 +5,12 @@
  * with the same WCAG 2.x formula the API uses; the required values come from the
  * rules registry for each standard, built on the server (`table`).
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { trackToolPage } from '@/lib/analytics/browser'
 import { standardName } from '@/lib/tools/levels'
 import type { ContrastTable } from '@/lib/tools/contrast'
 import type { Swatch } from '@/lib/tools/swatches'
-import { ColorField, DemoLayout, StandardPicker } from '@/components/tools/ToolControls'
+import { ColorField, ControlGroup, DemoLayout, StandardPicker } from '@/components/tools/ToolControls'
 
 function linearize(c: number): number {
   const s = c / 255
@@ -26,6 +26,12 @@ function contrast(fg: string, bg: string): number {
 }
 const HEX = /^#[0-9a-fA-F]{6}$/
 
+/** A translucent color over an opaque one, per channel in sRGB, as browsers blend it (the same as src/lib/color.ts). */
+function blend(top: string, alpha: number, bottom: string): string {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
+  return '#' + [0, 1, 2].map(i => Math.round(alpha * ch(top, i) + (1 - alpha) * ch(bottom, i)).toString(16).padStart(2, '0')).join('').toUpperCase()
+}
+
 /** The three checks the contrast API runs, with what each covers and the rule it comes from. */
 const CHECKS = [
   { key: 'text', label: 'Normal text', covers: 'Body text, labels, and interface text', rule: 'color.contrast.text' },
@@ -37,16 +43,19 @@ export function ContrastChecker({ table, foregrounds, backgrounds }: { table: Co
   const options = Object.entries(table).flatMap(([s, levels]) => Object.keys(levels).map(l => `${s} ${l}`))
   const [fg, setFg] = useState(foregrounds[0]?.hex ?? '#1F2937')
   const [bg, setBg] = useState('#FFFFFF')
+  const [opacity, setOpacity] = useState(100)
+  const opacityId = useId()
   const [choice, setChoice] = useState(options.includes('wcag-2.2 AA') ? 'wcag-2.2 AA' : options[0])
   const [standard, level] = choice.split(' ')
   const required = table[standard]?.[level] ?? {}
 
   useEffect(() => {
-    trackToolPage('contrast', { foreground: fg, background: bg, standard, level })
-  }, [fg, bg, standard, level])
+    trackToolPage('contrast', { foreground: fg, background: bg, opacity, standard, level })
+  }, [fg, bg, opacity, standard, level])
 
   const valid = HEX.test(fg) && HEX.test(bg)
-  const ratio = valid ? contrast(fg, bg) : null
+  const shown = valid && opacity < 100 ? blend(fg, opacity / 100, bg) : fg
+  const ratio = valid ? contrast(shown, bg) : null
   // Passing uses the exact ratio; WCAG doesn't round up.
   const results = CHECKS.map(c => ({ ...c, needs: required[c.key], pass: ratio !== null && required[c.key] !== undefined ? ratio >= required[c.key]! : null }))
   const summary = ratio === null ? '' : results.every(r => r.pass !== false) ? 'Passes every check' : results.find(r => r.key === 'large_text')?.pass ? 'Large text and interface parts only' : 'Fails'
@@ -56,6 +65,13 @@ export function ContrastChecker({ table, foregrounds, backgrounds }: { table: Co
       controls={
         <>
           <ColorField label="Text color" hint="The foreground: text, icons, or edges." value={fg} onChange={setFg} swatches={foregrounds} />
+          <ControlGroup label="Text opacity" hint="For translucent text, icons, or overlays. The ratio is measured on the color it makes." htmlFor={opacityId}>
+            <div className="flex items-center gap-3">
+              <input id={opacityId} type="range" min={10} max={100} step={1} value={opacity} onChange={e => setOpacity(Number(e.target.value))} className="flex-1 accent-primary" />
+              <span className="w-12 text-right text-label text-on-surface tabular-nums">{opacity}%</span>
+            </div>
+            {opacity < 100 && valid && <p className="text-caption text-on-surface-muted m-0 mt-1.5">Lands as <span className="font-mono">{shown}</span> on this background.</p>}
+          </ControlGroup>
           <button type="button" onClick={() => { setFg(bg); setBg(fg) }}
             className="justify-self-start inline-flex items-center gap-2 h-control-height-sm px-3 rounded-radius-md border border-border-strong text-label text-on-surface hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus">
             <svg width={14} height={14} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -67,7 +83,7 @@ export function ContrastChecker({ table, foregrounds, backgrounds }: { table: Co
       }
       output={
         <div className="grid gap-4">
-          <div className="rounded-radius-xl overflow-hidden shadow-featured" style={{ background: HEX.test(bg) ? bg : undefined, color: HEX.test(fg) ? fg : undefined }}>
+          <div className="rounded-radius-xl overflow-hidden shadow-featured" style={{ background: HEX.test(bg) ? bg : undefined, color: valid ? shown : HEX.test(fg) ? fg : undefined }}>
             <div className="px-6 md:px-10 py-10 md:py-14">
               <p className="text-heading-lg font-serif m-0">Large text, as a heading</p>
               <p className="text-body m-0 mt-3 max-w-[60ch]">Normal text, as people read it in a paragraph, a label, or a menu. Contrast decides whether it stays readable for people with low vision, and in bright light for everyone.</p>

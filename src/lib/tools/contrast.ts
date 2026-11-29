@@ -5,7 +5,7 @@
  * the project's standard like every play does. Default: WCAG 2.2 AA (D11).
  */
 import { wcagContrast } from 'culori'
-import { parseColor, type ParsedColor } from '@/lib/color'
+import { composite, parseColor, type ParsedColor } from '@/lib/color'
 import type { Rule } from '@/lib/content/schema'
 import { chooseStandard as choose, knownStandards, ruleValue, rulesFrom, type StandardChoice } from './standards'
 
@@ -65,6 +65,9 @@ export interface ColorOut {
   hex: string
   oklch: string
   mapped?: true
+  /** For a translucent color: its opacity, and the opaque color it makes where it lands. */
+  alpha?: number
+  composited?: string
 }
 
 /**
@@ -81,6 +84,7 @@ export type PairResult =
       purpose?: Purpose
       foreground: ColorOut
       background: ColorOut
+      backdrop?: ColorOut
       ratio: number
       checks: Partial<Record<CheckName, Check>>
     }
@@ -88,17 +92,32 @@ export type PairResult =
 
 const colorOut = ({ hex, oklch, mapped }: ParsedColor): ColorOut => (mapped ? { hex, oklch, mapped: true } : { hex, oklch })
 
-/** Check one pair. Passing is judged on the unrounded ratio; WCAG doesn't round up. */
-export function checkPair(foreground: unknown, background: unknown, standard: string, level: string, label?: string, rules = contrastRules(), purposeRaw?: unknown): PairResult {
+/**
+ * Check one pair. Passing is judged on the unrounded ratio; WCAG doesn't round up.
+ * A translucent foreground is blended over the background first. A translucent
+ * background (an overlay or scrim) needs `backdrop`, the opaque color under it.
+ */
+export function checkPair(foreground: unknown, background: unknown, standard: string, level: string, label?: string, rules = contrastRules(), purposeRaw?: unknown, backdropRaw?: unknown): PairResult {
   const lab = typeof label === 'string' && label ? { label } : {}
   if (purposeRaw !== undefined && purposeRaw !== null && purposeRaw !== '' && !(PURPOSES as readonly unknown[]).includes(purposeRaw))
     return { ...lab, error: `"purpose" must be one of: ${PURPOSES.join(', ')} (got ${JSON.stringify(purposeRaw)}).` }
   const purpose = (purposeRaw || undefined) as Purpose | undefined
-  const fg = parseColor(foreground)
+  const fg = parseColor(foreground, { allowAlpha: true })
   if (!fg.ok) return { ...lab, error: `Invalid foreground color. ${fg.error}` }
-  const bg = parseColor(background)
+  const bg = parseColor(background, { allowAlpha: true })
   if (!bg.ok) return { ...lab, error: `Invalid background color. ${bg.error}` }
-  const exact = wcagContrast(fg.color.hex, bg.color.hex)
+  const hasBackdrop = backdropRaw !== undefined && backdropRaw !== null && backdropRaw !== ''
+  let bgHex = bg.color.hex
+  let backdrop: ColorOut | undefined
+  if (bg.color.alpha !== undefined) {
+    if (!hasBackdrop) return { ...lab, error: `The background "${bg.color.input}" is translucent. Add "backdrop": the opaque color under it, such as the page surface.` }
+    const under = parseColor(backdropRaw)
+    if (!under.ok) return { ...lab, error: `Invalid backdrop color. ${under.error}` }
+    backdrop = colorOut(under.color)
+    bgHex = composite(bg.color.hex, bg.color.alpha, under.color.hex)
+  }
+  const fgHex = fg.color.alpha !== undefined ? composite(fg.color.hex, fg.color.alpha, bgHex) : fg.color.hex
+  const exact = wcagContrast(fgHex, bgHex)
   const checks: Partial<Record<CheckName, Check>> = {}
   for (const [name, id] of Object.entries(CONTRAST_CHECKS) as Array<[CheckName, string]>) {
     if (purpose && purpose !== name) continue
@@ -106,5 +125,14 @@ export function checkPair(foreground: unknown, background: unknown, standard: st
     const required = rule ? requiredRatio(rule, standard, level) : null
     if (required !== null) checks[name] = { rule: id, required, pass: exact >= required }
   }
-  return { ...lab, ...(purpose ? { purpose } : {}), foreground: colorOut(fg.color), background: colorOut(bg.color), ratio: Math.round(exact * 100) / 100, checks }
+  const out = (c: ParsedColor, blended: string): ColorOut => (c.alpha !== undefined ? { ...colorOut(c), alpha: c.alpha, composited: blended } : colorOut(c))
+  return {
+    ...lab,
+    ...(purpose ? { purpose } : {}),
+    foreground: out(fg.color, fgHex),
+    background: out(bg.color, bgHex),
+    ...(backdrop ? { backdrop } : {}),
+    ratio: Math.round(exact * 100) / 100,
+    checks,
+  }
 }

@@ -128,7 +128,25 @@ function buildCandidates(seed: Oklch): Candidate[] {
   return candidates
 }
 
-export function generatePalette(seedHex: string): PaletteResult {
+/** Anchoring: how many stops on each side of the anchored stop ease toward it. */
+export const ANCHOR_REACH = 3
+
+/** The stop whose target contrast with white is nearest the seed's, measured on the log scale the curve uses. */
+export function seedStop(seedHex: string): string {
+  const c = wcagContrast(normalizeHex(seedHex), '#ffffff')
+  let best = 0
+  STOPS.forEach((_, i) => {
+    if (Math.abs(Math.log(targetContrast(i)) - Math.log(c)) < Math.abs(Math.log(targetContrast(best)) - Math.log(c))) best = i
+  })
+  return String(STOPS[best])
+}
+
+/**
+ * Generate a ramp. With `anchor`, the seed itself becomes its nearest stop, and the
+ * targets of the stops within ANCHOR_REACH ease toward it on a cosine falloff, so the
+ * ramp stays even. The shift is under half a step, so stops never cross.
+ */
+export function generatePalette(seedHex: string, { anchor = false }: { anchor?: boolean } = {}): PaletteResult {
   const normalized = normalizeHex(seedHex)
   if (!isValidHex(normalized)) throw new Error(`Invalid hex color: ${seedHex}`)
   const seed = oklch(normalized)
@@ -138,8 +156,17 @@ export function generatePalette(seedHex: string): PaletteResult {
   if (candidates.length === 0) throw new Error(`No valid candidates generated for seed: ${seedHex}`)
 
   const stops: Record<string, PaletteStop> = {}
+  const k = STOPS.indexOf(Number(seedStop(normalized)) as (typeof STOPS)[number])
+  const shift = anchor ? Math.log(wcagContrast(normalized, '#ffffff')) - Math.log(targetContrast(k)) : 0
   STOPS.forEach((stop, i) => {
-    const target = targetContrast(i)
+    const d = Math.abs(i - k)
+    if (anchor && d === 0) {
+      const hex = formatHex(seed)!
+      stops[String(stop)] = { hex, oklch: formatOklch(seed), contrast_white: round2(wcagContrast(hex, '#ffffff')), contrast_black: round2(wcagContrast(hex, '#000000')) }
+      return
+    }
+    const ease = d < ANCHOR_REACH + 1 ? (1 + Math.cos((Math.PI * d) / (ANCHOR_REACH + 1))) / 2 : 0
+    const target = Math.exp(Math.log(targetContrast(i)) + shift * ease)
     let best = candidates[0]
     for (const c of candidates) if (Math.abs(c.contrastWhite - target) < Math.abs(best.contrastWhite - target)) best = c
     stops[String(stop)] = {
@@ -152,8 +179,8 @@ export function generatePalette(seedHex: string): PaletteResult {
   return { seed: normalized, stops }
 }
 
-export function generatePalettes(colors: Record<string, string>): Record<string, PaletteResult> {
+export function generatePalettes(colors: Record<string, string>, anchored: Set<string> = new Set()): Record<string, PaletteResult> {
   const result: Record<string, PaletteResult> = {}
-  for (const [name, hex] of Object.entries(colors)) result[name] = generatePalette(hex)
+  for (const [name, hex] of Object.entries(colors)) result[name] = generatePalette(hex, { anchor: anchored.has(name) })
   return result
 }

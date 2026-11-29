@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { rgb, wcagContrast } from 'culori'
-import { generatePalette, targetContrast } from './palette'
+import { ANCHOR_REACH, generatePalette, seedStop, targetContrast } from './palette'
 
 const library = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'palettes', 'library.json'), 'utf-8')) as Record<
   string,
@@ -55,5 +55,34 @@ describe('generatePalette', () => {
       return [s, STOPS.map(stop => p.stops[stop].hex)]
     }))
     expect(snap).toMatchSnapshot()
+  })
+})
+
+describe('anchoring', () => {
+  const seeds = ['#1163D8', '#E5B93B', '#2F9E44', '#6B7280', '#D6336C', '#0B7285']
+  it('names the stop nearest the seed', () => {
+    for (const seed of seeds) {
+      const p = generatePalette(seed)
+      const stop = seedStop(seed)
+      const c = wcagContrast(seed, '#ffffff')
+      const gap = (s: string) => Math.abs(Math.log(p.stops[s].contrast_white) - Math.log(c))
+      // The named stop is at most a hair further than the closest generated stop.
+      expect(gap(stop), seed).toBeLessThanOrEqual(Math.min(...Object.keys(p.stops).map(gap)) + 0.05)
+    }
+  })
+
+  it('keeps the seed exactly at that stop, keeps the ramp in order, and leaves distant stops alone', () => {
+    for (const seed of seeds) {
+      const plain = generatePalette(seed)
+      const anchored = generatePalette(seed, { anchor: true })
+      const stop = seedStop(seed)
+      expect(anchored.stops[stop].hex.toUpperCase(), seed).toBe(seed.toUpperCase())
+      const cw = Object.values(anchored.stops).map(s => s.contrast_white)
+      for (let i = 1; i < cw.length; i++) expect(cw[i], `${seed} stop ${i}`).toBeGreaterThan(cw[i - 1])
+      const k = Object.keys(anchored.stops).indexOf(stop)
+      Object.keys(anchored.stops).forEach((s, i) => {
+        if (Math.abs(i - k) > ANCHOR_REACH) expect(anchored.stops[s].hex, `${seed} ${s}`).toBe(plain.stops[s].hex)
+      })
+    }
   })
 })

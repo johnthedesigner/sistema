@@ -5,15 +5,13 @@
  * /api/palette as you change them, the stop nearest the seed marked, and export.
  */
 import { useEffect, useId, useState } from 'react'
-import { differenceEuclidean } from 'culori'
 import { getVisitId, trackToolPage } from '@/lib/analytics/browser'
 import { STOPS, toCss, toTailwind, toFigmaCollection, downloadJson, type Format, type PaletteResult } from '@/lib/palette-format'
 import type { Swatch } from '@/lib/tools/swatches'
-import { ColorField, ControlGroup, DemoLayout } from '@/components/tools/ToolControls'
+import { ColorField, ControlGroup, DemoLayout, Segmented } from '@/components/tools/ToolControls'
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 const HEX = /^#[0-9a-fA-F]{6}$/
-const distance = differenceEuclidean('oklab')
 
 const FORMATS: Array<{ value: Format; label: string }> = [
   { value: 'css', label: 'CSS variables' },
@@ -24,6 +22,7 @@ const FORMATS: Array<{ value: Format; label: string }> = [
 export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
   const [seed, setSeed] = useState(seeds.find(s => s.name.startsWith('blue'))?.hex ?? '#1163D8')
   const [name, setName] = useState('accent')
+  const [anchor, setAnchor] = useState<'even' | 'exact'>('even')
   const [ramp, setRamp] = useState<PaletteResult | null>(null)
   const [error, setError] = useState('')
   const [format, setFormat] = useState<Format>('css')
@@ -35,18 +34,18 @@ export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
     if (!HEX.test(seed)) return
     const ctrl = new AbortController()
     const t = setTimeout(() => {
-      fetch('/api/palette', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ colors: { [label]: seed }, c: getVisitId() }), signal: ctrl.signal })
+      fetch('/api/palette', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ colors: { [label]: seed }, ...(anchor === 'exact' ? { anchor: true } : {}), c: getVisitId() }), signal: ctrl.signal })
         .then(r => r.json())
         .then(d => {
           if (d.error) setError(d.error)
-          else { setError(''); setRamp(d.palettes[label]); trackToolPage('palette', { seed, name: label }) }
+          else { setError(''); setRamp(d.palettes[label]); trackToolPage('palette', { seed, name: label, anchor: anchor === 'exact' }) }
         })
         .catch(() => {})
     }, 150)
     return () => { clearTimeout(t); ctrl.abort() }
-  }, [seed, label])
+  }, [seed, label, anchor])
 
-  const nearest = ramp ? STOPS.reduce((best, s) => (distance(seed, ramp.stops[s].hex) < distance(seed, ramp.stops[best].hex) ? s : best), STOPS[0]) : null
+  const nearest = ramp?.seed_stop ?? null
 
   async function copy(key: string, text: string) {
     try {
@@ -70,6 +69,9 @@ export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
           <ControlGroup label="Name" hint="What the ramp is called in your tokens." htmlFor={nameId}>
             <input id={nameId} type="text" value={name} onChange={e => setName(e.target.value)} spellCheck={false} maxLength={40}
               className={`w-full h-10 px-3 rounded-radius-md border border-border-strong bg-surface-raised font-mono text-code text-on-surface ${focusRing}`} />
+          </ControlGroup>
+          <ControlGroup label="The seed" hint={anchor === 'exact' ? 'The seed becomes its nearest stop exactly, and the stops around it ease to fit. For a brand color that must appear as it is.' : 'The seed sets the hue and how colorful the ramp is; the stops fall on the even curve. Usually the better ramp.'}>
+            <Segmented full label="The seed" value={anchor} onChange={setAnchor} options={[{ value: 'even', label: 'Even ramp' }, { value: 'exact', label: 'Keep it exactly' }]} />
           </ControlGroup>
           <ControlGroup label="Export as">
             <div role="group" aria-label="Export format" className="inline-flex flex-wrap p-1 rounded-radius-lg bg-surface-hover">
@@ -102,7 +104,7 @@ export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
               <p className="text-caption text-on-surface-muted m-0">
-                Each stop shows its contrast with white or black, whichever is higher. The outlined stop is the one nearest your seed. Click a stop to copy its hex.
+                Each stop shows its contrast with white or black, whichever is higher. {ramp?.anchored ? 'The outlined stop is your seed, exactly.' : 'The outlined stop is the one nearest your seed.'} Click a stop to copy its hex.
               </p>
               <button type="button" onClick={exportRamp} disabled={!ramp}
                 className={`inline-flex items-center h-control-height-sm px-3 rounded-radius-md text-label ${focusRing} ${copied === 'ramp' ? 'bg-success text-on-success' : 'bg-primary text-on-primary hover:bg-primary-hover'}`}>

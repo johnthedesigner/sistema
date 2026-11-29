@@ -60,3 +60,27 @@ describe('/api/palette GET', () => {
     }
   })
 })
+
+describe('/api/palette anchor', () => {
+  const postBody = (body: unknown) =>
+    POST(new NextRequest('http://x/api/palette', { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }))
+
+  it('says which stop each seed is nearest, and keeps anchored seeds exactly', async () => {
+    const res = await postBody({ colors: { brand: '#1163D8', neutral: '#6B7280' }, anchor: ['brand'] })
+    expect(res.status).toBe(200)
+    const { palettes } = await res.json()
+    expect(palettes.brand.anchored).toBe(true)
+    expect(palettes.brand.stops[palettes.brand.seed_stop].hex).toBe('#1163D8')
+    expect(palettes.neutral.anchored).toBeUndefined()
+    expect(typeof palettes.neutral.seed_stop).toBe('string')
+  })
+
+  it('anchors every seed with true, in GET too, and rejects unknown names', async () => {
+    const res = await GET(new NextRequest('http://x/api/palette?brand=%231163D8&anchor=true'))
+    const { palettes } = await res.json()
+    expect(palettes.brand.anchored).toBe(true)
+    expect(palettes.anchor).toBeUndefined()
+    const bad = await postBody({ colors: { brand: '#1163D8' }, anchor: ['accent'] })
+    expect(bad.status).toBe(400)
+  })
+})

@@ -119,3 +119,23 @@ describe('purpose', () => {
     expect(body.results[2].error).toMatch(/purpose/)
   })
 })
+
+describe('/api/contrast translucent colors', () => {
+  it('blends a translucent foreground over its background and reports the color it makes', async () => {
+    const res = await post({ foreground: '#00000080', background: '#FFFFFF' })
+    expect(res.status).toBe(200)
+    const { results } = await res.json()
+    expect(results[0].foreground).toMatchObject({ hex: '#000000', alpha: 0.502, composited: '#7F7F7F' })
+    expect(results[0].ratio).toBeCloseTo(4.0, 0)
+  })
+
+  it('needs a backdrop for a translucent background, then blends both', async () => {
+    const missing = await post({ foreground: '#FFFFFF', background: 'rgb(0 0 0 / 0.6)' })
+    expect(missing.status).toBe(400)
+    expect((await missing.json()).error).toMatch(/backdrop/)
+    const res = await post({ pairs: [{ foreground: '#FFFFFF', background: 'rgb(0 0 0 / 0.6)', backdrop: '#FFFFFF', label: 'text on scrim' }] })
+    const { results } = await res.json()
+    expect(results[0]).toMatchObject({ background: { alpha: 0.6, composited: '#666666' }, backdrop: { hex: '#FFFFFF' } })
+    expect(results[0].checks.text.pass).toBe(true)
+  })
+})

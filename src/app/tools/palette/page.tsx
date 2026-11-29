@@ -28,12 +28,12 @@ export default function PalettePage() {
       how="The color plays send the product’s seed colors (brand, accent, neutral, and status colors) in one request. The tool returns a ramp for each, and the play maps roles such as primary and on-surface onto stops, then checks every pair with the contrast tool."
       limits={
         <>
-          <p className="m-0">The seed itself usually isn’t one of the stops: it sets the hue and how colorful the ramp is, and the stops fall on the contrast curve. When a brand color must appear exactly, the play keeps it beside the ramp and says so.</p>
+          <p className="m-0">By default the seed sets the hue and how colorful the ramp is, and the stops fall on the contrast curve, so the seed itself usually lands between two stops. To keep a brand color exactly, anchor it: it becomes its nearest stop and the three stops on each side ease toward it. The ramp is a little less even, so anchor only colors that must stay.</p>
           <p className="m-0">Every ramp has the same 19 stops, from 50 to 950. Fewer or more steps, or a different curve, aren’t offered; the <Link href="/guides/color/palette-generation" className="text-link">palette guide</Link> explains the curve.</p>
           <p className="m-0">Colors are kept inside sRGB, so every stop shows the same on any screen. Wide-gamut (P3) colors aren’t generated.</p>
         </>
       }
-      request={`POST ${SITE_URL}/api/palette\n{"colors": {"primary": "#1163D8", "neutral": "#6B7280"}}`}
+      request={`POST ${SITE_URL}/api/palette\n{"colors": {"primary": "#1163D8", "neutral": "#6B7280"}, "anchor": ["primary"]}`}
       more={{
         id: 'library',
         title: 'The palette library',

@@ -22,7 +22,7 @@ export default function ContrastPage() {
       limits={
         <>
           <p className="m-0">It measures with WCAG 2.x’s contrast formula, the one the listed standards use. APCA, a candidate for a future WCAG, models perception more closely and isn’t offered here; the <Link href="/guides/color/architecture#pairs-to-check" className="text-link">color guide</Link> explains the difference.</p>
-          <p className="m-0">Colors must be opaque. Text over a translucent overlay or an image isn’t checked: work out the color it lands on first.</p>
+          <p className="m-0">Translucent colors are blended where they land: text over its background, and an overlay over the color under it, which the request must give. Text over an image isn’t checked: measure it over the image’s lightest and darkest areas.</p>
           <p className="m-0">Large text follows WCAG’s definition (24px, or bold at 18.66px). The tool can’t see your type, so a play says which check applies to each pair.</p>
         </>
       }

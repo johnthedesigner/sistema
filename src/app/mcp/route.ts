@@ -120,18 +120,21 @@ const handler = createMcpHandler(
       {
         title: 'Generate palettes',
         description: "Sistema's palette tool: a 19-stop ramp (50 to 950) for each seed color, with contrast against white and black for every stop.",
-        inputSchema: z.object({ colors: z.record(z.string(), z.string()).describe('Names to seed colors, such as {"accent": "#0070FF"}') }),
+        inputSchema: z.object({
+          colors: z.record(z.string(), z.string()).describe('Names to seed colors, such as {"accent": "#0070FF"}'),
+          anchor: z.string().optional().describe('Seed names to keep exactly, comma-separated, or "true" for all. The seed becomes its nearest stop (seed_stop) and its neighbors ease around it.'),
+        }),
       },
-      async ({ colors }) => viaApi(palettePost, '/api/palette', { colors }),
+      async ({ colors, anchor }) => viaApi(palettePost, '/api/palette', { colors, ...(anchor ? { anchor } : {}) }),
     )
 
     server.registerTool(
       'contrast',
       {
         title: 'Check contrast',
-        description: "Check color pairs against the project's accessibility standard. Up to 200 pairs. Set purpose per pair: text, large_text, ui, or informational.",
+        description: "Check color pairs against the project's accessibility standard. Up to 200 pairs. Set purpose per pair: text, large_text, ui, or informational. Translucent colors are blended; a translucent background needs backdrop, the opaque color under it.",
         inputSchema: z.object({
-          pairs: z.array(z.object({ foreground: z.string(), background: z.string(), label: z.string().optional(), purpose: z.enum(['text', 'large_text', 'ui', 'informational']).optional() })).min(1).max(200),
+          pairs: z.array(z.object({ foreground: z.string(), background: z.string(), backdrop: z.string().optional(), label: z.string().optional(), purpose: z.enum(['text', 'large_text', 'ui', 'informational']).optional() })).min(1).max(200),
           standard: z.string().optional().describe('As in sistema.json project.a11y_standard, such as "wcag-2.2 AA"'),
         }),
       },
