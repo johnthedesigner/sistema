@@ -1,7 +1,7 @@
 /**
  * Specimen layouts beyond the operations list (src/lib/specimen-html.ts): an
  * analytics dashboard, a record page with forms, a marketing page, an article,
- * and a product listing. Each shows the same roles in a different kind of
+ * a product listing, and a phone app screen. Each shows the same roles in a different kind of
  * product, so a choice can be judged where it will be used. Placeholder content
  * can be replaced key by key through `content`.
  */
@@ -620,12 +620,99 @@ ${siteFoot(C.product, 'Objects made in small batches by independent studios.')}`
   return page(sp, { title, css, body })
 }
 
+
+// ─── Phone app ──────────────────────────────────────────────────────────────
+
+/** The phone layout's size: a common phone viewport, drawn at 1:1. */
+export const PHONE_VIEWPORT = { width: 390, height: 844 }
+
+const PHONE = {
+  product: 'Harbor',
+  greeting: 'Tuesday, 14 May',
+  page_title: 'Today',
+  search: 'Search stops',
+  tabs: ['All', 'To do', 'Done'],
+  featured: { label: 'Next stop', title: 'Northgate Depot, dock 3', meta: ['SH-4821', '24 pallets', 'ETA 14:20'], progress: 3, steps: 5, action: 'Start unloading', secondary: 'Directions' },
+  summary: { label: 'On time this week', value: '96%', detail: '31 of 32 stops' },
+  list_title: 'Later today',
+  items: [
+    { time: '15:05', title: 'Calder Yard', meta: '12 pallets · Bay 2', status: 'Delayed' },
+    { time: '16:30', title: 'Strait Lines terminal', meta: '8 pallets · Gate C', status: 'Held at customs' },
+    { time: '17:15', title: 'Westbrook Market', meta: '6 pallets · Rear entrance', status: 'Confirmed' },
+    { time: '18:00', title: 'Harbor home base', meta: 'Return and check in', status: 'Draft' },
+  ],
+  statuses: { Delayed: 'warning', 'Held at customs': 'error', Confirmed: 'success', Draft: 'neutral', 'In transit': 'info' } as Record<string, string>,
+  nav: ['Today', 'Stops', 'Messages', 'Profile'],
+  toast: 'SH-4790 marked as delivered',
+}
+
+const renderPhone: Render = (sp, content, title) => {
+  const C = mergeContent(PHONE, content)
+  const tinted = sp.input.presence === 'tinted'
+  const line = sp.input.separation === 'line'
+  const css = `
+body{min-width:0;max-width:${PHONE_VIEWPORT.width}px;margin:0 auto;min-height:100vh}
+.ph{display:flex;flex-direction:column;gap:var(--gap);padding:12px 18px 132px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px}
+.bar .brand{display:flex;align-items:center;gap:9px;font-weight:600}
+.bar .right{display:flex;gap:6px;align-items:center}
+.avatar{width:30px;height:30px;border-radius:999px;background:var(--accent-subtle);color:var(--on-accent-subtle);display:inline-grid;place-items:center;font-size:11px;font-weight:600}
+h1{font-family:var(--display);font-size:var(--fs-title);font-weight:var(--fw-title);line-height:var(--lh-title);letter-spacing:var(--ls-title);margin-top:2px}
+h2{font-family:var(--display);font-size:var(--fs-heading);font-weight:var(--fw-heading);letter-spacing:var(--ls-heading)}
+.field{width:100%}
+.tabs{display:flex}.tabs button{flex:1}
+.featured{padding:calc(var(--pad) + 2px)}
+.featured .lab{display:flex;align-items:center;gap:6px;font-size:var(--fs-small);font-weight:500;color:var(--on-accent-subtle)}
+.featured .lab i{width:7px;height:7px;border-radius:99px;background:var(--primary)}
+.featured h3{font-family:var(--display);font-size:calc(var(--fs-heading) + 2px);font-weight:var(--fw-heading);letter-spacing:var(--ls-heading);margin:6px 0 6px}
+.prog{display:flex;gap:4px;margin:14px 0 16px}.prog span{flex:1;height:4px;border-radius:99px;background:var(--surface-hover)}.prog span.on{background:var(--primary)}
+.featured .row{display:flex;gap:8px}.featured .row .btn{flex:1}
+.brandblock{padding:var(--pad) calc(var(--pad) + 2px);display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.brandblock .k{font-size:var(--fs-small);color:var(--on-brand-muted)}
+.brandblock .v{font-family:var(--display);font-size:calc(var(--fs-title) + 8px);font-weight:600;letter-spacing:-0.02em;line-height:1.05;margin-top:4px}
+.brandblock .d{font-size:var(--fs-small);color:var(--on-brand-muted);text-align:right}
+.listhead{display:flex;align-items:baseline;justify-content:space-between;margin-top:4px}
+.listhead a{font-size:var(--fs-small);font-weight:500;color:var(--link)}
+.list{padding:2px 0}
+.item{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;min-height:calc(var(--row-h) + 18px);padding:8px var(--pad)}
+.item + .item{box-shadow:inset 0 1px 0 var(--hairline)}
+.item .t{font-variant-numeric:tabular-nums;font-size:var(--fs-small);color:var(--text-secondary);font-weight:500}
+.item b{display:block;font-weight:500}
+.item small{display:block;font-size:var(--fs-small);color:var(--text-secondary)}
+.toast{left:18px;right:18px;bottom:88px;justify-content:space-between}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:${PHONE_VIEWPORT.width}px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 10px 18px;background:${tinted ? 'var(--nav-bg)' : 'var(--surface)'};color:${tinted ? 'var(--nav-text)' : 'var(--text-secondary)'};box-shadow:${line ? 'inset 0 1px 0 var(--hairline)' : '0 -1px 0 var(--hairline)'};z-index:2}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:calc(var(--fs-small) - 1px);font-weight:500;border-radius:var(--r-control)}
+.tabbar a .i{width:20px;height:20px}
+.tabbar a.on{color:${tinted ? 'var(--on-nav-selected)' : 'var(--text)'}}
+.tabbar a.on .pill{background:var(--nav-selected);color:var(--on-nav-selected)}
+.tabbar .pill{display:grid;place-items:center;width:52px;height:28px;border-radius:99px}
+`
+  const navIcons = ['overview', 'truck', 'mail', 'user']
+  const f = C.featured
+  const body = `<div class="ph">
+<header class="bar"><span class="brand"><span class="mark"></span>${esc(C.product)}</span><span class="right"><a class="icon-btn">${icon('search')}</a><span class="avatar">AK</span></span></header>
+<div><p class="eyebrow">${esc(C.greeting)}</p><h1>${esc(C.page_title)}</h1></div>
+<span class="field">${icon('search')}${esc(C.search)}</span>
+<div class="tabs">${C.tabs.map((t, i) => `<button class="${i === 0 ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
+<article class="featured"><span class="lab"><i></i>${esc(f.label)}</span><h3>${esc(f.title)}</h3><div class="meta">${f.meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>
+<div class="prog">${Array.from({ length: f.steps }, (_, i) => `<span class="${i < f.progress ? 'on' : ''}"></span>`).join('')}</div>
+<div class="row"><a class="btn primary">${esc(f.action)}</a><a class="btn secondary">${esc(f.secondary)}</a></div></article>
+<section class="brandblock"><div><p class="k">${esc(C.summary.label)}</p><p class="v">${esc(C.summary.value)}</p></div><p class="d">${esc(C.summary.detail)}</p></section>
+<div class="listhead"><h2>${esc(C.list_title)}</h2><a>See all</a></div>
+<section class="panel list">${C.items.map(it => `<div class="item"><span class="t">${esc(it.time)}</span><span><b>${esc(it.title)}</b><small>${esc(it.meta)}</small></span>${chip(it.status, ((C.statuses as Record<string, string>)[it.status] ?? 'neutral') as Parameters<typeof chip>[1])}</div>`).join('')}</section>
+</div>
+<div class="toast"><span style="display:flex;align-items:center;gap:10px"><span class="ok">${icon('check', 'ck')}</span>${esc(C.toast)}</span><button>Undo</button></div>
+<nav class="tabbar">${C.nav.map((n, i) => `<a class="${i === 0 ? 'on' : ''}"><span class="pill">${icon(navIcons[i % navIcons.length])}</span>${esc(n)}</a>`).join('')}</nav>`
+  return page(sp, { title, css, body })
+}
+
 export const LAYOUT_RENDERERS: Record<string, Render> = {
   dashboard: renderDashboard,
   record: renderRecord,
   marketing: renderMarketing,
   article: renderArticle,
   shop: renderShop,
+  phone: renderPhone,
 }
 
 /** Placeholder content per layout: the fields `content` may replace. */
@@ -635,4 +722,5 @@ export const LAYOUT_CONTENT: Record<string, Record<string, unknown>> = {
   marketing: MARKETING,
   article: ARTICLE,
   shop: SHOP,
+  phone: PHONE,
 }

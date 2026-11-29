@@ -175,7 +175,7 @@ const handler = createMcpHandler(
           font: z.string().optional(),
           display_font: z.string().optional(),
           theme: z.enum(['light', 'dark']).optional(),
-          layout: z.enum(['operations', 'dashboard', 'record', 'marketing', 'article', 'shop']).optional(),
+          layout: z.enum(['operations', 'dashboard', 'record', 'marketing', 'article', 'shop', 'phone']).optional(),
           content: z.string().optional().describe("The product's own words, as a JSON object in a string, using the fields the response lists in content_fields"),
         }),
       },

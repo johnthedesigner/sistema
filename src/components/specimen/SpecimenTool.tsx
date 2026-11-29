@@ -112,10 +112,11 @@ const LAYOUT_OPTIONS = [
   { value: 'marketing', label: 'Marketing page' },
   { value: 'article', label: 'Article' },
   { value: 'shop', label: 'Product listing' },
+  { value: 'phone', label: 'Phone app' },
 ]
 
-const W = 1280
-const H = 900
+/** Desktop pages draw at 1280 by 900; the phone layout at a phone's 390 by 844, shown no larger than 1:1. */
+const sizeOf = (layout: string) => (layout === 'phone' ? { W: 390, H: 844 } : { W: 1280, H: 900 })
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 const selectClass = `w-full h-10 px-3 rounded-radius-md border border-border-strong bg-surface-raised text-body-sm text-on-surface ${focusRing}`
 
@@ -126,29 +127,32 @@ function src(p: Params): string {
 type Variant = { value: string; label: string; says: string; url: string }
 
 /** The screen at the width of the column, every option stacked and only the chosen one visible. */
-function Stage({ variants, current }: { variants: Variant[]; current: number }) {
+function Stage({ variants, current, layout }: { variants: Variant[]; current: number; layout: string }) {
+  const { W, H } = sizeOf(layout)
   const box = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState(0.6)
+  const [width, setWidth] = useState(800)
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / W))
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
+  const scale = Math.min(1, width / W)
   return (
     <div ref={box} className="relative w-full overflow-hidden rounded-radius-lg bg-surface" style={{ height: H * scale }}>
       {variants.map((v, k) => (
         <iframe key={v.url} src={v.url} title={v.label || 'Specimen'} tabIndex={-1} aria-hidden={k !== current}
-          className="absolute top-0 left-0 block border-0 pointer-events-none"
-          style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: '0 0', visibility: k === current ? 'visible' : 'hidden' }} />
+          className="absolute top-0 block border-0 pointer-events-none"
+          style={{ left: (width - W * scale) / 2, width: W, height: H, transform: `scale(${scale})`, transformOrigin: '0 0', visibility: k === current ? 'visible' : 'hidden' }} />
       ))}
     </div>
   )
 }
 
 /** Full size, over the page. Flips keep the scroll position. */
-function Viewer({ variants, start, heading, onPick, onClose }: { variants: Variant[]; start: number; heading: string; onPick: (k: number) => void; onClose: () => void }) {
+function Viewer({ variants, start, heading, layout, onPick, onClose }: { variants: Variant[]; start: number; heading: string; layout: string; onPick: (k: number) => void; onClose: () => void }) {
+  const { W } = sizeOf(layout)
   const [i, setI] = useState(start)
   const [size, setSize] = useState({ w: 1200, h: 800 })
   const frames = useRef<Array<HTMLIFrameElement | null>>([])
@@ -288,13 +292,13 @@ export function SpecimenTool({ accents }: { accents: Swatch[] }) {
                 <p className="text-caption text-on-surface-muted m-0">{choice.options[current]?.says || 'Flip between the options; nothing else changes.'}</p>
               </div>
             )}
-            <Stage variants={variants} current={current} />
+            <Stage variants={variants} current={current} layout={p.layout} />
           </div>
           <p className="text-caption text-on-surface-muted m-0">
             Every option stays loaded, so flipping is instant. Full size, the arrow and number keys flip too. Open <a className="text-link" href={src(shown)} target="_blank" rel="noreferrer">this screen in a new tab</a>, or see <a className="text-link" href={src(shown).replace('&format=html', '')} target="_blank" rel="noreferrer">its roles as JSON</a>.
           </p>
           {open && (
-            <Viewer variants={variants} start={current} heading={choice?.label ?? LAYOUT_OPTIONS.find(l => l.value === p.layout)!.label}
+            <Viewer variants={variants} start={current} layout={p.layout} heading={choice?.label ?? LAYOUT_OPTIONS.find(l => l.value === p.layout)!.label}
               onPick={k => choice && set(choice.key, choice.options[k].value)} onClose={() => setOpen(false)} />
           )}
         </div>

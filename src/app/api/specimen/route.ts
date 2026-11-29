@@ -11,7 +11,7 @@ import { badRequest, CORS_HEADERS, json, options, readJson, trackToolCall } from
  *   GET  /api/specimen?accent=%231E6B5C&neutral=warm&presence=brand&radius=10&separation=tone&density=comfortable&font=Figtree&theme=light
  *        add format=html for the rendered page; content=<JSON> replaces the placeholder content
  *   POST /api/specimen { accent, neutral, presence, radius, chips, separation, density, font, display_font, theme, layout, content, format }
- * layout: operations (default), dashboard, record, marketing, article, or shop.
+ * layout: operations (default), dashboard, record, marketing, article, shop, or phone (a phone app screen, 390 wide).
  * JSON responses hold every role with the ramp stop it comes from, the radius,
  * type, spacing, and shadow values, and `render`, the URL of the rendered page.
  */

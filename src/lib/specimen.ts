@@ -19,7 +19,7 @@ export const DENSITY = ['compact', 'comfortable', 'spacious'] as const
 export const THEMES = ['light', 'dark'] as const
 export const CHIPS = ['scaled', 'pill'] as const
 /** Kinds of page the specimen can render the same choices on. */
-export const LAYOUTS = ['operations', 'dashboard', 'record', 'marketing', 'article', 'shop'] as const
+export const LAYOUTS = ['operations', 'dashboard', 'record', 'marketing', 'article', 'shop', 'phone'] as const
 
 /** Typefaces the render page can load from Google Fonts. */
 export const FONTS = [

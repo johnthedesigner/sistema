@@ -20,9 +20,9 @@ export default function SpecimenPage() {
       how="The visual direction play renders each question’s options on the page type closest to the product, with the product’s own words, and builds a review page where the person picks. The ramps and contrast checks behind each rendering come from the palette and contrast tools, so what the person approves is what gets built."
       limits={
         <>
-          <p className="m-0">It’s a stand-in for your screens, not a preview of them: six page types, drawn with Sistema’s craft baseline (quiet panels, one featured item, borders only on things you can click or type in). A product with its own UI should also see the choices there.</p>
+          <p className="m-0">It’s a stand-in for your screens, not a preview of them: seven page types, drawn with Sistema’s craft baseline (quiet panels, one featured item, borders only on things you can click or type in). A product with its own UI should also see the choices there.</p>
           <p className="m-0">Each choice has a few set options, and the typefaces are six open fonts. A product with its own typeface or an in-between radius gets it from the play, not the specimen.</p>
-          <p className="m-0">Screens are drawn at desktop width; a phone layout isn’t offered yet. The <Link href="/guides/visual-language/overview" className="text-link">visual language guide</Link> covers the choices themselves.</p>
+          <p className="m-0">Desktop pages are drawn at 1280 wide and the phone app at 390, each a single fixed screen: how a desktop page reflows on a phone isn’t shown. The <Link href="/guides/visual-language/overview" className="text-link">visual language guide</Link> covers the choices themselves.</p>
         </>
       }
       request={`POST ${SITE_URL}/api/specimen\n{"layout": "operations", "accent": "#1E6B5C", "presence": "quiet", "radius": "8", "separation": "tone", "theme": "light"}`}

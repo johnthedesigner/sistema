@@ -99,10 +99,10 @@ pre.answers{background:var(--panel);border-radius:8px;padding:14px;white-space:p
   var Q = D.questions
   var answers = {}, viewing = {}, visited = {}
   Q.forEach(function (q) { answers[q.id] = q.proposed })
-  var ALL_LAYOUTS = ['operations', 'dashboard', 'record', 'marketing', 'article', 'shop']
+  var ALL_LAYOUTS = ['operations', 'dashboard', 'record', 'marketing', 'article', 'shop', 'phone']
   var layouts = (D.specimen.layouts && D.specimen.layouts.length) ? D.specimen.layouts : ALL_LAYOUTS
   var layout = D.specimen.layout
-  var LAYOUT_NAMES = { operations: 'List with status', dashboard: 'Dashboard', record: 'Detail page', marketing: 'Home page', article: 'Reading page', shop: 'Shop' }
+  var LAYOUT_NAMES = { operations: 'List with status', dashboard: 'Dashboard', record: 'Detail page', marketing: 'Home page', article: 'Reading page', shop: 'Shop', phone: 'Phone app' }
   var screens = ['intro'].concat(Q.map(function (q) { return q.id }), ['together', 'send'])
   var current = 'intro'
   var note = ''
@@ -137,10 +137,13 @@ pre.answers{background:var(--panel);border-radius:8px;padding:14px;white-space:p
   function fit() {
     document.querySelectorAll('[data-frame]').forEach(function (f) {
       if (!f.clientWidth) return
-      var s = f.clientWidth / 1280
-      var tall = f.closest('.q') ? Math.max(360, window.innerHeight - f.getBoundingClientRect().top - 32) : 520 * s
+      // The phone layout draws at 390 by 844 and is shown no larger than 1:1, centered.
+      var phone = layout === 'phone', W = phone ? 390 : 1280
+      var s = Math.min(1, f.clientWidth / W)
+      var tall = phone ? 844 * s : f.closest('.q') ? Math.max(360, window.innerHeight - f.getBoundingClientRect().top - 32) : 520 * s
       var h = Math.round(tall / s)
       var ifr = f.querySelector('iframe')
+      ifr.style.width = W + 'px'; ifr.style.left = Math.round((f.clientWidth - W * s) / 2) + 'px'
       ifr.style.height = h + 'px'; ifr.style.transform = 'scale(' + s + ')'
       f.style.height = Math.round(h * s) + 'px'
     })
