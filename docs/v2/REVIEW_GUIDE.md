@@ -101,19 +101,23 @@ A map for the owner's single review of the `v2` branch before it merges to `main
 - **Gate evidence:** the owner imported Sistema's tokens into Figma, with every role linked to its primitive and Light and Dark as modes (`tasks/v2/phase-6.md`).
 - **Decisions:** D47.
 
-## Open before the merge
+## Settled in VF.0 (2026-11-29)
 
-Carried in `_meta/BACKLOG.md` and the phase task files:
+- **Closeness check** for plays, opinions, and rules: done, with two opinion fixes (`_meta/LICENSE_AUDIT.md`). Every guide was checked in V3.5 and V5.9.
+- **The AI interface guide** is sourced from Carbon for AI, Apple's generative AI guidelines, and Google's People + AI Guidebook.
+- **Open findings**, decided with the owner:
+  - **Dropped connection:** a retry note in the specimen tool's instructions; the cause logged.
+  - **Outline:** firmer run loop text.
+  - **Skill visit ID:** logged for after launch.
 
-- **Closeness check** for plays, opinions, and rules (guides are done).
-- **Sourcing the AI interface guide,** which states Sistema's defaults with no sources.
-- **Open findings:**
-  - one dropped connection during parallel specimen calls;
-  - agents don't always show the workflow outline;
-  - skill runs carry no visit ID.
+  All three are in `_meta/BACKLOG.md` under "After launch".
+
+## Still open at launch
+
 - **Not run end to end by an agent:**
   - palette anchoring, the phone layout, and previews in the running app (V5.8);
-  - the Figma step in `tokens.pipeline` (V6.2).
+  - the Figma step in `tokens.pipeline` (V6.2);
+  - whether the firmer outline text works.
 
   The harness plan covers them; D38 holds paid runs until usage justifies them.
 - **Figma:** whether it reads descriptions, and which alias key spelling it uses.

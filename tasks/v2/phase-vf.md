@@ -12,7 +12,16 @@
 
 ## Task VF.0: Content still due before launch
 
-**Status:** not started
+**Status:** done (2026-11-29)
+
+- **Closeness check:** plays, opinions, and rules checked (`_meta/LICENSE_AUDIT.md`). Two fixes:
+  - `opinion.status-as-detail` no longer claims Polaris uses tinted message backgrounds (the notes don't support it);
+  - `opinion.short-motion` and the motion guide credit Emil Kowalski for the keyboard-menu point.
+- **AI interface guide sourced:** Carbon for AI (from the website source), Apple's generative AI guidelines, and Google's People + AI Guidebook (CC BY-NC-SA, paraphrase only), each with a reference note and credited where used. Streaming and input details stay Sistema's stated defaults.
+- **Open findings, decided with the owner:**
+  - **Dropped connection:** a retry-once and one-at-a-time note in the specimen tool's instructions; the cause logged for after launch.
+  - **Outline:** the run loop's instruction made firmer, in the text every channel shares.
+  - **Skill visit ID:** logged for after launch.
 
 - Closeness check for plays, opinions, and rules, recorded in `_meta/LICENSE_AUDIT.md` as the guides were in V5.9.
 - Source the AI interface guide (`guide.ai.ui-patterns`), through the source intake process, or keep it as Sistema's stated defaults and say so plainly.
@@ -21,7 +30,7 @@
   - the workflow outline not always shown;
   - skill runs carrying no visit ID.
 
-- [ ] Checks recorded; the AI guide sourced or its status stated; each finding decided
+- [x] Checks recorded; the AI guide sourced or its status stated; each finding decided
 
 ## Task VF.1: Final checks
 

@@ -42,6 +42,12 @@ Items discovered during development or piloting that are not urgent enough to fi
   - Rename the sections to say what they hold (for example "Example: Relay, a dispatch board" or "How this looks in a real project").
   - The deeper lesson for the content principles: every section's heading and first line should tell the reader what kind of content it is and how to use it (rule, option, example, reference), so they know how to interpret what follows. Don't rely on a label the reader has to decode.
 
+## After launch
+
+- **Skill runs carry no visit ID** — Skills are zipped once at build time, so a downloaded skill can't carry the visit ID, and skill runs are counted only by their tool calls. Fixing it means building each skill per download, with the `c` from the download link written in. Analytics only; no effect on the person. *Decided with the owner in VF.0 (2026-11-29): after launch.*
+- **One dropped connection during parallel specimen calls** — Seen once in a test run and not reproduced; the agent recovered. VF.0 added a retry-once note to the specimen tool's instructions and asks for one call at a time. The cause (likely a serverless cold start or timeout under parallel renders) is still to find. *Decided with the owner in VF.0 (2026-11-29).*
+- **The workflow outline isn't always shown** — VF.0 made the run loop's instruction firmer (the whole list, in the reply after the first play). Whether agents now follow it is for the harness to measure. *Decided with the owner in VF.0 (2026-11-29).*
+
 ## Originality and attribution
 
 - **Audit the guides (and plays, opinions, rules) for how closely they follow their sources** — Most guide text was drafted by AI from the reference material, while the owner focused on the method. The owner doesn't know the original sources well enough to judge whether any passage would read as copied from them. The standard to hold:

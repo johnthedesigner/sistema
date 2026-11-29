@@ -103,4 +103,4 @@ One module shared by the API, an MCP tool if warranted, the token pipeline, and 
 
 Retro, AGENTS.md updates, the session log archive, and `docs/v2/REVIEW_GUIDE.md` started for VF.
 
-- [x] Gate: the owner imports a Sistema project's tokens into Figma and approves (import done 2026-11-28: every role linked, Light and Dark as modes; approval pending)
+- [x] Gate: the owner imports a Sistema project's tokens into Figma and approves (import done 2026-11-28: every role linked, Light and Dark as modes; approved 2026-11-29)
