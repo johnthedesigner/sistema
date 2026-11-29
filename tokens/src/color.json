@@ -255,10 +255,15 @@
       "$value": "{palette.yellow.100}",
       "$description": "A soft yellow wash for brand moments; never status."
     },
+    "footer-neutral": {
+      "$type": "color",
+      "$value": "{palette.neutral.900}",
+      "$description": "The footer's resting background, a very dark neutral, so each logo color is a change from neutral. White text (on-footer) on it is 17.3."
+    },
     "footer-blue": {
       "$type": "color",
       "$value": "{palette.logo.blue-550}",
-      "$description": "The footer's default background. White text on it is 5.53."
+      "$description": "The footer while the logo's blue shape is hovered. White text (on-footer) on it is 5.53."
     },
     "footer-red": {
       "$type": "color",
@@ -273,7 +278,7 @@
     "on-footer": {
       "$type": "color",
       "$value": "{palette.base.white}",
-      "$description": "Text on the blue footer (5.53)."
+      "$description": "Text on the neutral and blue footers (17.3 and 5.53)."
     },
     "on-footer-yellow": {
       "$type": "color",
@@ -284,6 +289,11 @@
       "$type": "color",
       "$value": "{palette.neutral.900}",
       "$description": "Text on the red footer."
+    },
+    "footer-neutral-line": {
+      "$type": "color",
+      "$value": "{palette.neutral.800}",
+      "$description": "The footer's divider on the neutral background: one stop lighter, since a darker line wouldn't show."
     },
     "footer-blue-line": {
       "$type": "color",

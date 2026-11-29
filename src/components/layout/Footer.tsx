@@ -1,13 +1,14 @@
 'use client'
 
 /**
- * The footer (owner, 2026-11-28): a large logo above the columns, on a solid
- * logo-blue background, using the header's lockup. Hovering the logo's red or
- * yellow shape turns the footer that color, with a transition; the blue shape and
- * its overlaps, or leaving the logo, return it to blue. Blue sits one stop darker
- * than the logo so white text passes; red is lighter and yellow darker, with dark
- * text. The divider is one stop darker than each background (tokens footer-*,
- * on-footer*, footer-*-line; DECISIONS.md).
+ * The footer (owner, 2026-11-28; neutral at rest, 2026-11-29): a large logo
+ * above the columns, using the header's lockup, on a very dark neutral. Hovering
+ * the logo's blue, red, or yellow shape turns the footer that color, with a
+ * transition; the overlaps count as blue, and leaving the logo returns it to
+ * neutral. Blue sits one stop darker than the logo so white text passes; red is
+ * lighter and yellow darker, with dark text. The divider is one stop darker than
+ * each color, and one lighter than the neutral (tokens footer-*, on-footer*,
+ * footer-*-line; DECISIONS.md).
  */
 import { useState } from 'react'
 import { SistemaByJtdLogo, type LogoShape } from '@/components/logos/SistemaByJtdLogo'
@@ -63,9 +64,10 @@ const FOOTER_NAV = [
   },
 ]
 
-type Tone = LogoShape
+type Tone = LogoShape | 'neutral'
 /** bg and text for each background; line and track are one stop darker, for the divider and the theme switch. */
 const TONE: Record<Tone, { bg: string; line: string; track: string }> = {
+  neutral: { bg: 'bg-footer-neutral text-on-footer', line: 'border-footer-neutral-line', track: 'bg-footer-neutral-line' },
   blue: { bg: 'bg-footer-blue text-on-footer', line: 'border-footer-blue-line', track: 'bg-footer-blue-line' },
   red: { bg: 'bg-footer-red text-on-footer-red', line: 'border-footer-red-line', track: 'bg-footer-red-line' },
   yellow: { bg: 'bg-footer-yellow text-on-footer-yellow', line: 'border-footer-yellow-line', track: 'bg-footer-yellow-line' },
@@ -74,7 +76,7 @@ const TONE: Record<Tone, { bg: string; line: string; track: string }> = {
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current rounded-radius-sm'
 
 export function SiteFooter() {
-  const [tone, setTone] = useState<Tone>('blue')
+  const [tone, setTone] = useState<Tone>('neutral')
   return (
     <footer className={`mt-section-gap transition-colors duration-500 motion-reduce:transition-none ${TONE[tone].bg}`}>
       <div className="max-w-[1180px] mx-auto px-5 md:px-10">
@@ -85,7 +87,7 @@ export function SiteFooter() {
             the artwork) starts at the second column and the icon spans about the
             first: width = (second column's offset) x 584 / 215.8. Stacked, it's full width.
           */}
-          <SistemaByJtdLogo height={224} withBy={false} onShape={setTone} className="block w-full h-auto md:w-[calc((((100%_-_7.5rem)*1.2/4.2)_+_2.5rem)*2.8499)]" />
+          <SistemaByJtdLogo height={224} withBy={false} onShape={s => setTone(s ?? 'neutral')} className="block w-full h-auto md:w-[calc((((100%_-_7.5rem)*1.2/4.2)_+_2.5rem)*2.8499)]" />
         </div>
         <div className="pb-12 grid grid-cols-1 md:grid-cols-[1.2fr_repeat(3,1fr)] gap-10">
           <p className="m-0 text-body max-w-[300px]">

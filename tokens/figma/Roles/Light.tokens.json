@@ -1122,6 +1122,28 @@
         }
       }
     },
+    "footer-neutral": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0902,
+          0.1059,
+          0.1255
+        ],
+        "alpha": 1,
+        "hex": "#171B20"
+      },
+      "$description": "The footer's resting background, a very dark neutral, so each logo color is a change from neutral. White text (on-footer) on it is 17.3.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/neutral/900",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/neutral/900",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
     "footer-blue": {
       "$type": "color",
       "$value": {
@@ -1134,7 +1156,7 @@
         "alpha": 1,
         "hex": "#1163D8"
       },
-      "$description": "The footer's default background. White text on it is 5.53.",
+      "$description": "The footer while the logo's blue shape is hovered. White text (on-footer) on it is 5.53.",
       "$extensions": {
         "com.figma.aliasData": {
           "targetVariableName": "palette/logo/blue-550",
@@ -1200,7 +1222,7 @@
         "alpha": 1,
         "hex": "#FFFFFF"
       },
-      "$description": "Text on the blue footer (5.53).",
+      "$description": "Text on the neutral and blue footers (17.3 and 5.53).",
       "$extensions": {
         "com.figma.aliasData": {
           "targetVariableName": "palette/base/white",
@@ -1250,6 +1272,28 @@
           "targetVariableName": "palette/neutral/900",
           "targetVariableSetName": "Primitives",
           "variableName": "palette/neutral/900",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
+    "footer-neutral-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1569,
+          0.1725,
+          0.2
+        ],
+        "alpha": 1,
+        "hex": "#282C33"
+      },
+      "$description": "The footer's divider on the neutral background: one stop lighter, since a darker line wouldn't show.",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/neutral/800",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/neutral/800",
           "variableSetName": "Primitives"
         }
       }

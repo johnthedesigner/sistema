@@ -53,12 +53,14 @@ colors:
   brand-red: "#E60026"
   brand-blue: "#0070FF"
   brand-yellow-subtle: "#fff3d3"
+  footer-neutral: "#171B20"
   footer-blue: "#1163D8"
   footer-red: "#F64C4C"
   footer-yellow: "#E5B93B"
   on-footer: "#FFFFFF"
   on-footer-yellow: "#171B20"
   on-footer-red: "#171B20"
+  footer-neutral-line: "#282C33"
   footer-blue-line: "#0654BE"
   footer-red-line: "#E33238"
   footer-yellow-line: "#D2A82D"
@@ -182,7 +184,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 - **Tool pages**: breadcrumbs; the title and lead beside a raised "How Sistema uses it" panel naming the plays that call the tool; a "Try it" demonstration with the controls in a sticky raised panel on the left and the result on the right, starting from something good (library swatches, Sistema's own tokens); then what the tool assumes and the request agents send. The result is the featured item; when it is an outcome, it leads with a heading-size line in the heading face (a ratio, "2 advisory to look at"). Short choices are a segmented control (the chosen option raised on a hover-tone track); longer ones a grid of options with the chosen one's reason underneath; standards always through the standard picker.
 - **Closing call to action** (home, How Sistema works): a brand-blue band with the heading on the left and two graphic cards on the right, each a raised card with a picture drawn from the roles (a ramp, status rows, or the stages) above its title and line, lifting on hover.
 - **The command palette**; the "For agents" corner button, whose panel holds the plain-text links.
-- **The footer**: the Sistema lockup across the content width, on a solid logo-color background (blue; red or yellow while that shape is hovered), with the divider and the theme switch track one stop darker than the background.
+- **The footer**: the Sistema lockup across the content width, on a very dark neutral (footer-neutral) that turns blue, red, or yellow while that logo shape is hovered and returns to neutral when the pointer leaves. The divider and the theme switch track are one stop darker than each logo color, and one stop lighter than the neutral.
 
 ## Do's and Don'ts
 

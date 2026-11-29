@@ -3,16 +3,17 @@ export type LogoShape = 'red' | 'yellow' | 'blue'
 /**
  * The Sistema by JTD lockup: one fixed artwork for the header and the footer.
  * byColor: the "by JTD" color (logo blue in the header; currentColor on a colored
- * background). onShape: reports which shape the pointer is over; the green and
- * purple overlaps count as blue, since they're the other shapes seen through it.
+ * background). onShape: reports which shape the pointer is over, and null when it leaves;
+ * the green and purple overlaps count as blue, since they're the other shapes
+ * seen through it.
  */
-export function SistemaByJtdLogo({ height = 40, className, byColor = '#0070FF', withBy = true, onShape }: { height?: number; className?: string; byColor?: string; withBy?: boolean; onShape?: (s: LogoShape) => void }) {
+export function SistemaByJtdLogo({ height = 40, className, byColor = '#0070FF', withBy = true, onShape }: { height?: number; className?: string; byColor?: string; withBy?: boolean; onShape?: (s: LogoShape | null) => void }) {
   // Without "by JTD", the artwork ends where the Sistema wordmark does (x 613).
   const viewWidth = withBy ? 862 : 615
   const width = Math.round(height * (viewWidth / 192))
   const hover = (s: LogoShape) => (onShape ? { onMouseEnter: () => onShape(s) } : {})
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${viewWidth} 192`} fill="none" xmlns="http://www.w3.org/2000/svg" className={className} role="img" aria-label={withBy ? 'Sistema by JTD' : 'Sistema'} onMouseLeave={onShape ? () => onShape('blue') : undefined}>
+    <svg width={width} height={height} viewBox={`0 0 ${viewWidth} 192`} fill="none" xmlns="http://www.w3.org/2000/svg" className={className} role="img" aria-label={withBy ? 'Sistema by JTD' : 'Sistema'} onMouseLeave={onShape ? () => onShape(null) : undefined}>
       {/* Icon mark — brand colors */}
       <path fillRule="evenodd" clipRule="evenodd" d="M69.1123 121.945L42.307 142.588C35.605 147.75 36.994 158.229 44.8092 161.466L115.922 190.922C123.738 194.159 132.13 187.732 131.04 179.343L125.626 137.647L93.1029 151.119C87.4902 153.443 81.0555 150.778 78.7307 145.165L69.1123 121.945Z" fill="#E60026" {...hover('red')}/>
       <path fillRule="evenodd" clipRule="evenodd" d="M99.08 40.4036L54.8345 58.7307C49.2218 61.0555 46.5565 67.4902 48.8814 73.1029L59.6381 99.0719C56.5194 99.6809 53.297 100 50 100C22.3858 100 0 77.6142 0 50C0 22.3858 22.3858 0 50 0C74.332 0 94.6045 17.3804 99.08 40.4036Z" fill="#FFCC33" {...hover('yellow')}/>
