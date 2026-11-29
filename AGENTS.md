@@ -1,6 +1,6 @@
 # AGENTS.md — Sistema
 
-> **v2 overhaul in progress (branch `v2`).** Start every session with `SESSION_LOG.md` "Current State", then `docs/v2/ROADMAP.md` and the current `tasks/v2/phase-N.md`. The plan is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`. This file is updated at the end of each v2 phase (last: V4.5).
+> **v2 overhaul in progress (branch `v2`).** Start every session with `SESSION_LOG.md` "Current State", then `docs/v2/ROADMAP.md` and the current `tasks/v2/phase-N.md`. The plan is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`. This file is updated at the end of each v2 phase (last: V5.10).
 
 ## What this repository is
 
@@ -107,16 +107,21 @@ If the status can't be determined and the source doesn't fit tier 2, stop and re
 ### Tool APIs
 Shapes are in `docs/v2/tool-apis.md`. Every tool:
 - answers GET and POST with the same response, and is listed in `GET /api` (`src/app/api/route.ts`);
-- accepts colors through `parseColor` (`src/lib/color.ts`);
+- accepts colors through `parseColor` (`src/lib/color.ts`); translucent colors only where the tool handles them (`allowAlpha`, used by contrast, which blends them with `composite`);
 - returns errors through `badRequest`, with a working example URL, and records calls with `trackToolCall` (both in `src/lib/tools/http.ts`).
 
 Limits live in `src/lib/tools/limits.ts` and the type scale's `LIMITS`.
 
 Required values come from the rules registry, never from code. Server code reads them with `rulesFrom` and `ruleValue` (`src/lib/tools/standards.ts`). Pages get them as props built on the server, for example `contrastTable`, and use the browser-safe `valueAtLevel` (`src/lib/tools/levels.ts`).
 
-A tool's calculation lives in one module that the API, the page, the MCP tool, and the tests share (`src/lib/palette.ts`, `src/lib/type-scale.ts`, `src/lib/tools/contrast.ts`, `src/lib/tools/validate.ts`, `src/lib/tools/dark-mode.ts`). The validator and dark mode tools read DTCG files through `src/lib/tools/tokens.ts` and derive contrast pairs from `src/lib/tools/pairs.ts` (the color guide's pairs table); `DARK_SURFACE_STEPS` and the required roles (`color.roles.required` `measure.values`) are tested against their rules' wording. `src/lib/tools/consistency.test.ts` checks tool output against WCAG and the registry.
+A tool's calculation lives in one module that the API, the page, the MCP tool, and the tests share (`src/lib/palette.ts`, `src/lib/type-scale.ts`, `src/lib/tools/contrast.ts`, `src/lib/tools/validate.ts`, `src/lib/tools/dark-mode.ts`). The validator and dark mode tools read DTCG files through `src/lib/tools/tokens.ts` (string colors and DTCG color objects in every 2025.10 color space through `colorText`; modes from `<name>.<mode>.json` or a folder named for the mode) and derive contrast pairs from `src/lib/tools/pairs.ts` (the color guide's pairs table); `DARK_SURFACE_STEPS` and the required roles (`color.roles.required` `measure.values`) are tested against their rules' wording. `src/lib/tools/consistency.test.ts` checks tool output against WCAG and the registry.
 
 A rule whose `checked_by` names a tool in a play's contract renders in that play without its values by standard.
+
+When input isn't in the shape a tool reads, it says so and skips what depends on it, instead of failing: the validator's `shape` and `skipped` checks, dark mode's refusal when most roles are fixed colors. Options that change a result are explicit: the palette's `anchor`, contrast's `backdrop`, dark mode's `surfaces`.
+
+### Tool pages
+Every tool page uses `ToolPage` (`src/components/tools/ToolPage.tsx`): what the tool does in Sistema and the plays that call it, a demonstration on `DemoLayout` (sticky controls, result featured), what it assumes, and the request agents send (D46). Shared controls are in `src/components/tools/ToolControls.tsx`: `ControlGroup`, `Segmented`, `StandardPicker` (every standard with when to choose it), and `ColorField` (swatches from the palette library first, through `swatches()` in `src/lib/tools/swatches.ts`). Demos start from something good: library swatches, Sistema's own tokens. The specimen renders desktop pages at 1280 by 900 and the phone layout at 390 by 844, shown no larger than 1:1.
 
 ### Usage analytics
 Design: `docs/v2/analytics.md` (decision D13). Analytics stores nothing on the visitor's device and visits are never linked (the only stored item is the footer's theme choice, `sistema-theme`). One visit ID lives in memory (`src/lib/analytics/browser.ts`), PostHog is started with it (`persistence: 'memory'`, `person_profiles: 'never'`), and copied prompts carry it as `c`. `src/middleware.ts` sends `agent_fetch` for `/raw` and `/llms.txt`, and rewrites `/raw/...?c=` to `/raw-with-id`, which adds `c` to every Sistema URL. Tool routes send `tool_call` through `trackToolCall` (`src/lib/tools/http.ts`), after the response. The MCP route sends `mcp_call` with the visit ID from its own URL (`/mcp?c=`), which the connect page adds. Server events (`src/lib/analytics/server.ts`) carry no IP; location comes from Vercel headers with `$geoip_disable`. Local builds send nothing unless `ANALYTICS_SEND_IN_DEV=1` (server) or `NEXT_PUBLIC_ANALYTICS_SEND_IN_DEV=1` (browser, at build time). `NEXT_PUBLIC_ANALYTICS_DEBUG=1` turns on PostHog's console logging. PostHog drops browser events from automated browsers (`navigator.webdriver`, or HeadlessChrome in `userAgentData`), so a Playwright check must hide both. Any new agent-facing URL is covered by `withVisitId` only if it starts with the site origin and `/raw` or `/api`. Routes that read files at request time (`/raw-with-id`, the tool APIs) list them in `outputFileTracingIncludes` in `next.config.ts`, with glob keys (`/raw-with-id/**`, not `[...path]`). Without it they work locally and fail on Vercel. Check `.next/server/app/<route>/route.js.nft.json` after a build.

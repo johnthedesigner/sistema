@@ -28,7 +28,7 @@ Read every page and agent-facing text for claims about results: pass rates, reli
 
 ## Task V5.2: Tool candidates
 
-**Status:** built (2026-11-23); pages waiting for the owner's approval. Owner chose to build both (D40). APIs, MCP tools (nine now, about 1,650 tokens per turn), pages at `/tools/validate` and `/tools/dark-mode`, tests, and the color, add-mode, pipeline, and review plays. On the site's own tokens, the validator finds no blocking failures; dark mapping suggests the stops the site chose by hand.
+**Status:** done (2026-11-23; approved in the critical review). Owner chose to build both (D40). APIs, MCP tools (nine now, about 1,650 tokens per turn), pages at `/tools/validate` and `/tools/dark-mode`, tests, and the color, add-mode, pipeline, and review plays. On the site's own tokens, the validator finds no blocking failures; dark mapping suggests the stops the site chose by hand.
 
 The token validator and dark mode mapping (plan 10.5) were to be decided by evaluation runs, which D38 sets aside. Recommendation was to build neither; the owner chose both (D40). Each gets an API (GET and POST), an MCP tool, a page, tests, and a place in the plays that need it.
 
@@ -53,7 +53,7 @@ From the critical review (section 4): "drawn on your own product" becomes what t
 
 ## Task V5.5: Audit workflow and the home page's choices
 
-**Status:** built (2026-11-28); waiting for the owner's approval. `workflow.audit` (`project.assess`, the new `project.audit`, and an approval) continues to `workflow.start`. New session routes: document the system (the default), build a page or screen (new play `components.build-page`), and not sure yet. Home page: start, audit, update as cards, with update's routes as a radio group joined to it; the hero centered; the prompt box's spacing fixed. `/existing` is now `/audit` and `/work` is `/update`; Plays moved to the top navigation.
+**Status:** done (2026-11-28). Approved by the owner. `workflow.audit` (`project.assess`, the new `project.audit`, and an approval) continues to `workflow.start`. New session routes: document the system (the default), build a page or screen (new play `components.build-page`), and not sure yet. Home page: start, audit, update as cards, with update's routes as a radio group joined to it; the hero centered; the prompt box's spacing fixed. `/existing` is now `/audit` and `/work` is `/update`; Plays moved to the top navigation.
 
 D42 and D43: a new `workflow.audit` (read and report, then offer to adopt or fix); the home page's choices become start, audit, update, with update's routes as a nested radio group (new routes: not sure yet, build a page or screen, document the system, which is the default). Draft the button copy for the owner.
 
@@ -85,7 +85,7 @@ D44: shape detection, object colors, and missing stops in the validator and dark
 
 ## Task V5.9: Content upkeep
 
-**Status:** built, awaiting the owner's approval (2026-11-28). The nine guides due were reviewed and rewritten in Sistema's template; the closeness check covered every guide V3.5 didn't, with findings and fixes in `_meta/LICENSE_AUDIT.md`. A Carbon motion reference note was added through the source process. Plays, opinions, and rules remain for the closeness check (backlog), and sourcing the AI interface guide is a new backlog item.
+**Status:** done (2026-11-28). Approved by the owner. The nine guides due were reviewed and rewritten in Sistema's template; the closeness check covered every guide V3.5 didn't, with findings and fixes in `_meta/LICENSE_AUDIT.md`. A Carbon motion reference note was added through the source process. Plays, opinions, and rules remain for the closeness check (backlog), and sourcing the AI interface guide is a new backlog item.
 
 Review the guides the content check lists as due, and run the source-closeness check on the guides V3.5 didn't cover (backlog "Originality and attribution").
 
@@ -93,7 +93,7 @@ Review the guides the content check lists as due, and run the source-closeness c
 
 ## Task V5.10: Housekeeping and gate check
 
-**Status:** not started
+**Status:** built, awaiting the owner's gate approval (2026-11-28). Retro (`docs/v2/retro-phase-5.md`), AGENTS.md (tool pages, tool options and shapes), `tasks/v2/phase-6.md`, and the session log archive (`logs/v2-phase-5.md`). Gate evidence: the harness plan approved (D39); site claims checked in V5.1 and again after the redesign (they describe what the plays ask of an agent, and How Sistema works says agents don't always follow instructions exactly); V5.4 to V5.8 done and approved.
 
 Retro, AGENTS.md updates, `tasks/v2/phase-6.md`, and the session log archive.
 
