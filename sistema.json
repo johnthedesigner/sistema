@@ -1,7 +1,7 @@
 {
   "sistema": "2",
   "workflow": "session",
-  "continue": "https://sistema-git-v2-jtd-604ef502.vercel.app/raw/workflows/session",
+  "continue": "https://sistema.johnthedesigner.com/raw/workflows/session",
   "milestone": "maintain",
   "project": {
     "name": "Sistema",
