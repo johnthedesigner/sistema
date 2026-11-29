@@ -1,0 +1,58 @@
+# v2 Task File: VF, final review and merge
+
+**Goal:** `v2` reviewed by the owner in one pass and merged into `main`, with production confirmed.
+**Plan references:** ROADMAP section 4 (VF); plan 15.
+**Starting point (end of V6):**
+- Seven tools: palette, contrast, type scale, specimen, token validator, dark mode, and Figma export. The first six are also MCP tools (nine MCP tools in all).
+- Four workflows (start, audit, patterns, session) through paste-in, the MCP server, and Agent Skills.
+- 258 tests, 0 violations, and decisions D1 to D47.
+- The review map: `docs/v2/REVIEW_GUIDE.md`.
+
+**Out of scope:** paid agent runs (D38). The harness plan stays ready to run after launch.
+
+## Task VF.0: Content still due before launch
+
+**Status:** not started
+
+- Closeness check for plays, opinions, and rules, recorded in `_meta/LICENSE_AUDIT.md` as the guides were in V5.9.
+- Source the AI interface guide (`guide.ai.ui-patterns`), through the source intake process, or keep it as Sistema's stated defaults and say so plainly.
+- Decide each open finding with the owner: fix now, or log for after launch.
+  - one dropped connection during parallel specimen calls;
+  - the workflow outline not always shown;
+  - skill runs carrying no visit ID.
+
+- [ ] Checks recorded; the AI guide sourced or its status stated; each finding decided
+
+## Task VF.1: Final checks
+
+**Status:** not started
+
+- Finish `docs/v2/REVIEW_GUIDE.md`: the open items as they stand, and the check results.
+- Run lint, the content check, tests, and the build on `v2`.
+- Smoke-test the Vercel preview: `/raw` and `/bundle`, every tool API through GET (from the `/api` index examples), `/mcp`, and a skill download.
+
+- [ ] Every check passes, with results in the review guide
+
+## Task VF.2: Project files for the v2 structure
+
+**Status:** not started
+
+Bring `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` up to date for the v2 structure, dropping the "overhaul in progress" framing that applies only while on the branch.
+
+- [ ] Files current
+
+## Task VF.3: Owner review
+
+**Status:** not started
+
+The owner reviews with the review guide. Fixes land on `v2` as `VF` commits.
+
+- [ ] Owner approves the merge
+
+## Task VF.4: Merge and production
+
+**Status:** not started
+
+Merge `v2` into `main`. Confirm the production deploy at sistema.johnthedesigner.com, and smoke-test `/raw`, `/bundle`, every tool API through GET, and `/mcp` against the production domain.
+
+- [ ] Production confirmed

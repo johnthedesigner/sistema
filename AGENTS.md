@@ -1,13 +1,13 @@
 # AGENTS.md — Sistema
 
-> **v2 overhaul in progress (branch `v2`).** Start every session with `SESSION_LOG.md` "Current State", then `docs/v2/ROADMAP.md` and the current `tasks/v2/phase-N.md`. The plan is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`. This file is updated at the end of each v2 phase (last: V5.10).
+> **v2 overhaul in progress (branch `v2`).** Start every session with `SESSION_LOG.md` "Current State", then `docs/v2/ROADMAP.md` and the current `tasks/v2/phase-N.md`. The plan is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`. This file is updated at the end of each v2 phase (last: V6.3). Next is VF, the final review and merge; `docs/v2/REVIEW_GUIDE.md` is its map.
 
 ## What this repository is
 
 Sistema guides an AI coding agent through building a design system in a person's own repository, with the person's approval at each stage. It has two parts:
 
 - **Content** (`content/`): plays, workflows, rules, opinions, guides, file format pages, and the source list. These are Sistema's own material.
-- **The site** (`src/`): a Next.js app that renders the content for people and, for agents, in three ways: as plain text under `/raw` (paste-in prompts), through the MCP server at `/mcp`, and as Agent Skills at `/skills/<name>.zip`. It also hosts the palette, contrast, type scale, specimen, token validator, and dark mode tools and their APIs.
+- **The site** (`src/`): a Next.js app that renders the content for people and, for agents, in three ways: as plain text under `/raw` (paste-in prompts), through the MCP server at `/mcp`, and as Agent Skills at `/skills/<name>.zip`. It also hosts the palette, contrast, type scale, specimen, token validator, dark mode, and Figma export tools and their APIs.
 
 Behind both sits **internal reference material** (`reference/`): working notes on the design systems, standards, research, and agent skills Sistema learned from. It is used to write guides. It is never routed or presented as Sistema content.
 
@@ -95,7 +95,7 @@ If the status can't be determined and the source doesn't fit tier 2, stop and re
 
 - **Stubs**, including for `.json` assets, use YAML front matter (`type: stub`, `points_to`, `updated`), never plain JSON.
 - **Same-date versions:** if a new version would have the same date as an existing one, update that file in place and log it in `SESSION_LOG.md`.
-- **Categories:** `design-systems` (named systems, and libraries such as Tailwind and shadcn/ui), `standards` (WCAG, DESIGN.md format), `foundations` (color science, typography), `skills` (agent skills). Foundations and standards entries are flat: no `guidance/` subfolder.
+- **Categories:** `design-systems` (named systems, libraries such as Tailwind and shadcn/ui, and tools such as Figma), `standards` (WCAG, DESIGN.md format), `foundations` (color science, typography), `skills` (agent skills). Foundations and standards entries are flat: no `guidance/` subfolder.
 - **CC BY-NC sources:** paraphrase only, attribute fully, and record the licence.
 - **Tier 3 audits:** mathematical facts aren't copyrightable. Record decisions in `_meta/LICENSE_AUDIT.md`.
 
@@ -147,7 +147,15 @@ Keep `--limit` at 25 or lower (1 for single pages), scrape subsections separatel
 `tools/` scripts run under tsx and can import `src/lib` modules directly. `tools/generate-palette-library.ts` imports `generatePalette`, so the library and the API share one algorithm. Don't copy algorithms into scripts. `toGamut` needs two arguments: `toGamut('rgb', 'oklch')`.
 
 ### Site token pipeline
-The site follows Sistema (`sistema.json`, DECISIONS.md, DESIGN.md at the root). Token sources are DTCG JSON in `tokens/src/`; `npm run tokens` (`style-dictionary.config.mjs`) compiles them to `src/styles/tokens/generated.css` (dark under `[data-theme="dark"]` and the system setting), `src/styles/tokens/tailwind-theme.json` (read by `tailwind.config.ts`), DESIGN.md's front matter, and `sistema-review/token-check.html` (built by `tools/token-check.mjs`). `palette.json` is never output.
+The site follows Sistema (`sistema.json`, DECISIONS.md, DESIGN.md at the root). Token sources are DTCG JSON in `tokens/src/`; `npm run tokens` (`style-dictionary.config.mjs`) compiles them to `src/styles/tokens/generated.css` (dark under `[data-theme="dark"]` and the system setting), `src/styles/tokens/tailwind-theme.json` (read by `tailwind.config.ts`), DESIGN.md's front matter, and `sistema-review/token-check.html` (built by `tools/token-check.mjs`), then `tools/export-figma.ts` writes `tokens/figma/` (the Figma export, below). `palette.json` is never output as CSS.
+
+### Figma export
+`toFigma` (`src/lib/tools/figma.ts`, D47) turns DTCG files into what Figma's native variable import reads, and serves `/api/figma`, `npm run tokens` (`tokens/figma/`, checked by a test), and the palette tool (`toFigmaPalette`). Shapes are in `docs/v2/tool-apis.md` section 9. What Figma does that its docs don't say, found by the owner's imports:
+- it names each mode after its file name and orders modes as the files were selected, so files are `<Collection>/<Mode>.tokens.json`;
+- it creates a variable only when the token is in every file of the collection, so each mode file is complete;
+- it links across collections by collection name, and names new collections "Collection N", so the person renames the first one Primitives before importing Roles.
+
+Both alias key spellings are written (`ALIAS_KEYS`) until it's known which one Figma reads. Anything with no Figma type is listed in `not_carried`, never dropped. The export isn't an MCP tool (section 9 says why). A play uses it when `project.design_tool` is `figma`. Figma is a source of kind `tool` in `sources.yaml`.
 
 ### Client components
 Next.js pre-renders client components, so `window`, `document`, `localStorage`, and `sessionStorage` are undefined at build time. Read them in `useEffect` (or behind a `mounted` flag), never during render.

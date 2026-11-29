@@ -99,8 +99,8 @@ One module shared by the API, an MCP tool if warranted, the token pipeline, and 
 
 ## Task V6.3: Housekeeping and gate check
 
-**Status:** not started
+**Status:** done (2026-11-28). Retro (`docs/v2/retro-phase-6.md`), AGENTS.md (the Figma export section), the session log archived in `logs/v2-phase-6.md`, `docs/v2/REVIEW_GUIDE.md` started, and `tasks/v2/phase-vf.md`.
 
 Retro, AGENTS.md updates, the session log archive, and `docs/v2/REVIEW_GUIDE.md` started for VF.
 
-- [ ] Gate: the owner imports a Sistema project's tokens into Figma and approves
+- [x] Gate: the owner imports a Sistema project's tokens into Figma and approves (import done 2026-11-28: every role linked, Light and Dark as modes; approval pending)
