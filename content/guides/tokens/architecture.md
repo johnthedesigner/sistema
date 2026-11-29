@@ -159,9 +159,10 @@ What Figma can't hold changes on the way in:
 
 Importing, in Figma's Variables view:
 
-1. Create a collection, import `Primitives/Value.tokens.json`, and **rename the collection Primitives.** Roles find their primitives by that name, and Figma names new collections "Collection 1".
-2. Create a second collection named Roles and import all its files at once, the default theme's first. Each file becomes a mode named after the file, and the first is the default.
-3. Check that a role, such as `color/surface`, shows as a link to a primitive, not a plain color.
+1. Create a collection named **Primitives**. Import `Primitives/Value.tokens.json` into it. Roles find their primitives by this name, so spell it exactly.
+2. Create a collection named **Roles**. Import every file in `Roles/` at once, selecting the default theme's file first. Each file becomes a mode, and the first is the default.
+3. Do the same for any other folder, such as `Density/`.
+4. Check: select a role, such as `color/surface`. Its value should be a link to a primitive, not a plain color.
 
 To update after a change, right-click a mode and choose Import mode with the new file. Figma matches variables by name.
 

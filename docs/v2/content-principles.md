@@ -52,6 +52,14 @@ A pitfall goes in "Failure modes" only if it's common in the field. Don't write 
 
 Specific numbers come from Sistema's tools or the rules registry, or appear as one example in context.
 
+## 10. Steps a person follows
+
+- Number them, one action each, in the order they're done.
+- Start each step with the action, and name its target exactly: the file, the name to type, the button as it appears.
+- Say what to do, not what the tool does by default. "Create a collection named Primitives", not "Figma names it Collection 1, so rename it".
+- Keep reasons to one short clause, and only where skipping the reason would cause a mistake.
+- End with how to check it worked.
+
 ## Checking
 
 Before content goes to the owner:

@@ -153,7 +153,7 @@ The site follows Sistema (`sistema.json`, DECISIONS.md, DESIGN.md at the root). 
 `toFigma` (`src/lib/tools/figma.ts`, D47) turns DTCG files into what Figma's native variable import reads, and serves `/api/figma`, `npm run tokens` (`tokens/figma/`, checked by a test), and the palette tool (`toFigmaPalette`). Shapes are in `docs/v2/tool-apis.md` section 9. What Figma does that its docs don't say, found by the owner's imports:
 - it names each mode after its file name and orders modes as the files were selected, so files are `<Collection>/<Mode>.tokens.json`;
 - it creates a variable only when the token is in every file of the collection, so each mode file is complete;
-- it links across collections by collection name, and names new collections "Collection N", so the person renames the first one Primitives before importing Roles.
+- it links across collections by collection name, so the steps have the person create a collection named Primitives before importing into it, then Roles. Written steps say what to do, not what Figma does by default (`docs/v2/content-principles.md` section 10).
 
 Both alias key spellings are written (`ALIAS_KEYS`) until it's known which one Figma reads. Anything with no Figma type is listed in `not_carried`, never dropped. The export isn't an MCP tool (section 9 says why). A play uses it when `project.design_tool` is `figma`. Figma is a source of kind `tool` in `sources.yaml`.
 

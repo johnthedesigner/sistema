@@ -99,10 +99,20 @@ export function FigmaExporter({ example }: { example: TokenFiles }) {
           {ok && (
             <div className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
               <p className="text-label text-on-surface m-0 mb-3">Importing in Figma</p>
-              <ol className="m-0 pl-5 text-body-sm text-on-surface space-y-2">
-                <li>In the Variables view, create a collection, import <code className="font-mono text-code">Value.tokens.json</code>, and rename the collection <span className="font-medium">Primitives</span>. Roles find their primitives by that name.</li>
-                <li>Create a second collection named <span className="font-medium">Roles</span> and import its files together, the default theme first. Each file becomes a mode named after it.</li>
-                <li>Check that a role shows as a link to a primitive, not a plain color.</li>
+              <ol className="list-decimal m-0 pl-5 text-body-sm text-on-surface space-y-2">
+                {result.collections.map((c, i) => {
+                  const files = c.modes.map(m => m.file.split('/').pop()!)
+                  return (
+                    <li key={c.name}>
+                      {i === 0 ? 'In Figma’s Variables view, create' : 'Create'} a collection named <span className="font-medium">{c.name}</span>.{' '}
+                      {files.length === 1
+                        ? <>Import <FileName name={files[0]} /> into it.</>
+                        : <>Import <Joined names={files} /> at once, selecting <FileName name={files[0]} /> first. Each file becomes a mode, and the first is the default.</>}
+                      {c.name === 'Primitives' && ' Roles find their primitives by this name, so spell it exactly.'}
+                    </li>
+                  )
+                })}
+                <li>Check: select a role. Its value should be a link to a primitive, not a plain color.</li>
               </ol>
             </div>
           )}
@@ -130,6 +140,24 @@ export function FigmaExporter({ example }: { example: TokenFiles }) {
         </div>
       }
     />
+  )
+}
+
+function FileName({ name }: { name: string }) {
+  return <code className="font-mono text-code">{name}</code>
+}
+
+/** "a and b", or "a, b, and c". */
+function Joined({ names }: { names: string[] }) {
+  return (
+    <>
+      {names.map((n, i) => (
+        <span key={n}>
+          {i > 0 && (names.length === 2 ? ' and ' : i === names.length - 1 ? ', and ' : ', ')}
+          <FileName name={n} />
+        </span>
+      ))}
+    </>
   )
 }
 

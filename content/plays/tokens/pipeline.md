@@ -76,7 +76,7 @@ Token values are written only in `tokens/src/`. Everything here is generated fro
 
 9. **Write the Figma files** when `project.design_tool` is `figma`. If it isn't recorded, ask whether the team designs in Figma, and record the answer. Skip this step for any other answer.
    - Add a script, run by `npm run tokens` after the compile, that sends every file in `tokens/src/` to the Figma export and writes each file it returns under `tokens/figma/` at the path it names (`Primitives/Value.tokens.json`, `Roles/Light.tokens.json`), with its `not_carried` and `converted` lists as `tokens/figma/report.json`.
-   - Tell the person what wasn't carried and why, and how to import, from the guide's "Tokens in Figma": Primitives first, renamed Primitives, then the Roles files together with the default theme's first.
+   - Tell the person what wasn't carried and why. Give them the import steps from the guide's "Tokens in Figma" as written there.
    - Ask them to import and confirm that a role shows as a link to a primitive. Record the result in DECISIONS.md.
 
 10. Show the evidence: the compile output, the compiled file paths, the files outside `tokens/` you changed, the build result, a summary of what `token-check.html` shows, and, with Figma, the files in `tokens/figma/` and what wasn't carried.
