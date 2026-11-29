@@ -202,7 +202,8 @@ Built in V6.1 on the same conventions (GET and POST, `badRequest` with a working
 What the first run on Sistema's own tokens (V7.4, the draft file) showed:
 - **Every text property binds:** `setBoundVariable` on a text node accepted `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, and `letterSpacing`, contrary to Figma's agent skill, which says size, weight, and line height can't be bound. The font must be loaded first, at the style the weight names.
 - **Fonts:** Inter, Plus Jakarta Sans, and JetBrains Mono were all available (Google fonts). A missing family falls back to Inter and is reported.
-- **Descriptions come back HTML-escaped:** an apostrophe set in a description reads back as `&#39;`. The check decodes entities before comparing. Whether Figma's Variables panel shows the entity to designers is still to be seen.
+- **Descriptions come back HTML-escaped:** an apostrophe set in a description reads back as `&#39;`. The check decodes entities before comparing. Figma's Variables panel shows the plain apostrophe (owner), so only the Plugin API returns the entity; descriptions need no change.
+- **A renamed token, live:** after palette.logo became three ramps (palette.logo-blue and so on), the first write step created exactly the 6 new names and updated the other 197, the footer roles were relinked, and the remove step deleted exactly the 6 old palette/logo variables (owner's draft file). Pages redraw in place: each is found by its mark and only Sistema's frame is replaced.
 - **Full size:** both write steps (336 variables) ran without errors; the check returned only the 8 descriptions with apostrophes as different, before the decoding fix. The Color page is 1,258 nodes in one call.
 
 ### Direct setup through Figma's MCP server (V7.2 trial, D48)

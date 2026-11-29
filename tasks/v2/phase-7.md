@@ -103,7 +103,7 @@ Update the tokens guide's "Tokens in Figma", the Figma export page, and the tool
 
 ## Task V7.4: Specimen pages in Figma
 
-**Status:** in progress. The pages are generated (`src/lib/tools/figma-specimen.ts`, returned as `specimen` with the setup) and drawn on Sistema's own tokens in the V7.2 draft file, waiting for the owner's review of the layout. Findings in `docs/v2/tool-apis.md` section 9, "Specimen pages". The full setup ran there first: 336 variables, both write steps clean, effect styles per theme. Two scope fixes came out of it (D49 amended), and so did the check's handling of Figma's HTML-escaped descriptions.
+**Status:** in progress. The pages are generated (`src/lib/tools/figma-specimen.ts`, returned as `specimen` with the setup) and drawn on Sistema's own tokens in the V7.2 draft file, waiting for the owner's review of the layout. Findings in `docs/v2/tool-apis.md` section 9, "Specimen pages". The full setup ran there first: 336 variables, both write steps clean, effect styles per theme. Two scope fixes came out of it (D49 amended), and so did the check's handling of Figma's HTML-escaped descriptions. Owner's first review: the logo stops became three ramps (palette.logo-blue, -red, -yellow; DECISIONS.md), which also tested a rename end to end in Figma; layout fixes applied (grouped roles, wrapped captions, framed theme columns, units on type labels). Still waiting for the owner's approval of the layout.
 
 Add pages to the Figma file that use the variables, so a designer sees the system and every value updates with it:
 

@@ -143,6 +143,10 @@ export function toFigmaSpecimen(files: Record<string, unknown>, opts: FigmaOptio
     }
   })
 
+  // Each group once, in the order it first appears.
+  const groupOrder = [...new Set(roleRows.map(r => r.group))]
+  roleRows.sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group))
+
   // Type: every role, with what it's set in.
   const typeRows = Object.entries(typeRoles).map(([name, t]) => ({ name: name.split('.').slice(1).join('.') || name, ...t }))
 
@@ -254,8 +258,11 @@ const section = async (title, intro) => {
 const themed = (name) => {
   const row = box(name, 'HORIZONTAL', 'lg');
   const columns = D.modes.map(m => {
-    const col = box(m, 'VERTICAL', 'md', 'lg');
+    const col = box(m, 'VERTICAL', 'md', 'xl');
     fill(col, CH.surface);
+    stroke(col, CH.border);
+    col.cornerRadius = 12;
+    col.clipsContent = true;
     if (colBy.Roles) { const mode = colBy.Roles.modes.find(x => x.name === m); if (mode) col.setExplicitVariableModeForCollection(colBy.Roles, mode.modeId); }
     row.appendChild(col);
     return col;
@@ -273,7 +280,7 @@ if (D.ramps) {
       const cell = box(stop.label, 'VERTICAL', 'xs');
       const sw = rect(stop.label, 48, 48, stop.ref);
       cell.appendChild(sw);
-      cell.appendChild(await text(stop.label, L.caption, CH.muted));
+      cell.appendChild(await text(stop.label, L.caption, CH.muted, 48));
       row.appendChild(cell);
     }
     s.appendChild(row);
@@ -314,7 +321,8 @@ if (D.types) {
     const line = box(t.name, 'HORIZONTAL', 'lg');
     const meta = box('meta', 'VERTICAL', 'xs');
     meta.appendChild(await text(t.name, L.label, CH.text, 220));
-    meta.appendChild(await text(t.f + ' ' + t.w + ', ' + t.s + ' on ' + t.lh + (t.ls ? ', ' + t.ls + ' tracking' : ''), L.caption, CH.muted, 220));
+    const px = (n) => (Math.round(n * 10) / 10) + 'px';
+    meta.appendChild(await text(t.f + ' ' + t.w + ', ' + px(t.s) + ' on ' + px(t.lh) + (t.ls ? ', ' + px(t.ls) + ' tracking' : ''), L.caption, CH.muted, 220));
     line.appendChild(meta);
     line.appendChild(await text('The quick brown fox jumps over the lazy dog', t, CH.text, 760));
     s.appendChild(line);
