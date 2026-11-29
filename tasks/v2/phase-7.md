@@ -136,6 +136,6 @@ Fix what the run finds in the play or the guide, not in one channel.
 
 **Status:** not started
 
-Retro (`docs/v2/retro-phase-7.md`), AGENTS.md patterns, the session log archived to `logs/v2-phase-7.md`, and the next phase's task file if one is planned. Then merge `v7` to `main` and smoke-test production.
+Retro (`docs/v2/retro-phase-7.md`), AGENTS.md patterns, the session log archived to `logs/v2-phase-7.md`, and the next phase's task file if one is planned. Then merge `v7` to `main` and smoke-test production. In the same commit, set `sistema.json` `continue` to the production address (`https://sistema.johnthedesigner.com/raw/workflows/session`); until then it stays at the v2 preview address (owner).
 
 - [ ] Gate: the owner approves the V7.5 run, and production passes the smoke test after the merge
