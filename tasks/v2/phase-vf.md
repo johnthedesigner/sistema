@@ -52,11 +52,11 @@ Bring `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` up to date for the 
 
 ## Task VF.3: Owner review
 
-**Status:** not started
+**Status:** done (2026-11-29)
 
 The owner reviews with the review guide. Fixes land on `v2` as `VF` commits.
 
-- [ ] Owner approves the merge
+- [x] Owner approves the merge (2026-11-29). Fixes: the footer rests on a dark neutral; the Figma import steps say what to do; content principle 10 on written steps. The post-merge branch model in `docs/META-PLAN.md` stands. Figma MCP setup logged as the first V7 task.
 
 ## Task VF.4: Merge and production
 

@@ -133,5 +133,5 @@ A map for the owner's single review of the `v2` branch before it merges to `main
   - `/mcp`: initialize, the nine tools, `next_step`, a palette call, and the four prompts;
   - the three skill downloads.
 - [x] `AGENTS.md`, `SESSION_LOG.md`, and `docs/META-PLAN.md` current (VF.2, 2026-11-29). `docs/META-PLAN.md` proposes the branch model after the merge; confirm it in the review.
-- [ ] Owner review; fixes as `VF` commits
+- [x] Owner review; fixes as `VF` commits (VF.3, 2026-11-29): the footer at rest on a dark neutral, and the Figma import steps rewritten as direct actions. Merge approved.
 - [ ] Merged to `main`; production smoke test of `/raw`, `/bundle`, every tool API through GET, and `/mcp`
