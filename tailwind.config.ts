@@ -57,6 +57,15 @@ const config: Config = {
       borderRadius: tokenTheme.borderRadius,
       boxShadow: tokenTheme.boxShadow,
       spacing: tokenTheme.spacing,
+
+      // A yellow flash that fades out, for content that just changed (the prompt box).
+      keyframes: {
+        'flash-out': { '0%, 25%': { opacity: '1' }, '100%': { opacity: '0' } },
+      },
+      animation: {
+        'flash-box': 'flash-out 900ms ease-out forwards',
+        'flash-text': 'flash-out 1600ms ease-out forwards',
+      },
     },
   },
   plugins: [require('@tailwindcss/typography')],

@@ -220,6 +220,10 @@
       "$type": "color",
       "$value": "{palette.purple.250}"
     },
+    "highlight": {
+      "$type": "color",
+      "$value": "{palette.yellow.550}"
+    },
     "brand-yellow-subtle": {
       "$type": "color",
       "$value": "{palette.yellow.900}"

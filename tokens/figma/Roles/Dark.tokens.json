@@ -1320,6 +1320,28 @@
         }
       }
     },
+    "highlight": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5569,
+          0.3725,
+          0.0314
+        ],
+        "alpha": 1,
+        "hex": "#8E5F08"
+      },
+      "$description": "Marks text that just changed, such as the part of the prompt a choice replaced; fades out. Text on it is on-surface (11.0:1 light, 5.4:1 dark). Dark uses a lighter stop than other dark tints so it shows against brand-yellow-subtle (3.1:1).",
+      "$extensions": {
+        "com.figma.aliasData": {
+          "targetVariableName": "palette/yellow/550",
+          "targetVariableSetName": "Primitives",
+          "variableName": "palette/yellow/550",
+          "variableSetName": "Primitives"
+        }
+      }
+    },
     "brand-yellow-subtle": {
       "$type": "color",
       "$value": {

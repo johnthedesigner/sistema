@@ -300,6 +300,11 @@
       "$value": "{palette.purple.750}",
       "$description": "Text on section-reference. Light: 9.95:1; dark: 9.99:1."
     },
+    "highlight": {
+      "$type": "color",
+      "$value": "{palette.yellow.250}",
+      "$description": "Marks text that just changed, such as the part of the prompt a choice replaced; fades out. Text on it is on-surface (11.0:1 light, 5.4:1 dark). Dark uses a lighter stop than other dark tints so it shows against brand-yellow-subtle (3.1:1)."
+    },
     "brand-yellow-subtle": {
       "$type": "color",
       "$value": "{palette.yellow.100}",

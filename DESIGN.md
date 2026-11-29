@@ -62,6 +62,7 @@ colors:
   on-section-tools: "#542b00"
   section-reference: "#eee4ff"
   on-section-reference: "#500788"
+  highlight: "#f6c948"
   brand-yellow-subtle: "#fff3d3"
   footer-neutral: "#171B20"
   footer-blue: "#1163D8"
@@ -194,6 +195,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 - **Tool pages**: breadcrumbs; the title and lead beside a raised "How Sistema uses it" panel naming the plays that call the tool; a "Try it" demonstration with the controls in a sticky raised panel on the left and the result on the right, starting from something good (library swatches, Sistema's own tokens); then what the tool assumes and the request agents send. The result is the featured item; when it is an outcome, it leads with a heading-size line in the heading face (a ratio, "2 advisory to look at"). Short choices are a segmented control (the chosen option raised on a hover-tone track); longer ones a grid of options with the chosen one's reason underneath; standards always through the standard picker.
 - **Closing call to action** (home, How Sistema works): a brand-blue band with the heading on the left and two graphic cards on the right, each a raised card with a picture drawn from the roles (a ramp, status rows, or the stages) above its title and line, lifting on hover.
 - **The command palette**: each result is the kind's icon badge, then the title followed by a kind badge ("Color play", "Required rule", "Tool"), then the description across the full width, up to two lines.
+- **Changed content flashes yellow**: when a choice changes the prompt box, the box flashes `brand-yellow-subtle` and the words that changed get a `highlight` mark; both fade out (900ms and 1.6s, `animate-flash-box` and `animate-flash-text`). The prompt box grows with its text, up to eight lines.
 - **Kind badges** (`KindBadge`): a fully round badge naming a result's kind, colored by the site section the kind belongs to, following the main navigation: Get started blue, Plays red, Guides green, Tools yellow, Reference (rules, opinions, file formats, sources) purple (`section-*`, `on-section-*`). A category color, never status.
 - **The "For agents" corner button**, whose panel holds the plain-text links.
 - **The footer**: the Sistema lockup across the content width, on a very dark neutral (footer-neutral) that turns blue, red, or yellow while that logo shape is hovered and returns to neutral when the pointer leaves. The divider and the theme switch track are one stop darker than each logo color, and one stop lighter than the neutral.

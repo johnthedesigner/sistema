@@ -14,14 +14,33 @@
  * so the text box is pulled up by its half-leading, and the gap from the text to the
  * controls equals the padding. "Copied" shows in the button, so nothing reserves
  * space below the controls.
+ *
+ * When a choice changes the prompt (owner, 2026-11-29), the box flashes yellow and
+ * the words that changed get a yellow highlight, both fading out. A textarea can't
+ * color part of its text, so a copy of the text sits behind it with the changed
+ * words marked; the textarea's background is transparent.
  */
 import Link from 'next/link'
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { PromptOption } from '@/lib/content/prompts'
 import { promptForCopy, trackPromptSelected } from '@/lib/analytics/browser'
 
 const WORK = 'workflow.session'
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
+
+/** The changed part of `next` against `prev`, widened to whole words. Null when nothing changed. */
+export function changedSpan(prev: string, next: string): { start: number; end: number } | null {
+  if (prev === next) return null
+  let start = 0
+  while (start < prev.length && start < next.length && prev[start] === next[start]) start++
+  let tail = 0
+  while (tail < prev.length - start && tail < next.length - start && prev[prev.length - 1 - tail] === next[next.length - 1 - tail]) tail++
+  let end = next.length - tail
+  const word = /[\w-]/
+  while (start > 0 && word.test(next[start - 1])) start--
+  while (end < next.length && word.test(next[end])) end++
+  return end > start ? { start, end } : null
+}
 
 /** What to ask an agent that has the MCP server connected. */
 function mcpPrompt(o: PromptOption): string {
@@ -61,10 +80,30 @@ export function PromptBox({
   const textFor = (o: PromptOption | undefined, m: 'prompt' | 'mcp') => (o ? (m === 'mcp' ? mcpPrompt(o) : o.prompt) : '')
   const [text, setText] = useState(textFor(current, 'prompt'))
   const [copied, setCopied] = useState<'' | 'ok' | 'failed'>('')
+  const [flash, setFlash] = useState<{ n: number; span: { start: number; end: number } | null }>({ n: 0, span: null })
+  const mirror = useRef<HTMLDivElement>(null)
+  const area = useRef<HTMLTextAreaElement>(null)
   const boxId = useId()
 
+  // Fit the textarea to its text, wrapped lines included, up to eight lines; then it scrolls.
+  useLayoutEffect(() => {
+    const el = area.current
+    if (!el) return
+    const fit = () => {
+      el.style.height = 'auto'
+      const line = parseFloat(getComputedStyle(el).lineHeight) || 20
+      el.style.height = `${Math.min(el.scrollHeight, line * 8)}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [text])
+
   function show(o: PromptOption | undefined, m = mode) {
-    setText(textFor(o, m))
+    const next = textFor(o, m)
+    const span = changedSpan(text, next)
+    if (span) setFlash(f => ({ n: f.n + 1, span }))
+    setText(next)
     setCopied('')
   }
   function chooseTop(o: PromptOption) {
@@ -101,7 +140,6 @@ export function PromptBox({
     if (ok) setTimeout(() => setCopied(''), 2000)
   }
 
-  const rows = Math.min(8, Math.max(1, text.split("\n").length))
   const workIndex = suggestions.findIndex(o => o.id === WORK)
 
   return (
@@ -155,16 +193,30 @@ export function PromptBox({
         </div>
       )}
 
-      <div className={`rounded-radius-xl bg-surface-featured shadow-featured p-5 ${!single && (suggestions.length > 1 || showRoutes) ? 'mt-4' : ''}`}>
+      <div className={`relative isolate rounded-radius-xl bg-surface-featured shadow-featured p-5 ${!single && (suggestions.length > 1 || showRoutes) ? 'mt-4' : ''}`}>
+        {flash.n > 0 && <span key={`box-${flash.n}`} aria-hidden="true" className="absolute inset-0 -z-10 rounded-radius-xl bg-brand-yellow-subtle animate-flash-box pointer-events-none" />}
         <label htmlFor={boxId} className="sr-only">{label}</label>
-        <textarea
-          id={boxId}
-          value={text}
-          onChange={e => setText(e.target.value)}
-          rows={rows}
-          spellCheck={false}
-          className={`block w-full resize-none bg-transparent font-mono text-code text-on-surface outline-none p-0 -mt-1 rounded-radius-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border-focus`}
-        />
+        <div className="relative -mt-1">
+          {flash.span && (
+            // The text again, invisible, with the changed words marked; it sits behind the textarea.
+            <div key={`text-${flash.n}`} ref={mirror} aria-hidden="true"
+              className="absolute inset-0 overflow-hidden whitespace-pre-wrap [overflow-wrap:break-word] font-mono text-code text-transparent pointer-events-none">
+              {text.slice(0, flash.span.start)}
+              <mark className="bg-highlight text-transparent rounded-radius-sm animate-flash-text">{text.slice(flash.span.start, flash.span.end)}</mark>
+              {text.slice(flash.span.end)}{'\u200b'}
+            </div>
+          )}
+          <textarea
+            id={boxId}
+            ref={area}
+            value={text}
+            onChange={e => { setText(e.target.value); setFlash(f => ({ ...f, span: null })) }}
+            onScroll={e => { if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop }}
+            rows={1}
+            spellCheck={false}
+            className={`relative block w-full resize-none bg-transparent font-mono text-code text-on-surface outline-none p-0 rounded-radius-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-border-focus`}
+          />
+        </div>
         <div className="flex items-center justify-between gap-3 mt-4 flex-wrap">
           <p className="text-caption text-on-surface-faint m-0">
             {mode === 'mcp' ? 'Ask this in your agent, with the Sistema MCP server connected.' : 'Paste into Claude Code, Cursor, or another coding agent, in your project folder.'}

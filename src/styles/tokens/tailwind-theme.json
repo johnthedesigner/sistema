@@ -60,6 +60,7 @@
     "on-section-tools": "var(--color-on-section-tools)",
     "section-reference": "var(--color-section-reference)",
     "on-section-reference": "var(--color-on-section-reference)",
+    "highlight": "var(--color-highlight)",
     "brand-yellow-subtle": "var(--color-brand-yellow-subtle)",
     "footer-neutral": "var(--color-footer-neutral)",
     "footer-blue": "var(--color-footer-blue)",

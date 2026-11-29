@@ -60,6 +60,7 @@
   --color-on-section-tools: #542b00;
   --color-section-reference: #eee4ff;
   --color-on-section-reference: #500788;
+  --color-highlight: #f6c948;
   --color-brand-yellow-subtle: #fff3d3;
   --color-footer-neutral: #171B20;
   --color-footer-blue: #1163D8;
@@ -233,6 +234,7 @@
   --color-on-section-tools: #f6c948;
   --color-section-reference: #37025f;
   --color-on-section-reference: #dbc4ff;
+  --color-highlight: #8e5f08;
   --color-brand-yellow-subtle: #2e1300;
   --shadow-control: 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
   --shadow-featured: 0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 6px 16px -4px rgba(0, 0, 0, 0.35), 0px 24px 48px -12px rgba(0, 0, 0, 0.45);
@@ -295,6 +297,7 @@
     --color-on-section-tools: #f6c948;
     --color-section-reference: #37025f;
     --color-on-section-reference: #dbc4ff;
+    --color-highlight: #8e5f08;
     --color-brand-yellow-subtle: #2e1300;
     --shadow-control: 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
     --shadow-featured: 0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 6px 16px -4px rgba(0, 0, 0, 0.35), 0px 24px 48px -12px rgba(0, 0, 0, 0.45);
