@@ -48,7 +48,7 @@ Decision: D47, native import.
 
 ## Task V6.1: The export
 
-**Status:** built (2026-11-28); the checkbox waits for the V6.3 import.
+**Status:** done (2026-11-28). The owner's second import linked every role to its primitive.
 
 - `src/lib/tools/figma.ts` (`toFigma`), `/api/figma` (GET and POST, in `GET /api` and the tool docs), and `tools/export-figma.ts`, run by `npm run tokens`, writing `tokens/figma/` for Sistema itself. Shapes in `docs/v2/tool-apis.md` section 9.
 - Collections: Primitives (literal values no mode changes), Roles (aliases and theme-dependent values, a file per theme), and Density or Motion when those modes exist.
@@ -60,6 +60,12 @@ Decision: D47, native import.
   - The roles came in as plain values, not links. The likely reason: the links name a collection called Primitives, and the collection was called "Collection 1".
   - Changes: a folder per collection with a file per mode (`Roles/Light.tokens.json`), so modes are named Light and Dark, and both spellings of the alias keys.
   - Next import: rename the primitives collection to Primitives before importing the roles.
+- Second import (2026-11-28), after the changes:
+  - Roles link to primitives once the collection is named Primitives, so Figma matches links by collection name and variable name.
+  - Modes were named Light and Dark.
+  - Mode order follows the order the files were selected in; the first is the default.
+  - Which spelling of the alias keys Figma reads is still unknown, so both stay.
+  - Descriptions: not yet checked (the owner is to look in Edit variable).
 - Tests: `figma.test.ts` (conversions, collections, aliases, every mode complete, typography, the report, density, Sistema's tokens, and committed files matching) and `route.test.ts`.
 
 From the project's DTCG files, produce what Figma imports:
@@ -71,7 +77,7 @@ From the project's DTCG files, produce what Figma imports:
 
 One module shared by the API, an MCP tool if warranted, the token pipeline, and tests, following the tool pattern (AGENTS.md "Tool APIs"). Report what couldn't be carried over, and why, instead of dropping it silently.
 
-- [ ] Sistema's own tokens import into Figma with roles aliasing primitives and both themes as modes; tests cover the conversion
+- [x] Sistema's own tokens import into Figma with roles aliasing primitives and both themes as modes; tests cover the conversion
 
 ## Task V6.2: In the method
 

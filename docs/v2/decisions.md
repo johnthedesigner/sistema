@@ -140,3 +140,9 @@ Approved by the owner, with:
 | # | Decision | Detail |
 |---|---|---|
 | D47 | Figma export through native DTCG import | Sistema writes files that Figma's own variable import reads: no account token, no plugin, Professional plan and up. One file per mode per collection: a primitives collection (the ramps), and a roles collection with one file per theme whose roles alias the primitives through Figma's `com.figma.aliasData` extension. Colors as DTCG objects (sRGB, with `hex`); dimensions converted to px; durations to seconds; font families as a single name; numbers as numbers. Composite tokens (typography, shadow) have no variable type: typography splits into size, line height, and weight variables, and what can't be carried (shadows) is listed in a report, never dropped silently. The REST API is ruled out (writing needs an Enterprise full seat), and a plugin is kept as a later option if native import proves too limited. Unconfirmed until an import is tried: the exact spelling of the alias keys (the help article names them two ways) and how Figma names a mode from a file. The V6.3 gate is that import. |
+
+**D47 follow-up (2026-11-28, V6.1):** the owner's imports settled two of the open points.
+- Figma names each mode from its file name, and orders modes as the files were selected.
+- Cross-collection links work by name once the target collection carries the name the link gives (Primitives).
+
+Still open: which spelling of the alias keys Figma reads (both are written), and whether it reads descriptions.
