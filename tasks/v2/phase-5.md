@@ -93,8 +93,8 @@ Review the guides the content check lists as due, and run the source-closeness c
 
 ## Task V5.10: Housekeeping and gate check
 
-**Status:** built, awaiting the owner's gate approval (2026-11-28). Retro (`docs/v2/retro-phase-5.md`), AGENTS.md (tool pages, tool options and shapes), `tasks/v2/phase-6.md`, and the session log archive (`logs/v2-phase-5.md`). Gate evidence: the harness plan approved (D39); site claims checked in V5.1 and again after the redesign (they describe what the plays ask of an agent, and How Sistema works says agents don't always follow instructions exactly); V5.4 to V5.8 done and approved.
+**Status:** done (2026-11-28). Phase 5 gate approved by the owner. Retro (`docs/v2/retro-phase-5.md`), AGENTS.md (tool pages, tool options and shapes), `tasks/v2/phase-6.md`, and the session log archive (`logs/v2-phase-5.md`). Gate evidence: the harness plan approved (D39); site claims checked in V5.1 and again after the redesign (they describe what the plays ask of an agent, and How Sistema works says agents don't always follow instructions exactly); V5.4 to V5.8 done and approved.
 
 Retro, AGENTS.md updates, `tasks/v2/phase-6.md`, and the session log archive.
 
-- [ ] Gate (revised by D38): the harness plan approved, site claims match the evidence, the review's launch work (V5.4 to V5.8) done; owner approves
+- [x] Gate (revised by D38): the harness plan approved, site claims match the evidence, the review's launch work (V5.4 to V5.8) done; owner approves

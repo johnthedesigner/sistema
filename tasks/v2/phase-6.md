@@ -22,7 +22,7 @@
 
 ## Task V6.0: Figma's import formats
 
-**Status:** not started
+**Status:** done (2026-11-28). D47.
 
 Confirm how Figma imports variables today, before building (plan 11 warns the formats change often). Check, from Figma's own documentation and developer docs:
 
@@ -32,7 +32,19 @@ Confirm how Figma imports variables today, before building (plan 11 warns the fo
 
 Record what each supports (color, number, dimension, string; aliases between collections; light and dark as modes; descriptions) and decide the route in `docs/v2/decisions.md`. Prefer a route that needs no account token from the person.
 
-- [ ] Formats confirmed from primary sources; the route decided
+Findings (2026-11-28, from Figma's help center and developer docs):
+
+| Route | Needs | Collections and modes | Aliases | Types |
+|---|---|---|---|---|
+| Native import ([Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)) | Professional plan or higher; nothing else | Drag files into a new collection (a mode per file) or import into one mode | Within a file by reference; to another collection through the `com.figma.aliasData` extension | Color (sRGB or HSL objects), dimension (px only), duration (s only), font family (one name), number (or boolean by extension), string |
+| REST API ([Variables endpoints](https://developers.figma.com/docs/rest-api/variables-endpoints/)) | Enterprise plan, full seat, `file_variables:write` token | Bulk create and update, atomic | Yes | All variable types |
+| Plugin API ([figma.variables](https://developers.figma.com/docs/plugins/api/figma-variables/)) | A plugin installed and run | `createVariableCollection`, modes, `setValueForMode` | `createVariableAlias` (simple aliases; alias plus opacity reported unsupported) | All variable types |
+
+Typography, shadow, and other composite tokens have no Figma variable type. Not stated in the docs: whether `$description` is read, how a mode is named on import, and the exact alias key spelling.
+
+Decision: D47, native import.
+
+- [x] Formats confirmed from primary sources; the route decided
 
 ## Task V6.1: The export
 
