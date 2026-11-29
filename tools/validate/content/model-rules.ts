@@ -20,7 +20,7 @@ import {
   type Play,
   type Workflow,
 } from '../../../src/lib/content/parse'
-import type { Credit, Rule as ContentRule, SequenceItem, SourceEntry } from '../../../src/lib/content/schema'
+import type { Credit, Rule as ContentRule, SequenceItem, SourceEntry, ToolName } from '../../../src/lib/content/schema'
 import type { Corpus, Rule, SourceFile, Violation } from './rules'
 
 type Out = Omit<Violation, 'rule' | 'level'>
@@ -92,13 +92,14 @@ function guideText(corpus: Corpus, ref: string): string | null {
   return null
 }
 
-const TOOL_WORDS: Record<string, RegExp> = {
+const TOOL_WORDS: Record<ToolName, RegExp> = {
   palette: /\bpalette\b/i,
   contrast: /\bcontrast\b/i,
   type_scale: /\btype[ _-]?scale\b/i,
   specimen: /\bspecimen\b/i,
   validate: /\btoken validator\b/i,
   dark_mode: /\bdark mode tool\b/i,
+  figma: /\bfigma export\b/i,
 }
 
 // ─── rules ──────────────────────────────────────────────────────────────────

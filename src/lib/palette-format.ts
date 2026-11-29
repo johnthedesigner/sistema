@@ -1,3 +1,5 @@
+import { toFigma } from '@/lib/tools/figma'
+
 export const STOPS = ['50','100','150','200','250','300','350','400','450','500','550','600','650','700','750','800','850','900','950'] as const
 
 export type Format = 'css' | 'tailwind' | 'figma'
@@ -17,15 +19,6 @@ export interface PaletteResult {
   stops: Record<string, PaletteStop>
 }
 
-export function hexToRgbFloat(hex: string): { r: number; g: number; b: number } {
-  const n = parseInt(hex.replace('#', ''), 16)
-  return {
-    r: Math.round(((n >> 16) & 255) / 255 * 1000) / 1000,
-    g: Math.round(((n >> 8) & 255) / 255 * 1000) / 1000,
-    b: Math.round((n & 255) / 255 * 1000) / 1000,
-  }
-}
-
 export function toCss(name: string, palette: PaletteResult): string {
   const lines = STOPS.map(stop => `  --color-${name}-${stop}: ${palette.stops[stop].hex};`)
   return `/* ${name} */\n:root {\n${lines.join('\n')}\n}`
@@ -36,24 +29,19 @@ export function toTailwind(name: string, palette: PaletteResult): string {
   return `// tailwind.config.js — extend.colors\n${name}: {\n${lines.join('\n')}\n},`
 }
 
-export function toFigmaCollection(
-  names: string[],
-  library: Record<string, PaletteResult>
-): object {
-  const variables = names.flatMap(name =>
-    STOPS.map(stop => {
-      const { r, g, b } = hexToRgbFloat(library[name].stops[stop].hex)
-      return {
-        name: `${name}/${stop}`,
-        type: 'COLOR',
-        value: { r, g, b, a: 1 },
-      }
-    })
+/**
+ * Ramps as Figma's Primitives file (`Value.tokens.json`), through the same export as the
+ * token pipeline (src/lib/tools/figma.ts), so a Roles collection exported later links to it.
+ */
+export function toFigmaPalette(names: string[], library: Record<string, PaletteResult>): Record<string, unknown> {
+  const palette = Object.fromEntries(
+    names.map(name => [name, Object.fromEntries(STOPS.map(stop => [stop, { $type: 'color', $value: library[name].stops[stop].hex }]))]),
   )
-  return {
-    collections: [{ name: 'Color Palette', modes: ['Default'], variables }],
-  }
+  return toFigma({ 'palette.json': { palette } }).files['Primitives/Value.tokens.json']
 }
+
+/** The file name Figma turns into the mode name "Value". */
+export const FIGMA_PALETTE_FILE = 'Value.tokens.json'
 
 export function downloadJson(filename: string, data: object) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })

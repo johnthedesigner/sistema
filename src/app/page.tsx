@@ -46,7 +46,7 @@ function sections(): Array<{ title: string; text: string; href: string; icon: Lu
     { title: 'Plays', text: 'Every step Sistema can run, and the workflows that put them in order.', href: '/plays', icon: Play, count: `${c.plays.length} plays, ${c.workflows.length} workflows` },
     { title: 'Guides', text: 'How each foundation works in practice, with the sources behind it.', href: '/guides', icon: BookOpen, count: `${c.guides.length} guides` },
     { title: 'Reference', text: 'Opinions with their reasons, the rules plays check, and the files Sistema writes.', href: '/reference', icon: BookMarked, count: `${c.opinions.length} opinions, ${c.rules.length} rules` },
-    { title: 'Tools', text: 'Palette, contrast, type scale, specimen, token validator, and dark mode mapping.', href: '/tools', icon: Wrench, count: '6 tools' },
+    { title: 'Tools', text: 'Palette, contrast, type scale, specimen, token validator, dark mode mapping, and Figma export.', href: '/tools', icon: Wrench, count: '7 tools' },
   ]
 }
 

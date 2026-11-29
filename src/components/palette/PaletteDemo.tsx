@@ -6,7 +6,7 @@
  */
 import { useEffect, useId, useState } from 'react'
 import { getVisitId, trackToolPage } from '@/lib/analytics/browser'
-import { STOPS, toCss, toTailwind, toFigmaCollection, downloadJson, type Format, type PaletteResult } from '@/lib/palette-format'
+import { STOPS, toCss, toTailwind, toFigmaPalette, FIGMA_PALETTE_FILE, downloadJson, type Format, type PaletteResult } from '@/lib/palette-format'
 import type { Swatch } from '@/lib/tools/swatches'
 import { ColorField, ControlGroup, DemoLayout, Segmented } from '@/components/tools/ToolControls'
 
@@ -58,7 +58,7 @@ export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
     if (!ramp) return
     if (format === 'css') copy('ramp', toCss(label, ramp))
     else if (format === 'tailwind') copy('ramp', toTailwind(label, ramp))
-    else downloadJson(`${label}-palette.json`, toFigmaCollection([label], { [label]: ramp }))
+    else downloadJson(FIGMA_PALETTE_FILE, toFigmaPalette([label], { [label]: ramp }))
   }
 
   return (
@@ -112,6 +112,9 @@ export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
               </button>
             </div>
           </div>
+          {format === 'figma' && (
+            <p className="text-caption text-on-surface-muted m-0">In Figma’s Variables view (Professional plan and up), create a collection named Primitives and import the file. The ramp becomes a group of color variables, ready for roles to link to.</p>
+          )}
           <p className="text-caption text-on-surface-muted m-0">Stops are placed by contrast against white on one eased curve, so the same stop number means the same contrast in every hue: text on 600 reads the same in blue as in green.</p>
         </div>
       }

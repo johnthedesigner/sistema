@@ -283,7 +283,7 @@ export function toFigma(files: Record<string, unknown>, opts: FigmaOptions = {})
     if (!comp.ok || !own || typeof own !== 'object') return fail(name, 'typography', comp.ok ? 'isn\'t a typography object' : comp.error)
     const value = comp.value as Record<string, unknown>
     const size = toPx(value.fontSize, remPx)
-    noteConverted(name, 'split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable', 'typography')
+    noteConverted(name, 'split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable', 'typography')
     put(collection, mode, `${name}.font-family`, emit(`${name}.font-family`, 'fontFamily', own.fontFamily, tokens, collection, description), 'fontFamily')
     put(collection, mode, `${name}.font-size`, emit(`${name}.font-size`, 'dimension', own.fontSize, tokens, collection), 'dimension')
     if (value.fontWeight !== undefined) put(collection, mode, `${name}.font-weight`, emit(`${name}.font-weight`, 'fontWeight', own.fontWeight, tokens, collection), 'fontWeight')

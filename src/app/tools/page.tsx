@@ -7,11 +7,11 @@ import { CountLabel, IconBadge, TOOL_ICONS } from '@/components/site/icons'
 
 export const metadata: Metadata = {
   title: 'Tools',
-  description: 'The tools Sistema\'s plays call so agents calculate instead of guessing: palette, contrast, type scale, specimen, token validator, and dark mode mapping.',
+  description: 'The tools Sistema\'s plays call so agents calculate instead of guessing: palette, contrast, type scale, specimen, token validator, dark mode mapping, and Figma export.',
   robots: { index: false, follow: false },
 }
 
-const NAMES: Record<string, ToolName> = { palette: 'palette', contrast: 'contrast', 'type-scale': 'type_scale', specimen: 'specimen', validate: 'validate', 'dark-mode': 'dark_mode' }
+const NAMES: Record<string, ToolName> = { palette: 'palette', contrast: 'contrast', 'type-scale': 'type_scale', specimen: 'specimen', validate: 'validate', 'dark-mode': 'dark_mode', figma: 'figma' }
 
 const TOOLS = [
   {
@@ -49,6 +49,12 @@ const TOOLS = [
     href: '/tools/dark-mode',
     title: 'Dark mode mapping',
     description: 'Proposes a dark theme from your light color roles and checks every pair in both themes. The color scheme play starts the dark theme from it.',
+  },
+  {
+    slug: 'figma',
+    href: '/tools/figma',
+    title: 'Figma export',
+    description: 'Turns token files into the files Figma imports as variables, with roles linked to primitives and each theme as a mode. The token pipeline play writes them when a team designs in Figma.',
   },
 ]
 

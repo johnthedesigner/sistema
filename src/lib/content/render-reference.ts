@@ -50,6 +50,7 @@ export const SOURCE_KIND_LABELS: Record<(typeof SOURCE_KINDS)[number], string> =
   standard: 'Standards and formats',
   research: 'Research and reference writing',
   'agent-skill': 'Agent skills',
+  tool: 'Design and development tools',
 }
 
 export const TIER_LABELS: Record<1 | 2 | 3, string> = {

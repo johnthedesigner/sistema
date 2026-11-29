@@ -120,7 +120,7 @@ export type WorkflowFrontmatter = z.infer<typeof WorkflowFrontmatter>
  * intake tiers in AGENTS.md: 1 open license, 2 official public docs with no
  * open license, 3 public research or writing with no open license.
  */
-export const SOURCE_KINDS = ['design-system', 'library', 'standard', 'research', 'agent-skill'] as const
+export const SOURCE_KINDS = ['design-system', 'library', 'standard', 'research', 'agent-skill', 'tool'] as const
 export const SourceEntry = z
   .object({
     id: z.string().regex(slug),
@@ -253,6 +253,8 @@ export const SistemaState = z
         stack: z.string(),
         /** The component foundation chosen in components.scaffold-core, e.g. shadcn, base-ui, native. */
         component_library: z.string(),
+        /** The design tool the team works in, such as figma, or none. tokens.pipeline exports to Figma when it is figma. */
+        design_tool: z.string(),
         /**
          * Modes beyond the theme (tokens.add-mode), by kind. The first value is the default,
          * for example { "density": ["comfortable", "compact"], "motion": ["standard", "reduced"] }.

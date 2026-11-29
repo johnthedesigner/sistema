@@ -56,6 +56,7 @@ const FOOTER_NAV = [
       { label: 'Specimen', href: '/tools/specimen' },
       { label: 'Token validator', href: '/tools/validate' },
       { label: 'Dark mode', href: '/tools/dark-mode' },
+      { label: 'Figma export', href: '/tools/figma' },
       { label: 'Sources', href: '/sources' },
       { label: 'Privacy', href: '/privacy' },
     ],

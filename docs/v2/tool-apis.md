@@ -173,4 +173,6 @@ Built in V6.1 on the same conventions (GET and POST, `badRequest` with a working
   - font weights become numbers;
   - typography splits into `font-family`, `font-size`, `font-weight`, `line-height` (multipliers to px at the role's size), and `letter-spacing` (em to px).
 - **Not carried, with the reason:** shadow, gradient, border, transition, cubicBezier, strokeStyle, units other than px, rem, and em, and anything unresolvable.
+- **The palette tool** exports one ramp or the library as the Primitives file through the same module (`toFigmaPalette` in `src/lib/palette-format.ts`), replacing the earlier file for a community plugin.
+- **Page:** `/tools/figma`, starting from Sistema's own token files. **Play:** `tokens.pipeline` step 9, when `project.design_tool` is `figma` (asked in `project.assess`).
 - **Sistema's own files:** `tools/export-figma.ts` (run by `npm run tokens`) writes `tokens/figma/`, with `report.json`. A test checks the committed files against the module.

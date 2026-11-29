@@ -114,3 +114,13 @@ describe('toFigma', () => {
     expect(written.sort()).toEqual(Object.keys(r.files).sort())
   })
 })
+
+describe('the palette tool\'s Figma file', () => {
+  it('is the Primitives file from the same export', async () => {
+    const { toFigmaPalette } = await import('@/lib/palette-format')
+    const stops = Object.fromEntries(['50','100','150','200','250','300','350','400','450','500','550','600','650','700','750','800','850','900','950'].map((s, i) => [s, { hex: `#${(i * 13).toString(16).padStart(2, '0')}2050`.toUpperCase(), contrast_white: 1, contrast_black: 1 }]))
+    const file = toFigmaPalette(['accent'], { accent: { seed: '#1F5FD1', stops } }) as any
+    expect(Object.keys(file.palette.accent)).toHaveLength(19)
+    expect(file.palette.accent['500']).toEqual({ $type: 'color', $value: { colorSpace: 'srgb', components: expect.any(Array), alpha: 1, hex: stops['500'].hex } })
+  })
+})

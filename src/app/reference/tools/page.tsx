@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'How agents call Sistema’s tools, and where the sistema.json schema lives.',
 }
 
-const PAGES: Partial<Record<ToolName, string>> = { palette: '/tools/palette', contrast: '/tools/contrast', type_scale: '/tools/type-scale', specimen: '/tools/specimen', validate: '/tools/validate', dark_mode: '/tools/dark-mode' }
+const PAGES: Partial<Record<ToolName, string>> = { palette: '/tools/palette', contrast: '/tools/contrast', type_scale: '/tools/type-scale', specimen: '/tools/specimen', validate: '/tools/validate', dark_mode: '/tools/dark-mode', figma: '/tools/figma' }
 
 export default function ToolsReferencePage() {
   const tools = Object.entries(TOOL_DOCS) as Array<[ToolName, (typeof TOOL_DOCS)[ToolName]]>

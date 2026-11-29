@@ -5,7 +5,7 @@
  * family or all at once. Swatches copy their hex.
  */
 import { useState } from 'react'
-import { STOPS, toCss, toTailwind, toFigmaCollection, downloadJson, type Format, type PaletteResult } from '@/lib/palette-format'
+import { STOPS, toCss, toTailwind, toFigmaPalette, FIGMA_PALETTE_FILE, downloadJson, type Format, type PaletteResult } from '@/lib/palette-format'
 
 export type { Format }
 
@@ -32,14 +32,14 @@ export function PaletteControls({ library }: { library: Record<string, PaletteRe
   function exportOne(name: string) {
     if (format === 'css') copy(name, toCss(name, library[name]))
     else if (format === 'tailwind') copy(name, toTailwind(name, library[name]))
-    else downloadJson(`${name}-palette.json`, toFigmaCollection([name], { [name]: library[name] }))
+    else downloadJson(FIGMA_PALETTE_FILE, toFigmaPalette([name], { [name]: library[name] }))
   }
   const groups = [GRAY_NAMES, CHROMATIC_NAMES].map(g => g.filter(n => library[n]))
   const all = groups.flat()
   function exportAll() {
     if (format === 'css') copy('__all__', all.map(n => toCss(n, library[n])).join('\n\n'))
     else if (format === 'tailwind') copy('__all__', `// tailwind.config.js — extend.colors\ncolors: {\n${all.map(n => toTailwind(n, library[n])).join('\n')}\n}`)
-    else downloadJson('sistema-palette-library.json', toFigmaCollection(all, library))
+    else downloadJson(FIGMA_PALETTE_FILE, toFigmaPalette(all, library))
   }
 
   return (
@@ -57,7 +57,7 @@ export function PaletteControls({ library }: { library: Record<string, PaletteRe
         </button>
       </div>
       {format === 'figma' && (
-        <p className="text-caption text-on-surface-muted m-0 mb-4">Import the file with a Figma plugin that reads the <code className="font-mono">collections</code> format, such as Variables Import &amp; Export.</p>
+        <p className="text-caption text-on-surface-muted m-0 mb-4">In Figma’s Variables view (Professional plan and up), create a collection named Primitives and import the file. Each ramp becomes a group of color variables.</p>
       )}
 
       <div className="overflow-x-auto -mx-1 px-1 pb-1">

@@ -81,14 +81,21 @@ One module shared by the API, an MCP tool if warranted, the token pipeline, and 
 
 ## Task V6.2: In the method
 
-**Status:** not started
+**Status:** done (2026-11-28)
+
+- **Source intake:** Figma added to `content/sources.yaml` (tier 2, a new kind, `tool`), with reference notes in `reference/design-systems/figma/` on the variables import and the MCP server, fetched with Firecrawl.
+- **Guide:** `guide.tokens.architecture#tokens-in-figma`: one way from the repo, the collections, what changes on the way in, the import steps (renaming Primitives), and Figma's MCP server as guidance (reading designs onto roles; writing variables only from `tokens/src/`). Two-way sync is named as the choice for teams where design owns the values.
+- **Play:** `tokens.pipeline` step 9 writes `tokens/figma/` when `project.design_tool` is `figma`, a new `sistema.json` field that `project.assess` asks about. The contract adds the `figma` tool.
+- **Palette tool:** the Figma format is now the Primitives file from the same module; the plugin format is gone.
+- **Page:** `/tools/figma` on the D46 pattern, with Sistema's tokens as the example, plus entries in the tools index, the footer, the home page, and the tool reference.
+- **Content checker:** `TOOL_WORDS` is now typed by tool name, so a new tool can't crash it.
 
 - The token pipeline play writes the Figma file alongside the CSS when the project uses Figma.
 - The palette tool's export uses the same module.
 - A guide section on working with Figma: the export, and using Figma's MCP server alongside Sistema, as guidance only (plan 11, item 3).
 - A tool page on the D46 pattern, if the export is a tool.
 
-- [ ] Play, guide, and page updated; the content check passes
+- [x] Play, guide, and page updated; the content check passes
 
 ## Task V6.3: Housekeeping and gate check
 

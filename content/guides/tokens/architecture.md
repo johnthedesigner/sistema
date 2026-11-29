@@ -1,6 +1,6 @@
 ---
 title: "Tokens"
-description: "How Sistema structures design tokens: two tiers by default, role names, DTCG source compiled to CSS, independent modes for theme, density, and motion, and mapping a component library onto the roles."
+description: "How Sistema structures design tokens: two tiers by default, role names, DTCG source compiled to CSS, independent modes for theme, density, and motion, mapping a component library onto the roles, and sending the tokens to Figma."
 topic: tokens
 sources:
   - { source: material, url: "https://m3.material.io/foundations/design-tokens" }
@@ -10,6 +10,8 @@ sources:
   - { source: atlassian, url: "https://atlassian.design/get-started" }
   - { source: radix, url: "https://www.radix-ui.com/themes/docs/theme/spacing" }
   - { source: tailwind, url: "https://tailwindcss.com/docs/theme" }
+  - { source: figma, url: "https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables" }
+  - { source: figma, url: "https://developers.figma.com/docs/figma-mcp-server/" }
 related:
   - guide.color.architecture
   - guide.typography.architecture
@@ -135,6 +137,40 @@ A component library usually brings its own variable names. shadcn/ui, for exampl
 | `--destructive`, `--border`, `--ring` | `error`, `border`, `border-focus` |
 
 If a library variable has no matching role, say so; don't invent a value. Record the mapping in DECISIONS.md, and show the variables on the token check page.
+
+## Tokens in Figma
+
+When designers work in Figma, the tokens can reach it as variables, so designs and code use the same names and values. The repo stays the source: tokens change in `tokens/src/` and go to Figma, never the other way. Two-way sync tools, such as Tokens Studio, exist for teams that edit tokens in Figma. They suit a team where design owns the values, at the cost of two places to edit.
+
+Figma imports DTCG files into its variables natively, on its paid plans, with no plugin or account token ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). Sistema's Figma export (`{{sistema_url}}/api/figma`) writes those files from the project's sources:
+
+| Collection | Holds | Modes |
+|---|---|---|
+| Primitives | The ramps and scales: values no mode changes | One, "Value" |
+| Roles | Every role, each linked to the primitive it names | One per theme: Light, Dark |
+| Density, Motion | Tokens those modes change, if the project has them | Default plus each mode |
+
+What Figma can't hold changes on the way in:
+
+- **Units:** Figma numbers are pixels and seconds, so rem and ms are converted.
+- **Font families:** a stack becomes its first family.
+- **Typography roles** become separate size, line height, weight, letter spacing, and family variables, since Figma has no typography variable.
+- **Shadows,** gradients, borders, transitions, and easing curves have no variable type. The export lists them so they can become Figma styles by hand.
+
+Importing, in Figma's Variables view:
+
+1. Create a collection, import `Primitives/Value.tokens.json`, and **rename the collection Primitives.** Roles find their primitives by that name, and Figma names new collections "Collection 1".
+2. Create a second collection named Roles and import all its files at once, the default theme's first. Each file becomes a mode named after the file, and the first is the default.
+3. Check that a role, such as `color/surface`, shows as a link to a primitive, not a plain color.
+
+To update after a change, right-click a mode and choose Import mode with the new file. Figma matches variables by name.
+
+### Figma's MCP server
+
+Figma's MCP server is a separate way for an agent to reach Figma. It reads designs as context for code (variables, components, layout), and with the remote server and a Full seat it can write to the canvas, variables included ([Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/)). It works alongside Sistema:
+
+- **Reading a design into code:** the agent maps what it reads onto the project's roles and components, never copying raw values from the frame. A value with no matching role is a question for the person, as anywhere else.
+- **Writing variables:** an agent can write the tokens through the MCP server instead of the file import. The repo is still the source, and every write starts from `tokens/src/`.
 
 ## Rules
 

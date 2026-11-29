@@ -66,7 +66,7 @@
     {
       "token": "type.display",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.display",
@@ -81,7 +81,7 @@
     {
       "token": "type.title",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.title",
@@ -96,7 +96,7 @@
     {
       "token": "type.heading-xl",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.heading-xl",
@@ -111,7 +111,7 @@
     {
       "token": "type.heading-lg",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.heading-lg",
@@ -126,7 +126,7 @@
     {
       "token": "type.heading-md",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.heading-md",
@@ -141,7 +141,7 @@
     {
       "token": "type.heading-sm",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.heading-sm",
@@ -151,7 +151,7 @@
     {
       "token": "type.body-lg",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.body-lg",
@@ -161,7 +161,7 @@
     {
       "token": "type.body",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.body",
@@ -171,7 +171,7 @@
     {
       "token": "type.body-sm",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.body-sm",
@@ -181,7 +181,7 @@
     {
       "token": "type.label",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.label",
@@ -196,7 +196,7 @@
     {
       "token": "type.caption",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.caption",
@@ -211,7 +211,7 @@
     {
       "token": "type.code",
       "type": "typography",
-      "note": "split into font-family, font-size, font-weight, line-height, and letter-spacing variables; Figma has no typography variable"
+      "note": "split into family, size, weight, line height, and letter spacing variables, since Figma has no typography variable"
     },
     {
       "token": "type.code",

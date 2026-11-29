@@ -334,3 +334,13 @@
   kind: library
   tier: 1
   license: Apache 2.0 (the repository, including its documentation)
+
+# ─── Design and development tools ────────────────────────────────────────────
+
+- id: figma
+  name: Figma documentation
+  publisher: Figma
+  url: https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables
+  kind: tool
+  tier: 2
+  license: No open license stated
