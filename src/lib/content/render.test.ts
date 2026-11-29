@@ -4,7 +4,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog } from './load'
 import { parsePlay, parseWorkflow, type Play, type Workflow } from './parse'
-import { describeToken, renderOutline, renderPlay, renderRule, renderWorkflowFull, renderWorkflowStarter, workflowSteps, type RenderContext } from './render'
+import { describeToken, renderOutline, renderPlay, renderRule, renderTools, renderWorkflowFull, renderWorkflowStarter, workflowSteps, type RenderContext } from './render'
 import type { Rule } from './schema'
 
 const BASE = 'https://sistema.example'
@@ -249,5 +249,22 @@ describe('loadCatalog', () => {
   it('throws with the file and field on invalid content', () => {
     const root = tmpRoot({ 'content/plays/color/bad.md': playText('color.bad', 'milestone: later') })
     expect(() => loadCatalog(root)).toThrow(/content\/plays\/color\/bad\.md[\s\S]*milestone/)
+  })
+})
+
+describe('renderTools', () => {
+  it('on MCP, names only tools the server carries and sends the rest to their API', () => {
+    const out = renderTools('https://x', ['validate', 'figma'], 'mcp')
+    expect(out).toContain("Call the Sistema MCP server's `validate` tool.")
+    expect(out).not.toMatch(/MCP server's[^.]*`figma`/)
+    expect(out).toContain("The Figma export isn't a tool on the MCP server")
+    expect(out).toContain('`curl`')
+  })
+  it('with only HTTP tools on MCP, names no server tool', () => {
+    const out = renderTools('https://x', ['figma'], 'mcp')
+    expect(out).not.toContain("Call the Sistema MCP server's")
+  })
+  it('off MCP, calls every tool over HTTP', () => {
+    expect(renderTools('https://x', ['validate', 'figma'])).toContain('Use these tools.')
   })
 })

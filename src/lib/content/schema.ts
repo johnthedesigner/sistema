@@ -30,6 +30,8 @@ export const MILESTONES = ['direction', 'foundations', 'patterns', 'maintain'] a
 export type Milestone = (typeof MILESTONES)[number]
 export const TOOLS = ['palette', 'contrast', 'type_scale', 'specimen', 'validate', 'dark_mode', 'figma'] as const
 export type ToolName = (typeof TOOLS)[number]
+/** Tools the MCP server doesn't carry: the Figma export's output is long and is saved to a file and read a step at a time (docs/v2/tool-apis.md section 9). Agents on MCP call these over HTTP. */
+export const HTTP_ONLY_TOOLS: readonly ToolName[] = ['figma']
 
 /** DESIGN.md body sections, in spec order (D6a). */
 export const DESIGN_MD_SECTIONS = [

@@ -6,6 +6,7 @@
  */
 import type { Play, Workflow } from './parse'
 import type { Rule, SequenceItem, ToolName } from './schema'
+import { HTTP_ONLY_TOOLS } from './schema'
 
 export interface RenderContext {
   base: string // site origin, no trailing slash
@@ -148,9 +149,20 @@ export function renderToolSummary(tools: ToolName[]): string {
 export function renderTools(base: string, tools: ToolName[], channel?: 'mcp' | 'skill'): string {
   if (tools.length === 0) return ''
   const blocks = tools.map(t => `**${TOOL_DOCS[t].title}**\n\n\`\`\`\n${TOOL_DOCS[t].usage(base)}\n\`\`\``)
-  const how = channel === 'mcp'
-    ? `Call the Sistema MCP server's ${tools.map(t => `\`${t}\``).join(', ')} ${tools.length === 1 ? 'tool' : 'tools'}. Each takes the same input as the POST body below and returns the same result. Never compute or estimate their results yourself.`
-    : "Use these tools. Never compute or estimate their results yourself. Call them with something that returns the response unchanged, such as `curl`: a fetch tool that summarizes pages can change or drop the numbers."
+  const unchanged = 'with something that returns the response unchanged, such as `curl`: a fetch tool that summarizes pages can change or drop the numbers.'
+  let how: string
+  if (channel === 'mcp') {
+    const onServer = tools.filter(t => !HTTP_ONLY_TOOLS.includes(t))
+    const overHttp = tools.filter(t => HTTP_ONLY_TOOLS.includes(t))
+    const names = (ts: ToolName[]) => ts.map(t => TOOL_DOCS[t].title).join(' and ')
+    const parts: string[] = []
+    if (onServer.length) parts.push(`Call the Sistema MCP server's ${onServer.map(t => `\`${t}\``).join(', ')} ${onServer.length === 1 ? 'tool' : 'tools'}. ${onServer.length === 1 ? 'It takes' : 'Each takes'} the same input as the POST body below and returns the same result.`)
+    if (overHttp.length) parts.push(`The ${names(overHttp)} ${overHttp.length === 1 ? "isn't a tool on the MCP server: its response is long, so call its" : "aren't tools on the MCP server: their responses are long, so call their"} API below ${unchanged} Save the response to a file and read it a part at a time.`)
+    parts.push('Never compute or estimate their results yourself.')
+    how = parts.join(' ')
+  } else {
+    how = `Use these tools. Never compute or estimate their results yourself. Call them ${unchanged}`
+  }
   return `## Tools\n\n${how}\n\n${blocks.join('\n\n')}`
 }
 

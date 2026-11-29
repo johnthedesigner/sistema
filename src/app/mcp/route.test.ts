@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { POST } from './route'
+import { HTTP_ONLY_TOOLS, TOOLS } from '@/lib/content/schema'
 
 async function rpc(method: string, params?: unknown, url = 'http://x/mcp') {
   const res = await POST(new Request(url, {
@@ -18,6 +19,10 @@ describe('/mcp', () => {
     expect(tools.sort()).toEqual(['contrast', 'dark_mode', 'next_step', 'palette', 'read', 'search', 'specimen', 'type_scale', 'validate'])
     const prompts = (await rpc('prompts/list')).result.prompts.map((p: { name: string }) => p.name)
     expect(prompts.sort()).toEqual(['audit', 'patterns', 'session', 'start'])
+  })
+  it('carries every tool a play can name, except the ones plays call over HTTP', async () => {
+    const tools = (await rpc('tools/list')).result.tools.map((t: { name: string }) => t.name)
+    for (const t of TOOLS) expect(tools.includes(t), t).toBe(!HTTP_ONLY_TOOLS.includes(t))
   })
   it('returns the same result as the API, and errors as tool errors', async () => {
     const r = await rpc('tools/call', { name: 'contrast', arguments: { pairs: [{ foreground: '#000000', background: '#FFFFFF' }] } })
