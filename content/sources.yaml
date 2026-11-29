@@ -353,3 +353,4 @@
   kind: tool
   tier: 2
   license: No open license stated
+  note: Help center (variable import) and developer docs (the MCP server and the Plugin API for variables). Synthesis only.
