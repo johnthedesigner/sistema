@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import type { SearchEntry, SearchEntryType } from '@/lib/search'
 import { scoreEntry } from '@/lib/search'
@@ -73,14 +73,14 @@ export function CommandPalette({ open, onClose }: Props) {
     }
   }, [open])
 
-  const results: SearchEntry[] = query.length === 0
+  const results: SearchEntry[] = useMemo(() => query.length === 0
     ? []
     : entries
         .map(e => ({ entry: e, score: scoreEntry(e, query) }))
         .filter(r => r.score > 0)
         .sort((a, b) => b.score - a.score)
         .slice(0, 10)
-        .map(r => r.entry)
+        .map(r => r.entry), [entries, query])
 
   // Reset active index when results change
   useEffect(() => {
