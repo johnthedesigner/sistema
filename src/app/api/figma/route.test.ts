@@ -12,13 +12,13 @@ describe('/api/figma', () => {
     const get = await GET(new NextRequest(`http://x/api/figma?files=${encodeURIComponent(JSON.stringify(files))}&rem=10`)).json()
     const post = await (await POST(new NextRequest('http://x/api/figma', { method: 'POST', body: JSON.stringify({ files, rem: 10 }) }))).json()
     expect(get).toEqual(post)
-    expect(get.files['Primitives.value.tokens.json'].space['4'].$value).toEqual({ value: 10, unit: 'px' })
+    expect(get.files['Primitives/Value.tokens.json'].space['4'].$value).toEqual({ value: 10, unit: 'px' })
     expect(get.collections.map((c: { name: string }) => c.name)).toEqual(['Primitives', 'Roles'])
   })
 
   it('names the base mode when asked', async () => {
     const r = await (await POST(new NextRequest('http://x/api/figma', { method: 'POST', body: JSON.stringify({ files, base_mode: 'Day' }) }))).json()
-    expect(r.collections[1].modes[0]).toEqual({ name: 'Day', file: 'Roles.day.tokens.json' })
+    expect(r.collections[1].modes[0]).toEqual({ name: 'Day', file: 'Roles/Day.tokens.json' })
   })
 
   it('rejects bad input with an example', async () => {

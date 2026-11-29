@@ -5,7 +5,7 @@
       "modes": [
         {
           "name": "Value",
-          "file": "Primitives.value.tokens.json"
+          "file": "Primitives/Value.tokens.json"
         }
       ],
       "variables": 184
@@ -15,11 +15,11 @@
       "modes": [
         {
           "name": "Light",
-          "file": "Roles.light.tokens.json"
+          "file": "Roles/Light.tokens.json"
         },
         {
           "name": "Dark",
-          "file": "Roles.dark.tokens.json"
+          "file": "Roles/Dark.tokens.json"
         }
       ],
       "variables": 120

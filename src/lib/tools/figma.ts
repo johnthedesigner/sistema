@@ -17,8 +17,14 @@
 import { parseColor } from '@/lib/color'
 import { aliasOf, colorText, readTokenFiles, resolve, withMode, type Token, type TokenMap, type TokenSet, type modeKind } from './tokens'
 
-/** Figma's alias extension keys, as its help article's table spells them (D47: unconfirmed until an import). */
-export const ALIAS_KEYS = { name: 'targetVariableName', setName: 'targetVariableSetName' } as const
+/**
+ * Figma's alias extension keys. Its help article spells them two ways (the table and the notes),
+ * so both are written until an import shows which one Figma reads (D47).
+ */
+export const ALIAS_KEYS = [
+  { name: 'targetVariableName', setName: 'targetVariableSetName' },
+  { name: 'variableName', setName: 'variableSetName' },
+] as const
 export const ALIAS_EXTENSION = 'com.figma.aliasData'
 
 export interface FigmaOptions {
@@ -57,7 +63,8 @@ type Kind = ReturnType<typeof modeKind>
 type Out = { $type: string; $value: unknown; $description?: string; $extensions?: Record<string, unknown> }
 
 const title = (s: string) => s.replace(/(^|[-_ ])(\w)/g, (_, sep, c) => (sep ? ' ' : '') + c.toUpperCase())
-const fileName = (collection: string, mode: string) => `${collection}.${mode.toLowerCase().replace(/\s+/g, '-')}.tokens.json`
+/** Figma names a mode from its file name (without .tokens.json), so each collection gets a folder and each mode a file. */
+const fileName = (collection: string, mode: string) => `${collection}/${mode}.tokens.json`
 const figmaName = (name: string) => name.split('.').join('/')
 const round = (n: number, d = 4) => Math.round(n * 10 ** d) / 10 ** d
 
@@ -207,7 +214,7 @@ export function toFigma(files: Record<string, unknown>, opts: FigmaOptions = {})
         $type: type,
         $value: value,
         ...(description ? { $description: description } : {}),
-        $extensions: { [ALIAS_EXTENSION]: { [ALIAS_KEYS.name]: figmaName(target), [ALIAS_KEYS.setName]: targetHome } },
+        $extensions: { [ALIAS_EXTENSION]: Object.fromEntries(ALIAS_KEYS.flatMap(k => [[k.name, figmaName(target)], [k.setName, targetHome]])) },
       }
     }
     const value = literal(name, type, raw)

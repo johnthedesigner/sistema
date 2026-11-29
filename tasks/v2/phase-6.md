@@ -55,6 +55,11 @@ Decision: D47, native import.
 - Figma creates a variable only when it is in every file it imports, so each mode file holds the whole collection, not only the overrides.
 - Sistema's tokens: 304 variables (184 primitives, 120 roles), 83 aliases. The 4 shadows aren't carried and are listed in the report. Typography is split into 5 variables per role, with line height and letter spacing converted to px.
 - No MCP tool yet (tool-apis.md section 9 says why).
+- First import by the owner (2026-11-28):
+  - Figma named the collections "Collection 1" and "Collection 2", and named each mode after its file ("Primitives.value", "Roles.light", "Roles.dark").
+  - The roles came in as plain values, not links. The likely reason: the links name a collection called Primitives, and the collection was called "Collection 1".
+  - Changes: a folder per collection with a file per mode (`Roles/Light.tokens.json`), so modes are named Light and Dark, and both spellings of the alias keys.
+  - Next import: rename the primitives collection to Primitives before importing the roles.
 - Tests: `figma.test.ts` (conversions, collections, aliases, every mode complete, typography, the report, density, Sistema's tokens, and committed files matching) and `route.test.ts`.
 
 From the project's DTCG files, produce what Figma imports:

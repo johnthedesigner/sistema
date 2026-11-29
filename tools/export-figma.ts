@@ -23,7 +23,10 @@ if (result.errors.length) {
 }
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
-for (const [name, json] of Object.entries(result.files)) fs.writeFileSync(path.join(OUT, name), JSON.stringify(json, null, 2) + '\n')
+for (const [name, json] of Object.entries(result.files)) {
+  fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true })
+  fs.writeFileSync(path.join(OUT, name), JSON.stringify(json, null, 2) + '\n')
+}
 const report = {
   collections: result.collections,
   not_carried: result.not_carried,

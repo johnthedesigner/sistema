@@ -155,15 +155,16 @@ Built in V5.2, following the conventions above (GET and POST, `badRequest` with 
 Built in V6.1 on the same conventions (GET and POST, `badRequest` with a working example, `trackToolCall`, listed in `GET /api`). No MCP tool yet: the plays that use it run in a coding agent, which can POST, and each MCP tool costs every turn. Revisit if an MCP-only client needs it.
 
 - **`/api/figma`**: `POST { files: { "<file name>": <DTCG JSON or its text> }, rem?, base_mode? }`, or `GET ?files=<JSON>&rem=&base_mode=`. Up to 20 files and 512 KB. Files are read as the validator reads them (`readTokenFiles`).
-- **Returns** `{ collections: [{ name, modes: [{ name, file }], variables }], files: { "<Collection>.<mode>.tokens.json": <DTCG JSON> }, not_carried: [{ token, type, note }], converted: [{ token, type, note }], errors, summary: { variables, aliases, not_carried, converted } }`.
+- **Returns** `{ collections: [{ name, modes: [{ name, file }], variables }], files: { "<Collection>/<Mode>.tokens.json": <DTCG JSON> }, not_carried: [{ token, type, note }], converted: [{ token, type, note }], errors, summary: { variables, aliases, not_carried, converted } }`.
 - **Collections:**
   - **Primitives** (one mode, "Value"): literal values that no mode changes.
   - **Roles** (the base theme, then each theme mode): tokens that alias another token or change with the theme.
   - **Density, Motion**: tokens those kinds of mode change.
 
   A token that changes with two kinds of mode is reported, not split.
+- **File names:** Figma names a new collection "Collection 1" and each mode after its file name without `.tokens.json` (owner's import, 2026-11-28). So each collection gets a folder and each mode a file named for it. The person renames the collections; the Primitives collection must be named Primitives before the roles are imported, because roles link to it by name.
 - **Every mode file holds the whole collection.** Figma creates a variable only when it is in every imported file with the same type, so overrides-only mode files aren't enough.
-- **Aliases:** inside a collection they stay DTCG aliases. Across collections, the resolved value plus `$extensions["com.figma.aliasData"]` with `targetVariableName` (slash-separated) and `targetVariableSetName`. The keys are in `ALIAS_KEYS`: Figma's help article spells them two ways, so one constant switches them if the import shows the other spelling.
+- **Aliases:** inside a collection they stay DTCG aliases. Across collections, the resolved value plus `$extensions["com.figma.aliasData"]` with `targetVariableName` (slash-separated) and `targetVariableSetName`. The keys are in `ALIAS_KEYS`. Figma's help article spells them two ways, so both spellings are written (`targetVariableName` and `variableName`, `targetVariableSetName` and `variableSetName`) until an import shows which one Figma reads.
 - **Values:**
   - colors become `{ colorSpace: "srgb", components, alpha, hex }`, mapped into sRGB if needed;
   - dimensions become `{ value, unit: "px" }`, with rem and em at `rem` px (default 16);
