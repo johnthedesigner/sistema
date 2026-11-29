@@ -119,7 +119,7 @@ Every fill, size, and text value is bound to a variable, not typed in. Show the 
 
 ## Task V7.5: Run on a real project
 
-**Status:** not started
+**Status:** in progress. `v7` pushed for a preview (`fded530`, https://sistema-git-v7-jtd-604ef502.vercel.app; Vercel build passed; no Actions run on a branch push). The preview's `/api/figma` `output: "setup"` and its MCP `read` of the play both checked. Waiting for the owner's run in a fresh Claude Code session.
 
 The owner runs the whole setup on Sistema's own tokens into a new Figma file, through Claude Code with Sistema's and Figma's MCP servers connected. Check:
 
