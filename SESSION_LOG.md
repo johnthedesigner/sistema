@@ -4,10 +4,10 @@
 
 **Phase:** V7, Figma setup through Figma's MCP server (`tasks/v2/phase-7.md`). v2 is live (VF.4, 2026-11-29).
 **Branch:** `v7`, from `main`; merges at the V7 gate (`docs/META-PLAN.md`). `main` is production. `v2` is finished; GitHub's `v2` stops at `a4e1011`.
-**Last completed task:** V7.1 (Figma's MCP tools; D48).
-**Next task:** V7.2, a trial of the setup calls in a draft file in the owner's Figma account (the owner connects Figma's MCP server).
+**Last completed task:** V7.2 (trial of direct setup through `use_figma`; every step worked, results in `docs/v2/tool-apis.md` section 9).
+**Next task:** V7.3, the setup play (outline it first). Waiting for the owner to review V7.2.
 **Blockers:** none.
-**Notes:** `v7` is local only (nothing pushed since VF.4); push when a preview or the gate needs it. Production: https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push. Push only when a preview or production is needed; `vercel.json` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses.
+**Notes:** `v7` is local only (nothing pushed since VF.4); push when a preview or the gate needs it. Production: https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push. Push only when a preview or production is needed; `vercel.json` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses (V7.2 used the Plugin API, not the import). The V7.2 draft file holds the trial collections and frame.
 
 ---
 
@@ -48,3 +48,4 @@
 - V7.0 follow-up (owner): when a choice changes the prompt, the box flashes yellow and the changed words get a `highlight` mark; the prompt box grows with its text (fixes long prompts cut to one line on phones).
 - Figma's remote MCP server added to Claude Code for this project (`claude mcp add --transport http figma https://mcp.figma.com/mcp`, local scope); the owner signs in through `/mcp`. The claude.ai Figma connector returned "Server not found"; use the plain `figma` server.
 - V7.1: notes on Figma's MCP tools and the Plugin API for variables. Writing goes through `use_figma`, which runs Plugin API code. D48: its own play, with setup code Sistema generates from `toFigma`.
+- V7.2: trial in the owner's draft file through `use_figma`. Two primitives and two roles were created and linked, marked with shared plugin data, and a rerun added nothing. Description, scopes, and WEB code syntax set; a frame bound to `color/surface` shows Light and Dark. Not in Figma's docs: `use_figma` forbids `setPluginData` but `setSharedPluginData` works; scopes default to `ALL_SCOPES`; `get_variable_defs` shows only resolved hex values, labeled by code syntax; values are 32-bit floats. The import questions from V6 are still open.

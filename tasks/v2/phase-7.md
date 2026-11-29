@@ -52,7 +52,7 @@ Write the reference notes, update the `figma` entry in `sources.yaml`, and recor
 
 ## Task V7.2: A trial in the owner's Figma
 
-**Status:** not started
+**Status:** done (2026-11-29). Results in `docs/v2/tool-apis.md` section 9, "Direct setup through Figma's MCP server".
 
 Before writing the play, try the calls in a draft file in the owner's account, through Claude Code with Figma's remote MCP server. The owner connects it, since signing in to Figma happens in their session.
 
@@ -64,8 +64,18 @@ Before writing the play, try the calls in a draft file in the owner's account, t
 
 Record what worked, what didn't, and anything the docs don't say, as V6 did for the import (`docs/v2/tool-apis.md` section 9).
 
-- [ ] Each step tried, with results recorded
-- [ ] The unknowns from V6 answered, or still open with the reason
+**Results** (draft file, two primitives and two roles, through `use_figma`):
+
+1. **Collections and links:** worked. Primitives (Value) and Roles (Light, Dark) were created by name; the roles link to the primitives with `createVariableAlias` in each mode.
+2. **Rerun:** worked. The same script matched by name and kept the same IDs and counts. Marks (`setSharedPluginData('sistema', ...)`) persist on variables and collections. `use_figma` forbids `setPluginData`, but not the shared version.
+3. **Description, scopes, WEB code syntax:** all set and read back unchanged. Scopes default to `ALL_SCOPES`, so the play sets them on every variable.
+4. **Frame bound to a role:** worked. With `setExplicitVariableModeForCollection` on each copy, Light and Dark render correctly.
+5. **Read back:** `use_figma` returns everything. `get_variable_defs` returns only resolved hex values, labeled by WEB code syntax when a variable has one. Values come back as 32-bit floats.
+
+For V7.3: find collections by mark before name (a renamed collection would otherwise be duplicated); read back in batches (48 KB per call); generate only published Plugin API calls.
+
+- [x] Each step tried, with results recorded
+- [x] The unknowns from V6 answered, or still open with the reason: both are still open (whether the import reads `$description`, and which alias key it reads). The trial wrote through the Plugin API, not the import, and direct setup doesn't depend on either.
 
 ## Task V7.3: The setup play
 

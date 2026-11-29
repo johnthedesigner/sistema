@@ -176,3 +176,29 @@ Built in V6.1 on the same conventions (GET and POST, `badRequest` with a working
 - **The palette tool** exports one ramp or the library as the Primitives file through the same module (`toFigmaPalette` in `src/lib/palette-format.ts`), replacing the earlier file for a community plugin.
 - **Page:** `/tools/figma`, starting from Sistema's own token files. **Play:** `tokens.pipeline` step 9, when `project.design_tool` is `figma` (asked in `project.assess`).
 - **Sistema's own files:** `tools/export-figma.ts` (run by `npm run tokens`) writes `tokens/figma/`, with `report.json`. A test checks the committed files against the module.
+
+### Direct setup through Figma's MCP server (V7.2 trial, D48)
+
+Tried 2026-11-29 in a draft file in the owner's account, through Claude Code with Figma's remote server, using `use_figma` (Plugin API code run in the file). The file started empty. The trial used two primitives (`palette/neutral/50`, `palette/neutral/900`) and two roles (`color/surface`, `color/on-surface`). To stay within two primitives, `surface`'s Dark value linked to 900 instead of 950.
+
+**What worked, each confirmed by reading it back in a later call:**
+- **Collections and modes by name:** `createVariableCollection('Primitives')` and `'Roles'`; the first mode renamed (Value, Light), `addMode('Dark')`. The first mode is the default.
+- **Links across collections** with `createVariableAlias(variable)`: read back as `{ type: 'VARIABLE_ALIAS', id }` per mode, pointing at the right primitive in Light and Dark. No collection naming step is needed.
+- **Marks:** `setSharedPluginData('sistema', key, value)` on variables and on collections persists across calls (`managed: 'true'`, `token: '<dotted id>'`), and `getSharedPluginDataKeys('sistema')` lists them.
+- **Rerun adds nothing:** the same script, run again, matched both collections by name and all four variables by name within their collection, and kept the same IDs and counts (2 and 2). The script changes only variables that carry the mark and reports a same-named variable without one. That guard is plain script logic; the trial didn't exercise it, because the file had no other variables.
+- **Description, scopes, code syntax:** `description = '...'`, `scopes = ['FRAME_FILL', 'SHAPE_FILL']`, and `setVariableCodeSyntax('WEB', 'var(--color-surface)')` all read back unchanged.
+- **Canvas:** `setBoundVariableForPaint(paint, 'color', variable)` on a frame's fill; `setExplicitVariableModeForCollection(roles, modeId)` on each copy showed Light and Dark correctly (screenshot), and `resolveForConsumer(node)` gives the value per frame.
+
+**What the docs don't say:**
+- **`use_figma` forbids `setPluginData`** (its tool description), and Figma's `figma-generate-library` skill says not to store workflow state on Figma objects. Neither mentions `setSharedPluginData`, which works. A mark is ownership, not workflow state, so D48 stands; if Figma later blocks shared plugin data, the fallback is matching by name only and never deleting.
+- **Scopes default to `ALL_SCOPES`.** Figma's skills say to set them on every variable: fill roles `FRAME_FILL, SHAPE_FILL`, text roles `TEXT_FILL`, borders `STROKE_COLOR`, primitives `[]` (hidden from pickers, so people pick roles).
+- **WEB code syntax is expected with the `var()` wrapper** (`var(--color-surface)`). Android and iOS take bare names.
+- **`get_variable_defs` labels a variable by its WEB code syntax when it has one**, otherwise by its name, and returns only the hex it resolves to on that node, in that node's mode. It shows no links, descriptions, scopes, or marks. Checking a setup needs a read-only `use_figma` call.
+- **Values are stored as 32-bit floats:** 0.9843 reads back as 0.98430001…, so a check compares hex or rounds; it must not test exact equality.
+- **The runtime adds helpers** (`figma.createAutoLayout`, `node.set`, `node.query`) beyond the published Plugin API. Generated setup code should use only the published API, so it also runs in a plugin.
+- **Return size:** a call returns at most 48,000 bytes, and Figma's skill warns against reading `valuesByMode` across a whole collection in one call. Sistema's own export has 336 variables, so the read-back must go in batches.
+- **Rate limits:** eight `use_figma` calls on a Professional plan produced no limit message; whether `use_figma` counts against the daily read limit is still not stated.
+
+**For the play (V7.3):** a collection is matched by name, so if the person renames it, a rerun creates a new one. Find collections by mark first, then by name. Set scopes from the role's kind, code syntax from the CSS custom property, and descriptions from `$description`.
+
+**Still open about the import (V6):** whether Figma's native import reads `$description`, and which alias key spelling it uses. The trial wrote through the Plugin API and never touched the import, so neither question was tested. Direct setup doesn't depend on them; they matter only for the import-file fallback.
