@@ -1,276 +1,144 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+/**
+ * The type scale tool's demonstration (D46). The same calculation and defaults as
+ * /api/type-scale (src/lib/type-scale.ts), so the page and the API agree.
+ */
+import { useEffect, useId, useMemo, useState } from 'react'
+import { trackToolPage } from '@/lib/analytics/browser'
+import { computeTypeScale, DEFAULTS, LIMITS, NAMING, RATIOS, type Naming } from '@/lib/type-scale'
+import { ControlGroup, DemoLayout } from '@/components/tools/ToolControls'
 
-const NAMED_RATIOS = [
-  { label: 'Minor Second', value: 1.067 },
-  { label: 'Major Second', value: 1.125 },
-  { label: 'Minor Third', value: 1.200 },
-  { label: 'Major Third', value: 1.250 },
-  { label: 'Perfect Fourth', value: 1.333 },
-  { label: 'Augmented Fourth', value: 1.414 },
-  { label: 'Perfect Fifth', value: 1.500 },
-  { label: 'Golden Ratio', value: 1.618 },
-]
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 
-const SCALE_STOPS = [
-  { name: 'xs',   step: -2, role: 'caption / legal' },
-  { name: 'sm',   step: -1, role: 'label / helper text' },
-  { name: 'base', step:  0, role: 'body' },
-  { name: 'md',   step:  1, role: 'body large / lead' },
-  { name: 'lg',   step:  2, role: 'heading small' },
-  { name: 'xl',   step:  3, role: 'heading medium' },
-  { name: '2xl',  step:  4, role: 'heading large' },
-  { name: '3xl',  step:  5, role: 'heading xl' },
-  { name: '4xl',  step:  6, role: 'display small' },
-  { name: '5xl',  step:  7, role: 'display medium' },
-  { name: '6xl',  step:  8, role: 'display large' },
-]
-
-function round(n: number, decimals = 2) {
-  const f = Math.pow(10, decimals)
-  return Math.round(n * f) / f
+const RATIO_INFO: Record<string, { label: string; when: string }> = {
+  'minor-second': { label: 'Minor second', when: 'Very small steps, for dense data screens where sizes barely change.' },
+  'major-second': { label: 'Major second', when: 'Small steps, for dense apps and dashboards.' },
+  'minor-third': { label: 'Minor third', when: 'Moderate steps, a common choice for product interfaces.' },
+  'major-third': { label: 'Major third', when: 'Clear steps between levels. Sistema’s default for most products.' },
+  'perfect-fourth': { label: 'Perfect fourth', when: 'Strong steps, for content and marketing pages.' },
+  'augmented-fourth': { label: 'Augmented fourth', when: 'Dramatic steps, for editorial pages with few levels.' },
+  'perfect-fifth': { label: 'Perfect fifth', when: 'Very large steps: headings grow quickly.' },
+  'golden-ratio': { label: 'Golden ratio', when: 'The largest steps. Few levels fit before headings get very large.' },
 }
 
-function lineHeightFor(px: number): number {
-  if (px >= 48) return 1.0
-  if (px >= 32) return 1.1
-  if (px >= 24) return 1.2
-  if (px >= 18) return 1.4
-  return 1.6
+const BASES: Array<[number, string]> = [[14, 'dense apps'], [16, 'the usual body size'], [18, 'reading-first sites']]
+
+const NAMING_INFO: Record<Naming, { label: string; when: string }> = {
+  numeric: { label: '1, 2, 3', when: 'Numbered steps. Neutral, and new steps fit at either end.' },
+  tailwind: { label: 'xs, sm, base', when: 'Tailwind’s names, which many component libraries follow.' },
+  steps: { label: '−2 to 6', when: 'Offsets from the base. Shows the math; harder to read in code.' },
 }
 
-function CopyIcon() {
+/** A row of options with the chosen one's reason underneath, like the standard picker. */
+function Options<T extends string | number>({ label, value, onChange, options, columns = 2 }: { label: string; value: T; onChange: (v: T) => void; options: Array<{ value: T; label: string; when: string }>; columns?: number }) {
+  const id = useId()
   return (
-    <svg width={13} height={13} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" strokeWidth="1.7" />
-    </svg>
-  )
-}
-
-function CheckIcon() {
-  return (
-    <svg width={13} height={13} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div>
+      <p id={`${id}-l`} className="text-label text-on-surface m-0 mb-2">{label}</p>
+      <div role="radiogroup" aria-labelledby={`${id}-l`} aria-describedby={`${id}-d`} className={`grid gap-1.5 ${columns === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {options.map(o => {
+          const on = o.value === value
+          return (
+            <button key={String(o.value)} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)}
+              className={`text-left rounded-radius-md px-3 py-2 text-label transition-colors motion-reduce:transition-none ${focusRing} ${on ? 'bg-surface-raised text-on-surface ring-2 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>
+              {o.label}
+            </button>
+          )
+        })}
+      </div>
+      <p id={`${id}-d`} className="text-caption text-on-surface-muted m-0 mt-2">{options.find(o => o.value === value)?.when}</p>
+    </div>
   )
 }
 
 export function TypeScaleCalculator() {
-  const [base, setBase] = useState(16)
-  const [ratioIndex, setRatioIndex] = useState(4) // Perfect Fourth default
-  const [customRatio, setCustomRatio] = useState('')
-  const [useCustom, setUseCustom] = useState(false)
+  const [base, setBase] = useState(DEFAULTS.base)
+  const [ratioName, setRatioName] = useState<string>(DEFAULTS.ratio)
+  const [names, setNames] = useState<Naming>(DEFAULTS.names)
   const [tab, setTab] = useState<'css' | 'dtcg'>('css')
   const [copied, setCopied] = useState(false)
+  const baseId = useId()
 
-  const ratio = useCustom
-    ? parseFloat(customRatio) || NAMED_RATIOS[ratioIndex].value
-    : NAMED_RATIOS[ratioIndex].value
+  const scale = useMemo(() => {
+    const r = computeTypeScale({ base, ratio: ratioName, names })
+    return r.ok ? r.scale : null
+  }, [base, ratioName, names])
+  const steps = scale?.steps ?? []
 
-  const stops = useMemo(() => {
-    return SCALE_STOPS.map(stop => {
-      const px = round(base * Math.pow(ratio, stop.step))
-      const rem = round(px / 16, 3)
-      const lh = lineHeightFor(px)
-      return { ...stop, px, rem, lh }
-    })
-  }, [base, ratio])
+  useEffect(() => {
+    trackToolPage('type_scale', { base, ratio: ratioName, names })
+  }, [base, ratioName, names])
 
-  const cssOutput = stops
-    .map(s => `  --text-${s.name}: ${s.rem}rem; /* ${s.px}px — ${s.role} */`)
-    .join('\n')
+  const css = `:root {\n${steps.map(s => `  --text-${s.name}: ${s.rem}rem; /* ${s.px}px */\n  --text-${s.name}--line-height: ${s.line_height};`).join('\n')}\n}`
+  const dtcg = JSON.stringify({ type: Object.fromEntries(steps.map(s => [s.name, { size: { $type: 'dimension', $value: `${s.px}px` }, 'line-height': { $type: 'number', $value: s.line_height } }])) }, null, 2)
 
-  const dtcgOutput = JSON.stringify(
-    {
-      type: Object.fromEntries(
-        stops.map(s => [
-          s.name,
-          {
-            $description: s.role,
-            size: { $type: 'dimension', $value: `${s.px}px` },
-            'line-height': { $type: 'number', $value: s.lh },
-          },
-        ])
-      ),
-    },
-    null,
-    2
-  )
-
-  function copy() {
-    const text = tab === 'css' ? `:root {\n${cssOutput}\n}` : dtcgOutput
-    navigator.clipboard.writeText(text).then(() => {
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(tab === 'css' ? css : dtcg)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-    })
+    } catch {}
   }
 
   return (
-    <div className="space-y-8">
-      {/* Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Base size */}
-        <div>
-          <label htmlFor="base-size" className="block font-mono text-[11px] tracking-[0.1em] uppercase text-on-surface-muted mb-2">
-            Base size
-          </label>
-          <div className="flex items-center gap-2">
-            <input
-              id="base-size"
-              type="number"
-              min={8}
-              max={24}
-              value={base}
-              onChange={e => setBase(Math.max(8, Math.min(24, parseInt(e.target.value) || 16)))}
-              className="w-20 h-9 px-3 border border-border rounded-radius-md bg-surface text-on-surface text-[14px] font-mono focus:outline-none focus:border-primary transition-colors"
-            />
-            <span className="text-[13px] text-on-surface-muted font-mono">px</span>
-          </div>
-          <p className="text-[11.5px] text-on-surface-subtle mt-1.5 m-0">
-            Typically 16px for body text
-          </p>
-        </div>
-
-        {/* Ratio */}
-        <div>
-          <label htmlFor="scale-ratio" className="block font-mono text-[11px] tracking-[0.1em] uppercase text-on-surface-muted mb-2">
-            Scale ratio
-          </label>
-          <div className="flex items-center gap-2">
-            <select
-              id="scale-ratio"
-              value={useCustom ? 'custom' : ratioIndex}
-              onChange={e => {
-                if (e.target.value === 'custom') {
-                  setUseCustom(true)
-                } else {
-                  setUseCustom(false)
-                  setRatioIndex(parseInt(e.target.value))
-                }
-              }}
-              className="flex-1 h-9 px-3 border border-border rounded-radius-md bg-surface text-on-surface text-[13px] focus:outline-none focus:border-primary transition-colors appearance-none"
-            >
-              {NAMED_RATIOS.map((r, i) => (
-                <option key={r.label} value={i}>
-                  {r.label} — {r.value}
-                </option>
+    <DemoLayout
+      controls={
+        <>
+          <ControlGroup label="Base size" hint="The size of body text, in pixels." htmlFor={baseId}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {BASES.map(([px, why]) => (
+                <button key={px} type="button" aria-pressed={base === px} title={why} onClick={() => setBase(px)}
+                  className={`h-control-height-sm px-3 rounded-radius-md text-label ${focusRing} ${base === px ? 'bg-surface-raised text-on-surface ring-2 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>{px}</button>
               ))}
-              <option value="custom">Custom ratio…</option>
-            </select>
-          </div>
-          {useCustom && (
-            <div className="flex items-center gap-2 mt-2">
-              <input
-                type="number"
-                step="0.001"
-                min="1.01"
-                max="3"
-                placeholder="e.g. 1.35"
-                value={customRatio}
-                onChange={e => setCustomRatio(e.target.value)}
-                className="w-28 h-9 px-3 border border-border rounded-radius-md bg-surface text-on-surface text-[14px] font-mono focus:outline-none focus:border-primary transition-colors"
-              />
+              <input id={baseId} type="number" min={LIMITS.base[0]} max={LIMITS.base[1]} value={base} aria-label="Base size in pixels"
+                onChange={e => setBase(Math.max(LIMITS.base[0], Math.min(LIMITS.base[1], parseInt(e.target.value) || DEFAULTS.base)))}
+                className={`w-20 h-control-height-sm px-3 rounded-radius-md border border-border-strong bg-surface-raised font-mono text-code text-on-surface ${focusRing}`} />
             </div>
-          )}
-        </div>
-      </div>
-
-      {/* Scale table */}
-      <div>
-        <div className="border border-border rounded-radius-lg overflow-hidden">
-          {/* Table header */}
-          <div className="grid grid-cols-[80px_80px_64px_80px_1fr] gap-0 border-b border-border bg-surface-sunken px-5 py-2.5">
-            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-on-surface-subtle">Token</span>
-            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-on-surface-subtle">px</span>
-            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-on-surface-subtle">rem</span>
-            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-on-surface-subtle">Line-h</span>
-            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-on-surface-subtle">Suggested role</span>
+            <p className="text-caption text-on-surface-muted m-0 mt-2">{BASES.find(([px]) => px === base)?.[1] ? `${base}px: ${BASES.find(([px]) => px === base)![1]}.` : `${base}px, set by hand.`}</p>
+          </ControlGroup>
+          <Options label="Ratio between steps" value={ratioName} onChange={setRatioName}
+            options={Object.entries(RATIOS).map(([k, v]) => ({ value: k, label: `${RATIO_INFO[k]?.label ?? k} · ${v}`, when: RATIO_INFO[k]?.when ?? '' }))} />
+          <Options label="Step names" value={names} onChange={setNames} columns={3}
+            options={NAMING.map(n => ({ value: n, label: NAMING_INFO[n].label, when: `${NAMING_INFO[n].when} Follow your component library if it has a convention.` }))} />
+        </>
+      }
+      output={
+        <div className="grid gap-4">
+          <div className="rounded-radius-xl bg-surface-raised shadow-featured divide-y divide-border overflow-hidden">
+            {[...steps].reverse().map(s => (
+              <div key={s.step} className="grid gap-x-6 gap-y-1 px-5 md:px-6 py-4 md:grid-cols-[132px_minmax(0,1fr)] items-baseline">
+                <span className="text-caption text-on-surface-muted tabular-nums">
+                  <span className="font-mono text-on-surface">{s.name}</span> · {s.px}px · {s.line_height}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-on-surface truncate" style={{ fontSize: `${s.px}px`, lineHeight: s.line_height }}>Solid foundations</span>
+                  {s.notes && <span className="block text-caption text-on-surface-muted mt-1">{s.notes.join(' ')}</span>}
+                </span>
+              </div>
+            ))}
           </div>
-          {/* Rows — reversed so display is at top */}
-          {[...stops].reverse().map(stop => (
-            <div
-              key={stop.name}
-              className="grid grid-cols-[80px_80px_64px_80px_1fr] gap-0 border-b border-border last:border-0 px-5 py-3 items-center hover:bg-surface-sunken transition-colors"
-            >
-              <span className="font-mono text-[13px] text-primary">text-{stop.name}</span>
-              <span className="font-mono text-[13px] text-on-surface">{stop.px}</span>
-              <span className="font-mono text-[12px] text-on-surface-muted">{stop.rem}</span>
-              <span className="font-mono text-[12px] text-on-surface-muted">{stop.lh}</span>
-              <span className="text-[12px] text-on-surface-subtle">{stop.role}</span>
+          <p className="text-caption text-on-surface-muted m-0">Line heights are starting points from the typography guide, with body text in the body range. The type scale play sets each role’s final value, with weights, letter spacing, and the product’s roles.</p>
+
+          <div className="rounded-radius-xl bg-surface-raised p-4 md:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div role="group" aria-label="Output format" className="inline-flex p-1 rounded-radius-lg bg-surface-hover">
+                {(['css', 'dtcg'] as const).map(t => (
+                  <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}
+                    className={`h-control-height-sm px-3 rounded-radius-md text-label text-on-surface-muted hover:text-on-surface aria-pressed:bg-surface-raised aria-pressed:text-on-surface aria-pressed:shadow-control ${focusRing}`}>
+                    {t === 'css' ? 'CSS variables' : 'DTCG JSON'}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={copy}
+                className={`inline-flex items-center gap-2 h-control-height-sm px-3 rounded-radius-md text-label ${focusRing} ${copied ? 'bg-success text-on-success' : 'border border-border-strong text-on-surface hover:bg-surface-hover'}`}>
+                {copied ? 'Copied' : 'Copy'}
+              </button>
             </div>
-          ))}
-        </div>
-        <p className="text-[11.5px] text-on-surface-subtle mt-3 m-0">
-          Line heights are suggested defaults. The{' '}
-          <span className="font-mono text-[11px] bg-surface-raised border border-border rounded px-1 py-0.5">generate-type-scale</span>{' '}
-          play adjusts these per role based on your product&apos;s density and stance.
-        </p>
-      </div>
-
-      {/* Output */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-1 border border-border rounded-radius-md p-0.5 bg-surface-sunken">
-            <button
-              onClick={() => setTab('css')}
-              className={[
-                'h-7 px-3 rounded text-[12px] font-medium transition-colors',
-                tab === 'css'
-                  ? 'bg-surface text-on-surface shadow-sm'
-                  : 'text-on-surface-muted hover:text-on-surface',
-              ].join(' ')}
-            >
-              CSS variables
-            </button>
-            <button
-              onClick={() => setTab('dtcg')}
-              className={[
-                'h-7 px-3 rounded text-[12px] font-medium transition-colors',
-                tab === 'dtcg'
-                  ? 'bg-surface text-on-surface shadow-sm'
-                  : 'text-on-surface-muted hover:text-on-surface',
-              ].join(' ')}
-            >
-              DTCG JSON
-            </button>
+            <pre className="font-mono text-code text-on-surface bg-surface rounded-radius-lg p-4 m-0 overflow-x-auto max-h-[320px]">{tab === 'css' ? css : dtcg}</pre>
           </div>
-          <button
-            onClick={copy}
-            className="flex items-center gap-1.5 h-8 px-3 border border-border rounded-radius-md text-[12px] font-medium text-on-surface-muted hover:text-on-surface hover:bg-surface-sunken transition-colors"
-          >
-            {copied ? <CheckIcon /> : <CopyIcon />}
-            {copied ? 'Copied' : 'Copy'}
-          </button>
         </div>
-        <pre className="bg-surface-sunken border border-border rounded-radius-lg p-5 text-[12px] font-mono text-on-surface-muted leading-[1.7] overflow-x-auto m-0 whitespace-pre-wrap">
-          {tab === 'css'
-            ? `:root {\n${cssOutput}\n}`
-            : dtcgOutput}
-        </pre>
-        {tab === 'dtcg' && (
-          <p className="text-[11.5px] text-on-surface-subtle mt-3 m-0">
-            DTCG JSON is a starting point for the{' '}
-            <span className="font-mono text-[11px] bg-surface-raised border border-border rounded px-1 py-0.5">generate-type-scale</span>{' '}
-            play, which adds weights, letter-spacing, and named semantic roles based on your project context.
-          </p>
-        )}
-      </div>
-
-      {/* API callout */}
-      <div className="border border-border rounded-radius-lg p-5 bg-surface-raised">
-        <p className="font-mono text-[11px] tracking-[0.1em] uppercase text-on-surface-muted mb-2 m-0">
-          Use in a play
-        </p>
-        <p className="text-[13px] text-on-surface-muted leading-[1.5] m-0">
-          Paste your chosen ratio and base size into the{' '}
-          <code className="font-mono text-[12px] bg-surface border border-border rounded px-1 py-0.5 text-on-surface">typography_direction</code>{' '}
-          variable when running{' '}
-          <code className="font-mono text-[12px] bg-surface border border-border rounded px-1 py-0.5 text-on-surface">generate-type-scale</code>.
-          The play applies this scale to semantic roles with context-appropriate weights and spacing.
-        </p>
-      </div>
-    </div>
+      }
+    />
   )
 }

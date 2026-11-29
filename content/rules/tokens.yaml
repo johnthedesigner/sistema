@@ -1,0 +1,69 @@
+- id: tokens.source.dtcg
+  statement: Token values are written once, in DTCG JSON under tokens/src/. Compiled CSS and DESIGN.md front matter are generated from it and never edited by hand.
+  reason: One source of truth. A value edited in two places drifts.
+  layer: sistema-default
+  severity: blocking
+  applies_to: tokens/src/*.json, compiled CSS, DESIGN.md front matter
+  checked_by: [play.tokens.pipeline evidence]
+  sources: [guide.tokens.architecture#the-tier-model]
+
+- id: tokens.naming.role
+  statement: Token names state the role, not the value (color.on-surface-muted, not color.gray-600).
+  reason: Role names survive value changes and tell the reader where a token belongs.
+  layer: sistema-default
+  severity: advisory
+  applies_to: semantic tokens
+  sources: [guide.tokens.architecture#name-for-role-not-value]
+
+- id: tokens.usage.no-raw-values
+  statement: >-
+    Components and pages use role tokens for color, type, radius, spacing, and shadow. No hex, rgb,
+    hsl, or one-off pixel values for anything a token covers. Token definition files, third-party
+    styles, and test fixtures are exempt.
+  reason: A raw value can't follow a theme or a change to the system, and it is where drift starts.
+  layer: sistema-default
+  severity: blocking
+  measure: { kind: presence }
+  applies_to: components and pages
+  checked_by: [play.tokens.coverage-audit evidence, play.components.audit evidence]
+  sources: [guide.tokens.architecture#the-tier-model]
+
+- id: tokens.naming.consistent
+  statement: >-
+    Every token category (color, type, space, shape, depth, motion) follows the same naming pattern, so a
+    person or agent who knows one name can predict the others.
+  reason: Agents guess names they haven't seen. A consistent pattern turns those guesses into correct names instead of invented ones.
+  layer: sistema-default
+  severity: advisory
+  applies_to: tokens/src/*.json
+  sources: [guide.ai.llm-compatibility#names-an-agent-can-predict]
+
+- id: tokens.modes.overrides-only
+  statement: >-
+    A mode file (such as color.dark.json, spacing.compact.json, or motion.reduced.json) holds only tokens
+    that already exist in the defaults, under the same names. It defines no new tokens.
+  reason: Components use the same role tokens in every mode. A token that exists only in one mode leaves components with nothing to use in the others.
+  layer: sistema-default
+  severity: blocking
+  measure: { kind: presence }
+  applies_to: tokens/src/*.<mode>.json
+  checked_by: [play.tokens.add-mode evidence, play.tokens.pipeline evidence]
+  sources: [guide.tokens.architecture#keep-the-kinds-independent]
+
+- id: tokens.modes.one-kind
+  statement: Each token is changed by at most one kind of mode (theme, density, or motion), so modes combine without conflict.
+  reason: When two kinds of mode change the same token, the result depends on which selector wins, and combinations such as dark and compact break.
+  layer: sistema-default
+  severity: blocking
+  measure: { kind: presence }
+  applies_to: tokens/src/*.<mode>.json
+  checked_by: [play.tokens.add-mode evidence, play.tokens.pipeline evidence]
+  sources: [guide.tokens.architecture#keep-the-kinds-independent]
+
+- id: tokens.modes.no-component-changes
+  statement: Adding a mode changes no component code. A component that breaks in a mode is fixed to use role tokens.
+  reason: Modes work because components use role tokens. A per-mode fix in a component hides a raw value that will break the next mode too.
+  layer: sistema-default
+  severity: advisory
+  applies_to: components when a mode is added
+  sources: [guide.tokens.architecture#keep-the-kinds-independent]

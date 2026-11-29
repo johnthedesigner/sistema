@@ -1,22 +1,26 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import type { SearchEntry, SearchEntryType } from '@/lib/search'
 import { scoreEntry } from '@/lib/search'
 
 const TYPE_CONFIG: Record<SearchEntryType, { label: string; bg: string; color: string }> = {
-  play: { label: 'play', bg: 'var(--color-primary-container)', color: 'var(--color-on-primary-container)' },
-  featured: { label: 'featured', bg: 'var(--color-primary)', color: 'var(--color-on-primary)' },
-  kb: { label: 'kb', bg: 'var(--color-surface-sunken)', color: 'var(--color-on-surface-muted)' },
-  tool: { label: 'tool', bg: 'var(--color-brand-yellow-50)', color: 'var(--color-on-surface-muted)' },
+  workflow: { label: 'workflow', bg: 'var(--color-surface-inverse)', color: 'var(--color-on-surface-inverse)' },
+  play: { label: 'play', bg: 'var(--color-surface-selected)', color: 'var(--color-on-surface)' },
+  guide: { label: 'guide', bg: 'var(--color-surface-selected)', color: 'var(--color-on-surface)' },
+  opinion: { label: 'opinion', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
+  rule: { label: 'rule', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
+  file: { label: 'file format', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
+  source: { label: 'source', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
+  tool: { label: 'tool', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
 }
 
 function TypeBadge({ type }: { type: SearchEntryType }) {
   const { label, bg, color } = TYPE_CONFIG[type]
   return (
     <span
-      className="inline-flex items-center shrink-0 h-[20px] px-1.5 rounded font-mono text-[10px] font-medium"
+      className="inline-flex items-center shrink-0 h-[20px] px-1.5 rounded-radius-sm font-mono text-caption font-medium"
       style={{ background: bg, color }}
     >
       {label}
@@ -69,14 +73,14 @@ export function CommandPalette({ open, onClose }: Props) {
     }
   }, [open])
 
-  const results: SearchEntry[] = query.length === 0
+  const results: SearchEntry[] = useMemo(() => query.length === 0
     ? []
     : entries
         .map(e => ({ entry: e, score: scoreEntry(e, query) }))
         .filter(r => r.score > 0)
         .sort((a, b) => b.score - a.score)
         .slice(0, 10)
-        .map(r => r.entry)
+        .map(r => r.entry), [entries, query])
 
   // Reset active index when results change
   useEffect(() => {
@@ -115,13 +119,13 @@ export function CommandPalette({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center px-4"
-      style={{ paddingTop: 'clamp(60px, 15vh, 160px)', background: 'rgba(14,17,22,0.45)' }}
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 bg-surface-inverse/45"
+      style={{ paddingTop: 'clamp(60px, 15vh, 160px)' }}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[560px] rounded-radius-xl border border-border bg-surface-raised overflow-hidden"
-        style={{ boxShadow: 'var(--shadow-md)' }}
+        className="w-full max-w-[560px] rounded-radius-xl bg-surface-raised shadow-overlay overflow-hidden"
+        
         onClick={e => e.stopPropagation()}
       >
         {/* Input row */}
@@ -133,32 +137,32 @@ export function CommandPalette({ open, onClose }: Props) {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search plays, KB entries, tools…"
-            className="flex-1 text-[15px] text-on-surface placeholder-on-surface-muted bg-transparent border-none outline-none"
+            className="flex-1 text-body-sm text-on-surface placeholder-on-surface-muted bg-transparent border-none outline-none"
           />
           {query ? (
             <button
               onClick={() => { setQuery(''); inputRef.current?.focus() }}
-              className="text-[11px] font-mono text-on-surface-muted hover:text-on-surface border border-border rounded px-1.5 py-0.5 transition-colors"
+              className="text-caption font-mono text-on-surface-muted hover:text-on-surface border border-border rounded-radius-sm px-1.5 py-0.5 transition-colors"
             >
               clear
             </button>
           ) : (
-            <kbd className="font-mono text-[11px] text-on-surface-subtle border border-border rounded px-1.5 py-0.5">
+            <kbd className="font-mono text-caption text-on-surface-faint border border-border rounded-radius-sm px-1.5 py-0.5">
               esc
             </kbd>
           )}
         </div>
 
         {/* Results */}
-        <div className="overflow-y-auto" style={{ maxHeight: 380 }}>
+        <div className="overflow-y-auto max-h-[380px]">
           {query.length === 0 && (
-            <div className="flex items-center justify-center py-10 text-[13px] text-on-surface-muted">
+            <div className="flex items-center justify-center py-10 text-body-sm text-on-surface-muted">
               Type to search {entries.length > 0 ? `${entries.length} entries` : '…'}
             </div>
           )}
 
           {query.length > 0 && results.length === 0 && (
-            <div className="flex items-center justify-center py-10 text-[13px] text-on-surface-muted">
+            <div className="flex items-center justify-center py-10 text-body-sm text-on-surface-muted">
               No results for &ldquo;{query}&rdquo;
             </div>
           )}
@@ -172,7 +176,7 @@ export function CommandPalette({ open, onClose }: Props) {
                     <button
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors"
                       style={{
-                        background: isActive ? 'var(--color-surface-sunken)' : 'transparent',
+                        background: isActive ? 'var(--color-surface-subtle)' : 'transparent',
                         borderLeft: isActive ? '2px solid var(--color-primary)' : '2px solid transparent',
                       }}
                       onMouseEnter={() => setActiveIndex(i)}
@@ -180,16 +184,16 @@ export function CommandPalette({ open, onClose }: Props) {
                     >
                       <TypeBadge type={entry.type} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13.5px] font-medium text-on-surface m-0 truncate">
+                        <p className="text-body-sm font-medium text-on-surface m-0 truncate">
                           {entry.title}
                         </p>
                         {entry.description && (
-                          <p className="text-[12px] text-on-surface-muted m-0 truncate mt-0.5">
+                          <p className="text-caption text-on-surface-muted m-0 truncate mt-0.5">
                             {entry.description}
                           </p>
                         )}
                       </div>
-                      <span className="shrink-0 font-mono text-[11px] text-on-surface-subtle">
+                      <span className="shrink-0 font-mono text-caption text-on-surface-faint">
                         {entry.meta}
                       </span>
                     </button>
@@ -201,16 +205,16 @@ export function CommandPalette({ open, onClose }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-4 px-4 h-[34px] border-t border-border bg-surface-sunken">
-          <span className="flex items-center gap-1.5 font-mono text-[11px] text-on-surface-subtle">
-            <kbd className="px-1 border border-border rounded text-[10px]">↑↓</kbd>
+        <div className="flex items-center gap-4 px-4 h-[34px] border-t border-border bg-surface-subtle">
+          <span className="flex items-center gap-1.5 font-mono text-caption text-on-surface-faint">
+            <kbd className="px-1 border border-border rounded-radius-sm text-caption">↑↓</kbd>
             navigate
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-[11px] text-on-surface-subtle">
-            <kbd className="px-1 border border-border rounded text-[10px]">↵</kbd>
+          <span className="flex items-center gap-1.5 font-mono text-caption text-on-surface-faint">
+            <kbd className="px-1 border border-border rounded-radius-sm text-caption">↵</kbd>
             open
           </span>
-          <span className="ml-auto font-mono text-[11px] text-on-surface-subtle">
+          <span className="ml-auto font-mono text-caption text-on-surface-faint">
             {indexLoaded.current ? `${entries.length} indexed` : 'loading…'}
           </span>
         </div>

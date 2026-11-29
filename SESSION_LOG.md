@@ -2,33 +2,33 @@
 
 ## Current State
 
-**Phase:** 8
-**Last completed task:** 7.5 — Phase 7 housekeeping
-**Next task:** 8.0 — Google Fonts Knowledge synthesis
-**Blockers:** Google Fonts Knowledge requires manual license verification (JS-rendered; check `fonts.google.com/knowledge` footer in a browser for CC BY 4.0 notice before synthesizing)
-**Notes:** Build: 135 static pages. All lint checks passing. 22-palette library live at `/tools/palette`. Campaign app live at `/campaigns`. Color mode selector wired to `generate-color-scheme`.
+**Phase:** VF (final review and single merge). Phase 6 approved 2026-11-29. See `docs/v2/ROADMAP.md` section 4, `tasks/v2/phase-vf.md`, and `docs/v2/REVIEW_GUIDE.md`.
+**Branch:** `v2` until the merge in VF.4. After it, `main` is production and each phase works on its own branch (`docs/META-PLAN.md`, proposed in VF.2, to confirm in VF.3).
+**Last completed task:** VF.3 (owner review; merge approved).
+**Next task:** VF.4, merge `v2` into `main` and smoke-test production.
+**Blockers:** none.
+**Notes:** Preview: https://sistema-git-v2-jtd-604ef502.vercel.app. `v1-baseline` tag marks `main` before v2. Production domain: https://sistema.johnthedesigner.com. Commit messages start with the task ID (`VF.1: ...`), and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses.
 
 ---
 
 ## Session log
 
-*Phase 0 session entries archived to `logs/phase-0.md`.*
-*Phase 1 session entries archived to `logs/phase-1.md`.*
-*Phase 2 session entries archived to `logs/phase-2.md`.*
-*Phase 2b session entries archived to `logs/phase-2b.md`.*
-*Phase 3 session entries archived to `logs/phase-3.md`.*
-*Phase 4 session entries archived to `logs/phase-4.md`.*
-*Phase 5 session entries archived to `logs/phase-5.md`.*
-*Phase 6 session entries archived to `logs/phase-6.md`.*
-*Phase 7 session entries archived to `logs/phase-7.md`.*
+### 2026-11-28 — Phase 6 housekeeping
 
-### 2026-05-13 — Task 7.5: Phase 7 housekeeping
+- Retro, review guide started, AGENTS.md, `tasks/v2/phase-vf.md`. Phase 6 entries are archived in `logs/v2-phase-6.md`.
 
-**What was done:**
-- Archived Phase 7 session entries (tasks 7.0–7.4) to `logs/phase-7.md`
-- Compressed `tasks/phase-7.md` to one-paragraph summaries (all five tasks complete)
-- Updated `AGENTS.md` with 8 new patterns from Phase 7: culori v4 ESM interop (`createRequire`), `toGamut` two-argument TypeScript signature, campaign definition format in `_meta/CAMPAIGNS.md`, sessionStorage key namespacing for campaigns, localStorage-backed form pre-fill pattern, `mounted` state guard for storage access in client components, CC BY-NC synthesis rules, static tool data in `public/`
-- Wrote `docs/phase-7-retro.md`
-- Generated `tasks/phase-8.md` (tasks 8.0–8.4: Google Fonts Knowledge, second campaign, custom palette seed input, Stage 6 exemplars, housekeeping)
-- Updated SESSION_LOG.md current state to Phase 8
-- Build: 135 static pages. Lint: passing.
+### 2026-11-29 — VF.0
+
+- Closeness check for plays, opinions, and rules: two opinion fixes. The AI interface guide sourced (Carbon for AI, Apple HIG generative AI, Google PAIR), with reference notes. The open findings were decided with the owner: specimen retry note, firmer outline text, skill visit ID after launch.
+
+### 2026-11-29 — VF.1
+
+- Lint, typecheck, 258 tests, the content check at every level, and the build all pass; the one lint warning (command palette results) fixed. 33 behavior checks against the preview pass: `/raw` routes, every tool API's GET example, `/mcp`, the visit ID rewrite, and the three skill downloads. Results are in `docs/v2/REVIEW_GUIDE.md`. A visit ID must be `test-` or `internal-` plus a UUID to be added to links; `smoketest` is ignored by design.
+
+### 2026-11-29 — VF.2
+
+- `docs/META-PLAN.md` rewritten for v2: what Sistema is, where the working files are, how phases, tasks, sessions, checks, and phase ends run, and a proposed branch model for after the merge (a branch per phase, merged at its gate; urgent fixes on short branches). `AGENTS.md`'s top note and work conventions no longer describe the overhaul as in progress.
+
+### 2026-11-29 — VF.3
+
+- Owner review. Fixes: the footer rests on neutral.900, with blue, red, and yellow as equal hover states; the Figma import steps say what to do (create a collection named Primitives) everywhere they appear, and the demo builds its numbered steps from the export; content principle 10 on written steps. Figma MCP setup agreed as the first V7 task (backlog "After launch"). Merge approved.

@@ -1,243 +1,198 @@
 ---
-version: alpha
-name: Sistema
-description: Design system knowledge base and playbook tool for designers and developers. Bold, utilitarian, typographically driven. Light primary; dark on time-based trigger.
-
+# Generated from tokens/src by `npm run tokens`. Do not edit.
+name: "Sistema"
 colors:
-  primary: "#0070FF"
-  secondary: "#FFE135"
-  tertiary: "#E60026"
-  neutral-0: "#FFFFFF"
-  neutral-50: "#F8F9FA"
-  neutral-100: "#F1F3F5"
-  neutral-200: "#E5E7EB"
-  neutral-500: "#6B7280"
-  neutral-700: "#374151"
-  neutral-900: "#111827"
-  dark-surface: "#111111"
-  dark-surface-raised: "#1C1C1C"
-  dark-surface-overlay: "#252525"
-  dark-border: "#2D2D2D"
-  dark-text-primary: "#F3F4F6"
-  dark-text-secondary: "#9CA3AF"
-
-typography:  # [default — review: Inter not yet configured; add via next/font before shipping]
-  display:
-    fontFamily: Inter
-    fontSize: 40px
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: -0.02em
-  h1:
-    fontFamily: Inter
-    fontSize: 32px
-    fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: -0.015em
-  h2:
-    fontFamily: Inter
-    fontSize: 24px
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: -0.01em
-  h3:
-    fontFamily: Inter
-    fontSize: 20px
-    fontWeight: 600
-    lineHeight: 1.25
-    letterSpacing: 0em
-  h4:
-    fontFamily: Inter
-    fontSize: 16px
-    fontWeight: 600
-    lineHeight: 1.35
-    letterSpacing: 0em
-  body-lg:
-    fontFamily: Inter
-    fontSize: 18px
-    fontWeight: 400
-    lineHeight: 1.7
-    letterSpacing: 0em
-  body-md:
-    fontFamily: Inter
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 1.6
-    letterSpacing: 0em
-  body-sm:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: 0em
-  label:
-    fontFamily: Inter
-    fontSize: 12px
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: 0.02em
-  code:
-    fontFamily: JetBrains Mono  # [default — review]
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.6
-    letterSpacing: 0em
-
-rounded:  # [default — review]
-  sm: 4px
-  md: 8px
-  lg: 12px
-  full: 9999px
-
-spacing:  # [default — review: 4px base unit]
-  xs: 4px
-  sm: 8px
-  md: 16px
-  lg: 24px
-  xl: 40px
-  2xl: 64px
-  gutter: 24px
-  margin: 48px
-
-components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.neutral-0}"
-    rounded: "{rounded.md}"
-    padding: "10px 20px"
-  button-primary-hover:
-    backgroundColor: "#0055CC"
-  button-secondary:
-    backgroundColor: "transparent"
-    textColor: "{colors.primary}"
-    borderColor: "{colors.primary}"
-    rounded: "{rounded.md}"
-    padding: "10px 20px"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.neutral-700}"
-    rounded: "{rounded.md}"
-    padding: "10px 20px"
-  input:
-    backgroundColor: "{colors.neutral-0}"
-    borderColor: "{colors.neutral-200}"
-    textColor: "{colors.neutral-900}"
-    rounded: "{rounded.md}"
-    padding: "10px 14px"
-  input-focus:
-    borderColor: "{colors.primary}"
-  card:
-    backgroundColor: "{colors.neutral-0}"
-    borderColor: "{colors.neutral-200}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.lg}"
+  surface: "#FBFBFC"
+  surface-raised: "#FFFFFF"
+  surface-overlay: "#FFFFFF"
+  surface-subtle: "#FBFBFC"
+  surface-featured: "#FFFFFF"
+  surface-hover: "#F2F3F5"
+  surface-selected: "#E6E8EB"
+  surface-highlight: "#F2F3F5"
+  surface-inverse: "#202329"
+  on-surface-inverse: "#FBFBFC"
+  surface-brand: "#0654BE"
+  on-surface-brand: "#FFFFFF"
+  on-surface: "#171B20"
+  on-surface-muted: "#484C54"
+  on-surface-faint: "#555A61"
+  on-surface-disabled: "#979CA4"
+  border: "#DADCE1"
+  border-strong: "#747981"
+  border-focus: "#2073F0"
+  primary: "#1163D8"
+  primary-hover: "#0047A7"
+  on-primary: "#FFFFFF"
+  primary-container: "#DBE9FF"
+  on-primary-container: "#00317B"
+  link: "#0654BE"
+  secondary: "#31363D"
+  secondary-hover: "#202329"
+  on-secondary: "#FFFFFF"
+  secondary-container: "#E6E8EB"
+  on-secondary-container: "#31363D"
+  error: "#b01c1c"
+  error-hover: "#85080d"
+  on-error: "#FFFFFF"
+  error-container: "#ffe2dd"
+  on-error-container: "#710408"
+  warning: "#763e02"
+  on-warning: "#FFFFFF"
+  warning-container: "#ffe3d0"
+  on-warning-container: "#562a00"
+  success: "#08682c"
+  on-success: "#FFFFFF"
+  success-container: "#ccf2d1"
+  on-success-container: "#003f17"
+  info: "#164fcd"
+  on-info: "#FFFFFF"
+  info-container: "#dde9ff"
+  on-info-container: "#002991"
+  brand-yellow: "#FFCC33"
+  brand-red: "#E60026"
+  brand-blue: "#0070FF"
+  brand-yellow-subtle: "#fff3d3"
+  footer-neutral: "#171B20"
+  footer-blue: "#1163D8"
+  footer-red: "#F64C4C"
+  footer-yellow: "#E5B93B"
+  on-footer: "#FFFFFF"
+  on-footer-yellow: "#171B20"
+  on-footer-red: "#171B20"
+  footer-neutral-line: "#282C33"
+  footer-blue-line: "#0654BE"
+  footer-red-line: "#E33238"
+  footer-yellow-line: "#D2A82D"
+typography:
+  display: { fontFamily: "Plus Jakarta Sans", fontSize: 76, fontWeight: 700, lineHeight: 1.02 }
+  title: { fontFamily: "Plus Jakarta Sans", fontSize: 49, fontWeight: 700, lineHeight: 1.1 }
+  heading-xl: { fontFamily: "Plus Jakarta Sans", fontSize: 39, fontWeight: 700, lineHeight: 1.15 }
+  heading-lg: { fontFamily: "Plus Jakarta Sans", fontSize: 31, fontWeight: 600, lineHeight: 1.2 }
+  heading-md: { fontFamily: "Plus Jakarta Sans", fontSize: 25, fontWeight: 600, lineHeight: 1.3 }
+  heading-sm: { fontFamily: "Plus Jakarta Sans", fontSize: 20, fontWeight: 600, lineHeight: 1.35 }
+  body-lg: { fontFamily: "Inter", fontSize: 20, fontWeight: 400, lineHeight: 1.6 }
+  body: { fontFamily: "Inter", fontSize: 16, fontWeight: 400, lineHeight: 1.6 }
+  body-sm: { fontFamily: "Inter", fontSize: 13, fontWeight: 400, lineHeight: 1.5 }
+  label: { fontFamily: "Inter", fontSize: 13, fontWeight: 500, lineHeight: 1.35 }
+  caption: { fontFamily: "Inter", fontSize: 12, fontWeight: 400, lineHeight: 1.4 }
+  code: { fontFamily: "JetBrains Mono", fontSize: 13, fontWeight: 400, lineHeight: 1.6 }
+rounded:
+  none: 0
+  sm: 6
+  md: 8
+  lg: 12
+  xl: 16
+  full: 9999
+spacing:
+  0: 0
+  1: 4
+  2: 8
+  3: 12
+  4: 16
+  5: 20
+  6: 24
+  8: 32
+  10: 40
+  12: 48
+  16: 64
+  20: 80
+  24: 96
 ---
 
-# Sistema Design System
+<!-- This project follows Sistema. To continue, fetch the URL in sistema.json "continue". -->
 
 ## Overview
 
-Sistema is a knowledge base and playbook tool for designers and developers who build and maintain design systems. The UI handles two modes without switching personalities: text-dense knowledge base reading, and focused step-by-step playbook flows.
+Sistema's site explains a method for building design systems with an AI agent, for designers and engineers. It should feel calm and editorial, with a recognizable brand, and show the craft it teaches.
 
-The visual stance is bold and utilitarian. The brand palette — electric blue (#0070FF), high-contrast yellow (#FFE135), and red (#E60026) — is graphic and primary in spirit, signaling design expertise and a strong point of view. Color is used as signal and accent, not decoration; typography and spacing carry the layout.
+**What the site needs:**
+- Long guides are comfortable to read, with clear headings and tables.
+- The one action that matters, copying a prompt, is never in doubt.
+- Reference (plays, rules, opinions) is easy to scan and link to.
+- The brand is recognizable without competing with the content.
+- It works as well in dark as in light.
 
-The tone is professional, not clinical. This product has opinions. It should feel like it was made by someone who understands design systems deeply, not assembled from a generic component kit.
+**Direction values** (the owner's answers, waiting for approval):
+- How much color: brand.
+- Accent seed: #0070FF (fixed, the brand blue). Brand marks: yellow #FFCC33 and red #E60026, for the logo and brand moments only.
+- Grays: tinted toward the blue, seed #6D727A (proposed: warm).
+- Control radius 8px; chips fully round.
+- Panels separate by tone.
+- Typefaces: Inter for text and interface; Plus Jakarta Sans for headings and the logo lockups (changed from Fraunces, 2026-11-28).
+- Density: comfortable. Theme: light first, with dark.
+- Rendering: https://sistema-git-v2-jtd-604ef502.vercel.app/api/specimen?accent=%230070FF&neutral=tinted&presence=brand&radius=8&chips=pill&separation=tone&density=comfortable&font=Inter&display_font=Fraunces&theme=light&layout=article&format=html
+- Role stops: surface gray 50; surface-raised white; surface-hover gray 100; surface-selected gray 150; surface-inverse gray 850; surface-brand blue 600; on-surface gray 900 (850 until 2026-11-28); on-surface-muted gray 650; on-surface-faint gray 600; border gray 200; border-strong gray 450; border-focus blue 500; primary blue 550; primary-hover blue 650; primary-container blue 150; link blue 600.
 
-Light mode is the primary experience. Dark mode activates via a time-based browser trigger (JavaScript) — not a manual toggle or OS preference. Both themes are fully resolved.
+**What stands out:**
 
-WCAG 2.2 AA applies throughout.
-
-This system does not look like: Notion, Linear, or any gray-on-white productivity default. It does not look like a marketing site or a consumer app.
+| Screen | Featured | Quiet | Brand or inverse block |
+|---|---|---|---|
+| Home | The prompt box | Navigation, narrative sections | One brand band near the end |
+| Guide | Nothing; the text leads | "On this page", related plays | None |
+| Play or workflow | The prompt box | Contract details, rules | None |
+| Reference lists | Nothing | Filters | None |
+| Tools | The tool's result | Controls | None |
 
 ## Colors
 
-The palette is built on three brand colors and a cool neutral scale. Every text/background pairing must meet 4.5:1 for normal text and 3:1 for UI components and large text.
-
-- **Primary (#0070FF):** Electric blue. Primary interactive actions, links, focus rings. Contrast on white: 3.95:1 — passes for large text and UI components, not for small body text. For body-copy links, use #0055CC (5.9:1 on white). On dark surfaces (#111111), passes at 4.93:1 and may be used freely.
-- **Secondary (#FFE135):** High-contrast yellow. Accent use only — badges, highlight fills, decorative borders, non-text emphasis. Must not appear as text or icon on any light surface (1.3:1 on white). On dark surfaces, yellow text passes at 15:1 — use deliberately, not liberally.
-- **Tertiary (#E60026):** Brand red. Brand expression, callouts, and emphasis that is not an error state. On white: 4.73:1 (passes AA). On dark (#111111): 4.1:1 — use only for large text or UI components in dark mode. A separate error token (distinct value) must be defined for form validation and error states; do not reuse this value.
-- **Neutral scale:** Cool grays. Surfaces, text, borders, and metadata. Not warm-tinted, not blue-tinted.
-- **Dark mode surfaces:** Designed explicitly, not inverted from light values. Base: #111111. Raised (cards, panels): #1C1C1C. Overlay (modals, dropdowns): #252525. Elevated surfaces in dark mode use lighter tonals — not darker shadows — to express hierarchy.
+- **Surfaces:** the page (`surface`), panels and cards (`surface-raised`), menus and dialogs (`surface-overlay`), quiet zones such as the guide sidebar (`surface-subtle`), and the emphasis surfaces `surface-featured`, `surface-inverse`, and `surface-brand`, each with its `on-*` text role.
+- **Text:** `on-surface`, `on-surface-muted` for secondary text, `on-surface-faint` for captions and metadata.
+- **Accent:** the brand blue as `primary` (buttons, focus, selection outlines) and `link`, which is dark enough for small text. Blue is used at full strength or not at all: no pale blue fills. The rest is neutral and high-contrast, with the inverse surface for marks that need weight (2026-11-28).
+- **Brand marks:** yellow and red appear in the logo and deliberate brand moments only, never as status. Red never means an error.
+- **Grays** lean toward the blue, so the chrome and the accent feel of a piece.
+- **Feedback:** error, warning, success, and info from their own ramps, as small marks and in message icons and titles.
+- **States:** `surface-hover` and `surface-selected` are gray steps; a chosen option adds a blue outline.
+- What stands out on each screen is in the Overview.
 
 ## Typography
 
-Two typefaces serve distinct roles. [default — review: neither font is yet configured in the codebase; install via next/font before implementation.]
-
-- **UI and body (Inter):** All interface text, headings, and body copy. Variable weight from 400 (body) to 700 (display). Highly legible at all sizes; excellent variable font support for optical sizing and weight.
-- **Code (JetBrains Mono):** Code blocks, token names, CLI examples, and technical data labels. A first-class content type for this product — monospace is not an afterthought. [default — review]
-
-**Scale (9 levels):**
-
-| Role | Size | Weight | Line height | Tracking |
-|---|---|---|---|---|
-| Display | 40px | 700 | 1.1 | −0.02em |
-| H1 | 32px | 700 | 1.15 | −0.015em |
-| H2 | 24px | 600 | 1.2 | −0.01em |
-| H3 | 20px | 600 | 1.25 | 0 |
-| H4 | 16px | 600 | 1.35 | 0 |
-| Body LG | 18px | 400 | 1.7 | 0 |
-| Body MD | 16px | 400 | 1.6 | 0 |
-| Body SM | 14px | 400 | 1.5 | 0 |
-| Label | 12px | 500 | 1 | +0.02em |
-
-Negative letter-spacing applies at Display and H1 — part of the system's confident, compressed voice at large sizes. Tracking is zero from H3 downward, slightly positive for labels only.
+- **Inter** for text and interface; **Plus Jakarta Sans** for headings and the logo lockups; **JetBrains Mono** for code, because the site shows prompts, token names, and code throughout.
+- Roles: `display`, `heading-xl`, `heading-lg`, `heading-md`, `heading-sm`, `body-lg`, `body`, `body-sm`, `label`, `caption`, `code`. Sizes come from the type scale tool.
+- Hierarchy by size and the heading face, with page titles at the title role (49px, bold) on wide screens and headlines at display (76px, bold); weight for labels and emphasis. Tabular figures in tables.
+- Reading text keeps a comfortable line length; guides cap their column width.
 
 ## Layout
 
-Two layout modes share the same grid and spacing primitives. [default — review]
-
-- **Knowledge base:** Primary reading column max 720px, optional sidebar. Generous vertical rhythm for extended reading.
-- **Playbook flows:** Single-column max 640px. Minimal chrome — step indicator, content, action. No sidebar.
-- **Tools (palette, etc.):** Full-width up to 1280px with standard gutter spacing.
-
-12-column grid at desktop, 4-column at mobile. Max content width: 1280px. Page margin: 48px at desktop, 24px at tablet, 16px at mobile.
-
-Spacing scale uses a 4px base unit with named levels (xs–2xl). All component padding, gap, and inset values must reference a scale step — no arbitrary pixel values.
+- A 4px spacing scale. Comfortable density.
+- Spacing grows from inside components (4 to 12px) to between groups (16 to 32px) to between page sections (48 to 96px).
+- Pages sit in a centered container with a side gutter; guides add a reading column and an "On this page" rail on wide screens.
 
 ## Elevation & Depth
 
-Depth is achieved through tonal layering, not heavy shadows. Three surface levels:
-
-1. **Page surface:** The background. `neutral-50` (#F8F9FA) in light mode; `dark-surface` (#111111) in dark mode.
-2. **Raised surface:** Cards, panels, sidebars. `neutral-0` (white) in light mode; `dark-surface-raised` (#1C1C1C) in dark mode.
-3. **Overlay surface:** Modals, dropdowns, tooltips. Light border + single-layer `box-shadow` (low opacity, tight spread) in light mode; `dark-surface-overlay` (#252525) with a subtle border in dark mode.
-
-No heavy drop shadows. Borders carry more visual weight than shadow. In dark mode, elevated surfaces are lighter than the base — not darker.
+- Panels and cards separate from the page by tone, without outlines or shadows.
+- Menus, popovers, dialogs, and toasts float on the overlay shadow; the featured item, such as the prompt box, lifts on the featured shadow.
+- In dark, surfaces step one stop at a time, and shadows are stronger.
+- Borders have a job: form fields, secondary buttons, table rows, and code blocks.
 
 ## Shapes
 
-Four-step radius scale. Personality: minimal and friendly — enough softness to feel approachable, not enough to read as consumer or playful. [default — review]
-
-- **sm (4px):** Small interactive elements — tags, badges, chips, inline code, small icon containers.
-- **md (8px):** Primary interactive elements — buttons, text inputs, select controls, form fields.
-- **lg (12px):** Container components — cards, panels, modal dialogs, drawers.
-- **full (9999px):** Pill shapes — toggle switches, pill badges, avatar containers.
-
-No 0px radius. No component uses a square corner. Radius is consistent within a component family — all buttons use md, all cards use lg.
+- Controls at 8px. Small parts (checkboxes, tags) below that; panels and cards above; the featured item and floating layers the roundest.
+- Chips and badges are fully round.
 
 ## Components
 
-- **Buttons:** Primary (blue fill, white text), Secondary (transparent, blue border and text), Ghost (no border, neutral text). Minimum 44px touch target height. Focus ring: 2px solid primary (#0070FF) at 2px offset — passes 3:1 against all system surfaces.
-- **Inputs:** White surface, neutral-200 border, md radius, 44px minimum height. Focus: primary border color + 2px focus ring. Error state: distinct error red token (not tertiary). Placeholder: neutral-500.
-- **Cards:** White surface on neutral-50 page background. Neutral-200 border. lg radius. In dark mode: dark-surface-raised on dark-surface.
-- **Code blocks:** Monospace (JetBrains Mono), 14px. Slightly darker surface — neutral-100 in light, dark-surface-overlay in dark. sm radius. Syntax highlighting palette TBD.
-- **Navigation:** Neutral-900 for active items in light mode; dark-text-primary in dark. Neutral-500 for inactive. Primary blue as selected/active state indicator (underline or left border, not fill).
-- **Badges/tags:** sm radius. Yellow (#FFE135) fill is the primary accent use — black text on yellow passes 13.5:1. On light-mode surfaces, yellow badges must appear on a colored or dark container, never on white.
+- **Navigation** with the current section on a gray fill (`surface-selected`): Get started (a menu), Plays, Guides, Reference, Tools.
+- **The prompt box**, the featured item on the home, entry, workflow, and play pages: equal padding to what you see, the controls a padding's width below the text, "Copied" shown in the button. On the home page, three choice cards (start, audit, update) above it; update opens its routes as a radio group joined to the card by a blue outline and notch, with one route always selected.
+- **Entry pages** (start, audit, update, connect): a hero with room above and below its prompt, then sections separated by space and a hairline, never by alternating backgrounds.
+- **Documentation pages** (Reference, guides, file formats): breadcrumbs, a reading column, and a sticky "On this page" rail with sections in label weight (with counts where they help) and their subitems smaller and indented. Content is laid out as text, not folded away.
+- **Index lists**: one column, alphabetical, in a raised panel with hairlines between rows. Long lists group by topic, each group headed by its icon badge and a count; groups follow the narrative order.
+- **Icons**: one set (Lucide), at a 1.7 to 1.8 stroke. Each topic and each kind of item (play, workflow, guide, rule, opinion, file, source, tool) has one icon, used everywhere it appears. Icon badges sit in a gray square (`surface-selected`). Count labels pair a kind's icon with its number.
+- **Approval cards**: the inverse surface with the approval check icon. Numbered steps use inverse circles.
+- **Status in results**: a colored dot beside a plain label, never colored text.
+- **Landing pages** (How Sistema works): a centered hero; a timeline of the stages, solid through the stages and dotted past the last, running off the edge; alternating rows of text and image in equal columns with generous space; screenshots of real Sistema pages framed with the featured shadow; comparisons in one raised panel with a "vs" divider.
+- **Tool pages**: breadcrumbs; the title and lead beside a raised "How Sistema uses it" panel naming the plays that call the tool; a "Try it" demonstration with the controls in a sticky raised panel on the left and the result on the right, starting from something good (library swatches, Sistema's own tokens); then what the tool assumes and the request agents send. The result is the featured item; when it is an outcome, it leads with a heading-size line in the heading face (a ratio, "2 advisory to look at"). Short choices are a segmented control (the chosen option raised on a hover-tone track); longer ones a grid of options with the chosen one's reason underneath; standards always through the standard picker.
+- **Closing call to action** (home, How Sistema works): a brand-blue band with the heading on the left and two graphic cards on the right, each a raised card with a picture drawn from the roles (a ramp, status rows, or the stages) above its title and line, lifting on hover.
+- **The command palette**; the "For agents" corner button, whose panel holds the plain-text links.
+- **The footer**: the Sistema lockup across the content width, on a very dark neutral (footer-neutral) that turns blue, red, or yellow while that logo shape is hovered and returns to neutral when the pointer leaves. The divider and the theme switch track are one stop darker than each logo color, and one stop lighter than the neutral.
 
 ## Do's and Don'ts
 
-**Do:**
-- Use primary blue (#0070FF) for the single most important interactive element per view — it signals the next action
-- Use secondary yellow (#FFE135) as a non-text accent: badge fills, border highlights, decorative emphasis, or text on dark surfaces
-- Use tertiary red (#E60026) for brand expression and non-error callouts; define a separate error token for validation states
-- Apply negative letter-spacing to Display and H1 headings — it is part of the system's voice
-- Check contrast for both light and dark mode when introducing any new color pairing
-- Use tonal surface layering (raised/overlay tokens) rather than shadows to express elevation
-
-**Don't:**
-- Use #FFE135 as text or an icon color on any light or white surface — it fails contrast at 1.3:1
-- Use #E60026 as the error semantic token — it is a brand color; error needs a distinct value
-- Use primary blue decoratively — it signals interactivity and loses meaning if applied to non-interactive elements
-- Mix radius values outside the scale — buttons are always md, cards are always lg
-- Use heavy multi-layer box shadows — one subtle layer maximum; prefer tonal surface differences
-- Hardcode any hex, rgb, or spacing px value in a component — all values must reference a token
+- Use roles in components, never raw values.
+- Keep blue for actions, focus, links, and selection outlines, always at full strength; everything else is neutral.
+- Never use brand red or yellow as a status color.
+- Separate panels by tone; add a border only where it has a job.
+- Set headings in Plus Jakarta Sans and everything else in Inter; code in JetBrains Mono.
+- Keep one featured thing per screen where you can, as the Overview lists.
+- Support reduced motion; keep transitions short.
+- Write interface copy by VOICE_AND_TONE.md.

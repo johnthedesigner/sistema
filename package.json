@@ -5,30 +5,42 @@
   "scripts": {
     "dev": "next dev",
     "dev:tunnel": "node tools/dev-tunnel.mjs",
+    "prebuild": "npm run -s check:content -- --strict-all",
     "build": "next build",
+    "build:check": "NEXT_DIST_DIR=.next-check npm run build && git checkout -q -- next-env.d.ts",
+    "postbuild": "npm run -s check:content -- --output-only --strict",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check:content": "tsx tools/validate/content/cli.ts",
+    "uses": "tsx tools/validate/content/uses.ts",
     "palettes": "npx tsx tools/generate-palette-library.ts",
-    "tokens": "node style-dictionary.config.mjs",
+    "tokens": "node style-dictionary.config.mjs && tsx tools/export-figma.ts",
     "favicons": "node tools/generate-favicons.mjs",
     "og": "node tools/screenshot-og.mjs",
     "build:og": "next build && node tools/screenshot-og.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
     "@tailwindcss/typography": "^0.5.19",
     "@vercel/analytics": "^2.0.1",
     "culori": "^4.0.2",
+    "fflate": "0.8.2",
     "gray-matter": "^4.0.3",
+    "js-yaml": "^4.3.2",
     "lucide-react": "^1.16.0",
+    "mcp-handler": "^2.4.0",
     "next": "^15.3.2",
     "posthog-js": "^1.373.5",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/culori": "^4.0.1",
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -40,6 +52,8 @@
     "sharp": "^0.33.5",
     "style-dictionary": "^5.4.0",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }

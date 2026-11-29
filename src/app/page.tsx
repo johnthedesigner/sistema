@@ -1,324 +1,163 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { loadCampaign } from '@/lib/campaigns'
-import { PromptBox } from '@/components/PromptBox'
+import { CtaBand } from '@/components/site/CtaBand'
+import { PromptBox } from '@/components/site/PromptBox'
+import { DEFAULT_ROUTE, promptOptions } from '@/lib/content/prompts'
+import { BookMarked, BookOpen, Compass, Play, Wrench, type LucideIcon } from 'lucide-react'
+import { AgentNote, ArrowRight } from '@/components/site/ui'
+import { catalog } from '@/lib/content/site'
 
 export const metadata: Metadata = {
-  title: 'Sistema — Design system prompts for Claude Code and Cursor',
-  description:
-    'Ready-to-paste prompts grounded in real design system references. Helps Claude Code and Cursor generate tokens, components, and audits without guessing.',
+  title: 'Sistema: solid foundations for design and code',
+  description: 'Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage, grounded in principles from established design systems, standards, and research.',
   openGraph: {
-    title: 'Sistema — Design system prompts for Claude Code and Cursor',
-    description:
-      'Ready-to-paste prompts grounded in real design system references. Helps Claude Code and Cursor generate tokens, components, and audits without guessing.',
+    title: 'Sistema: solid foundations for design and code',
+    description: 'Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage, grounded in principles from established design systems, standards, and research.',
   },
 }
 
-function ArrowRight() {
-  return (
-    <svg width={12} height={12} viewBox="0 0 24 24" fill="none">
-      <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-const QUICK_PLAYS = [
-  {
-    kind: 'campaign' as const,
-    steps: 10,
-    slug: null,
-    href: '/campaigns/bootstrap',
-    title: 'Bootstrap a Design System',
-    desc: 'From blank canvas through visual language, token system, components, and docs — in four structured phases.',
-  },
-  {
-    kind: 'play' as const,
-    stage: 2,
-    slug: 'generate-color-scheme',
-    href: '/playbooks/generate-color-scheme',
-    title: 'Generate a Color Scheme',
-    desc: 'OKLCH-grounded 19-stop palette from a single seed color.',
-  },
-  {
-    kind: 'play' as const,
-    stage: 6,
-    slug: 'audit-token-coverage',
-    href: '/playbooks/audit-token-coverage',
-    title: 'Audit Token Coverage',
-    desc: 'Find every hard-coded value that should be a token.',
-  },
-  {
-    kind: 'play' as const,
-    stage: 4,
-    slug: 'scaffold-component-library',
-    href: '/playbooks/scaffold-component-library',
-    title: 'Scaffold a Component Library',
-    desc: 'Generate the component spec set from your DESIGN.md.',
-  },
+const STAGES = [
+  ['It learns your project', 'It reads what’s there and asks only what’s missing.'],
+  ['It shows you options', 'How much color, which grays, how round, which typeface: each shown on a screen like yours, with your words.'],
+  ['You choose', 'Pick an option for each question, or ask for changes.'],
+  ['It builds the foundations', 'Color, type, shape, and spacing, from Sistema’s tools, checked and compiled.'],
+  ['You see the whole system', 'Every token in light and dark, before anything builds on it.'],
 ]
 
-const STAGE_CHIP_STYLES: Record<number, { bg: string; color: string; border: string }> = {
-  1: { bg: 'var(--stage-1-bg)', color: 'var(--stage-1-text)', border: 'var(--stage-1-border)' },
-  2: { bg: 'var(--stage-2-bg)', color: 'var(--stage-2-text)', border: 'var(--stage-2-border)' },
-  3: { bg: 'var(--stage-3-bg)', color: 'var(--stage-3-text)', border: 'var(--stage-3-border)' },
-  4: { bg: 'var(--stage-4-bg)', color: 'var(--stage-4-text)', border: 'var(--stage-4-border)' },
-  5: { bg: 'var(--stage-5-bg)', color: 'var(--stage-5-text)', border: 'var(--stage-5-border)' },
-  6: { bg: 'var(--stage-6-bg)', color: 'var(--stage-6-text)', border: 'var(--stage-6-border)' },
+const LANDS = [
+  ['Tokens', 'Every color, type, shape, and spacing value, in the open DTCG format.'],
+  ['CSS, wired in', 'Your app uses the system from the first commit.'],
+  ['DESIGN.md', 'How the system looks and how to use it, for people and agents.'],
+  ['A decision log', 'What was decided and why.'],
+  ['A note for your agent', 'Points every future session to the system and to where you left off.'],
+]
+
+const GROWS = [
+  ['Accessible color by design', 'Ramps built on contrast targets, and every pair checked against your standard.'],
+  ['Themes from day one', 'Light and dark are two views of the same roles. Density and reduced motion are modes too.'],
+  ['Made for agents', 'Tokens named for their job, tools for what agents would guess, and “done” meaning shown and checked.'],
+]
+
+/** The site's main sections (the top navigation), as cards. Counts come from the content. */
+function sections(): Array<{ title: string; text: string; href: string; icon: LucideIcon; count?: string; wide?: boolean }> {
+  const c = catalog()
+  return [
+    { title: 'How Sistema works', text: 'The whole story: stages, approvals you can see, and what lands in your repository.', href: '/how-it-works', icon: Compass, wide: true },
+    { title: 'Plays', text: 'Every step Sistema can run, and the workflows that put them in order.', href: '/plays', icon: Play, count: `${c.plays.length} plays, ${c.workflows.length} workflows` },
+    { title: 'Guides', text: 'How each foundation works in practice, with the sources behind it.', href: '/guides', icon: BookOpen, count: `${c.guides.length} guides` },
+    { title: 'Reference', text: 'Opinions with their reasons, the rules plays check, and the files Sistema writes.', href: '/reference', icon: BookMarked, count: `${c.opinions.length} opinions, ${c.rules.length} rules` },
+    { title: 'Tools', text: 'Palette, contrast, type scale, specimen, token validator, dark mode mapping, and Figma export.', href: '/tools', icon: Wrench, count: '7 tools' },
+  ]
 }
+
+const section = 'max-w-[1180px] mx-auto px-5 md:px-10'
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 
 export default function Home() {
-  const bootstrap = loadCampaign('bootstrap')
-
+  const { suggestions, routes } = promptOptions()
+  const sourceCount = catalog().sources.length
   return (
     <main>
-      <div className="max-w-[1180px] mx-auto px-5 md:px-10 pt-8 md:pt-16 pb-20">
-        {/* Hero */}
-        <div className="mb-10 md:mb-14">
-          {/* Announcement pill */}
-          <div className="inline-flex max-w-full items-center gap-2 px-3 py-1.5 border border-border rounded-full bg-surface mb-5 md:mb-6">
-            <svg width="16" height="16" viewBox="0 0 12 12" fill="none" className="text-primary shrink-0">
-              <path d="M2 3.5L5.5 6 2 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              <line x1="7" y1="8.5" x2="10" y2="8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            </svg>
-            <span className="font-mono text-[11.5px] tracking-[0.04em] text-on-surface-muted truncate">
-              Prompts grounded in real design system references
-            </span>
-          </div>
+      <div className={`${section} pt-8 md:pt-12`}>
+        <AgentNote raw="/raw/agents" />
+      </div>
 
-          {/* Headline */}
-          <h1
-            className="font-serif font-medium text-on-surface m-0 text-[42px] md:text-[76px]"
-            style={{
-              lineHeight: 1.0,
-              letterSpacing: '-0.03em',
-              fontVariationSettings: "'opsz' 144, 'SUPERSOFT' 40",
-              maxWidth: 920,
-            }}
-          >
-            {`Your AI coding agent needs better context. `}
-            <span className="relative inline-block">
-              Here it is.
-              <span
-                className="absolute rounded-sm -z-10"
-                style={{
-                  left: -2,
-                  right: -2,
-                  bottom: 4,
-                  height: 10,
-                  background: 'var(--color-brand-yellow)',
-                }}
-              />
-            </span>
-          </h1>
-
-          {/* Subhead */}
-          <p
-            className="mt-5 md:mt-7 text-on-surface-muted font-serif font-normal text-[16px] md:text-[19px]"
-            style={{
-              lineHeight: 1.55,
-              fontVariationSettings: "'opsz' 32",
-              maxWidth: 920,
-            }}
-          >
-            Sistema pairs design system references with ready-to-paste prompts —
-            <em className="text-on-surface italic"> plays</em> — so Claude Code and Cursor generate
-            tokens, components, and audits grounded in real systems instead of guessing.
-          </p>
-
-          <p className="mt-4 text-[13px] text-on-surface-subtle" style={{ maxWidth: 580 }}>
-            Made by{' '}
-            <a
-              href="https://johnthedesigner.com"
-              className="text-on-surface-muted underline underline-offset-2 hover:text-on-surface transition-colors"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              John the Designer
-            </a>
-            {' '}— I&apos;ve worked on design systems at Wayfair, Salesforce, and ReflexAI. This is the tool I wished I&apos;d had.
-          </p>
+      <section className={`${section} pt-6 md:pt-10 pb-16 md:pb-24`}>
+        <h1 className="text-heading-xl md:text-display font-heading text-on-surface m-0 mx-auto max-w-[16ch] text-center">
+          Solid foundations for design &amp; code.
+        </h1>
+        <p className="text-body-lg text-on-surface-muted mt-5 mb-0 mx-auto max-w-[62ch] text-center">
+          Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage. Every decision is written down with its reason, so nothing is lost between sessions, and the work that follows, by hand or with AI, stays on course as the product grows.
+        </p>
+        <p className="text-body-sm text-on-surface-muted mt-4 mb-10 text-center">
+          <Link href="/sources" className={`no-underline text-on-surface-muted hover:text-on-surface rounded-radius-sm ${focusRing}`}>
+            Grounded in principles from {sourceCount} sources, including Material, Carbon, Polaris, Primer, and WCAG 2.2 <span aria-hidden="true">→</span>
+          </Link>
+        </p>
+        <div className="max-w-[820px] mx-auto">
+          <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} center />
         </div>
+      </section>
 
-        {/* Prompt showcase */}
-        {/* TODO: token count, ref count, and references table are hardcoded.
-            To make dynamic: add `tokens`, `kbRefs` fields to Campaign type,
-            and store per-ref token counts in KB index metadata. */}
-        <div className="grid gap-6 grid-cols-1 md:grid-cols-[1fr_280px] md:grid-rows-[25rem]">
-          {bootstrap?.prompt && (
-            <PromptBox
-              label="campaign · Bootstrap a Design System"
-              body={bootstrap.prompt}
-              playSlug="bootstrap"
-              tokens="~4,200 tokens"
-              refs="6 KB refs"
-              overflow="scroll"
-            />
-          )}
-
-          <div className="flex flex-col gap-3">
-            <div className="border border-border rounded-radius-lg p-4">
-              <p className="font-mono text-[11.5px] tracking-[0.12em] uppercase text-on-surface-muted mb-2">
-                This campaign
-              </p>
-              <p className="font-semibold text-[14px] text-on-surface mb-1">
-                {bootstrap?.title ?? 'Bootstrap a Design System'}
-              </p>
-              <p className="text-[12.5px] text-on-surface-muted leading-[1.4]">
-                {bootstrap?.description ?? ''}
-              </p>
-              <div className="flex gap-1.5 mt-2.5 flex-wrap">
-                <span
-                  className="inline-flex items-center h-[22px] px-2 rounded-full text-[11.5px] font-medium border"
-                  style={{ background: '#0070FF', color: 'white', borderColor: '#0070FF' }}
-                >
-                  campaign · {bootstrap?.steps.length ?? 6} steps
-                </span>
-                <span className="inline-flex items-center h-[22px] px-2 rounded-full text-[11.5px] font-medium border border-border bg-surface-sunken text-on-surface-muted">
-                  planning
-                </span>
-                <span className="inline-flex items-center h-[22px] px-2 rounded-full text-[11.5px] font-medium border border-border bg-surface-sunken text-on-surface-muted">
-                  tokens
-                </span>
-              </div>
-            </div>
-
-            <div className="border border-border rounded-radius-lg p-4 flex-1">
-              <p className="font-mono text-[11.5px] tracking-[0.12em] uppercase text-on-surface-muted mb-2">
-                References pulled
-              </p>
-              {/* TODO: derive from campaign step metadata once KB ref sizes are indexed */}
-              <div className="flex flex-col gap-1.5 text-[12.5px]">
-                <div className="flex justify-between">
-                  <span className="font-mono text-on-surface">principles/positioning</span>
-                  <span className="text-on-surface-subtle">3.2k</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-mono text-on-surface">principles/tokens</span>
-                  <span className="text-on-surface-subtle">5.8k</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-mono text-on-surface">principles/color</span>
-                  <span className="text-on-surface-subtle">4.3k</span>
-                </div>
-              </div>
-            </div>
+      <section className="bg-surface-raised">
+        <div className={`${section} py-16 md:py-24 grid md:grid-cols-[1fr_1.4fr] gap-10 md:gap-16`}>
+          <div>
+            <h2 className="text-heading-xl font-heading m-0">See every stage before you build on it</h2>
+            <p className="text-body text-on-surface-muted mt-4 max-w-[40ch]">After each stage you see the result in your browser. Nothing moves on until you approve.</p>
           </div>
-        </div>
-
-        {/* Quick-access row */}
-        <div className="mt-10 md:mt-14">
-          <div className="flex items-baseline justify-between mb-4 flex-wrap gap-2">
-            <div className="flex items-baseline gap-3.5">
-              <span className="font-mono text-[11.5px] tracking-[0.12em] uppercase text-on-surface-muted">
-                Frequently used
-              </span>
-            </div>
-            <Link
-              href="/playbooks"
-              className="flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline"
-            >
-              Browse all plays <ArrowRight />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {QUICK_PLAYS.map(card => (
-              <QuickCard key={card.title} {...card} />
+          <ol className="list-none m-0 p-0 grid gap-6">
+            {STAGES.map(([t, d], i) => (
+              <li key={t} className="grid grid-cols-[32px_1fr] gap-4">
+                <span className="text-label text-on-surface-inverse bg-surface-inverse rounded-radius-full w-8 h-8 grid place-items-center" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <p className="text-heading-sm m-0">{t}</p>
+                  <p className="text-body text-on-surface-muted m-0 mt-1">{d}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
+      </section>
 
-      </div>
-    </main>
-  )
-}
+      <section className={`${section} py-16 md:py-24 grid md:grid-cols-2 gap-12 md:gap-16`}>
+        <div>
+          <h2 className="text-heading-lg font-heading m-0 mb-6">Everything lands in your repo</h2>
+          <dl className="m-0 grid gap-4">
+            {LANDS.map(([t, d]) => (
+              <div key={t}>
+                <dt className="text-label text-on-surface">{t}</dt>
+                <dd className="m-0 text-body text-on-surface-muted">{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h2 className="text-heading-lg font-heading m-0 mb-6">Foundations that grow with you</h2>
+          <dl className="m-0 grid gap-4">
+            {GROWS.map(([t, d]) => (
+              <div key={t}>
+                <dt className="text-label text-on-surface">{t}</dt>
+                <dd className="m-0 text-body text-on-surface-muted">{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-interface QuickCardProps {
-  kind: 'campaign' | 'play'
-  steps?: number
-  stage?: number
-  slug?: string | null
-  href: string
-  title: string
-  desc: string
-}
-
-function QuickCard({ kind, steps, stage, href, title, desc }: QuickCardProps) {
-  const isCampaign = kind === 'campaign'
-  const stageStyle = stage ? STAGE_CHIP_STYLES[stage] : null
-
-  return (
-    <Link
-      href={href}
-      className="flex flex-col gap-2.5 p-4 rounded-radius-lg border no-underline relative"
-      style={{
-        borderColor: isCampaign ? 'var(--color-primary)' : 'var(--color-border)',
-        background: isCampaign ? '#0070FF' : 'var(--color-surface)',
-        color: isCampaign ? 'white' : 'inherit',
-        minHeight: 120,
-        boxShadow: isCampaign
-          ? '0 1px 0 rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.18)'
-          : 'none',
-      }}
-    >
-      <div className="flex items-center justify-between">
-        {isCampaign ? (
-          <span
-            className="inline-flex items-center h-[22px] px-2 rounded-full text-[11.5px] font-medium border"
-            style={{
-              background: 'rgba(255,255,255,0.18)',
-              borderColor: 'rgba(255,255,255,0.35)',
-              color: 'white',
-            }}
-          >
-            campaign · {steps} steps
-          </span>
-        ) : stageStyle ? (
-          <span
-            className="inline-flex items-center h-[22px] px-2 rounded-full text-[11.5px] font-medium border"
-            style={{
-              background: stageStyle.bg,
-              color: stageStyle.color,
-              borderColor: stageStyle.border,
-            }}
-          >
-            stage {stage}
-          </span>
-        ) : null}
-        <svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-          <path
-            d="M5 12h14M13 5l7 7-7 7"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-
-      <p className="font-semibold text-[14px] leading-[1.25] mt-0.5 m-0">{title}</p>
-
-      <p
-        className="text-[12px] leading-[1.45] m-0 grow"
-        style={{ color: isCampaign ? 'rgba(255,255,255,0.82)' : 'var(--color-on-surface-muted)' }}
-      >
-        {desc}
-      </p>
-
-      {isCampaign && steps && (
-        <div className="flex items-center gap-1 mt-1">
-          {Array.from({ length: steps }).map((_, i) => (
-            <span
-              key={i}
-              className="flex-1 rounded-sm"
-              style={{
-                height: 3,
-                background: i === 0 ? 'var(--color-brand-yellow)' : 'rgba(255,255,255,0.28)',
-              }}
-            />
+      <section className={`${section} pb-16 md:pb-24`}>
+        <h2 className="text-heading-lg font-heading m-0 mb-2">Fast and consistent</h2>
+        <p className="text-body-lg text-on-surface-muted m-0 mb-10 max-w-[64ch]">
+          AI tools let anyone build working screens quickly. Without decided foundations, each screen invents its own colors and spacing, and the product drifts. Settled foundations don’t narrow what you can design. They free your time for it.
+        </p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {sections().map(({ title, text, href, icon: Icon, count, wide }) => (
+            <Link key={href} href={href} className={`group relative flex flex-col rounded-radius-xl p-6 md:p-7 no-underline transition-colors motion-reduce:transition-none ${focusRing} ${
+              wide ? 'lg:col-span-2 bg-surface-inverse text-on-surface-inverse hover:bg-surface-inverse/90' : 'bg-surface-raised hover:bg-surface-hover'
+            }`}>
+              <span aria-hidden="true" className={`inline-flex items-center justify-center w-11 h-11 rounded-radius-lg ${wide ? 'bg-on-surface-inverse/10 text-on-surface-inverse' : 'bg-surface-selected text-on-surface'}`}>
+                <Icon size={22} strokeWidth={1.7} />
+              </span>
+              <span className={`block font-heading text-heading-md mt-5 ${wide ? '' : 'text-on-surface'}`}>{title}</span>
+              <span className={`block text-body mt-2 max-w-[48ch] ${wide ? '' : 'text-on-surface-muted'}`}>{text}</span>
+              <span className={`mt-auto pt-5 flex items-center justify-between text-caption ${wide ? '' : 'text-on-surface-faint'}`}>
+                <span>{count ?? 'Start here'}</span>
+                <span className="transition-transform motion-reduce:transition-none group-hover:translate-x-0.5"><ArrowRight size={14} /></span>
+              </span>
+            </Link>
           ))}
         </div>
-      )}
-    </Link>
+      </section>
+
+      <section className={`${section} pb-8`}>
+        <CtaBand
+          title="Your product, your look"
+          text="Sistema has opinions about process, structure, and craft. What your product looks like is your call, and Sistema writes it down."
+          cards={[
+            { href: '/start', title: 'Start a design system', text: 'One prompt in your project folder. Your agent asks before it builds.', graphic: 'start' },
+            { href: '/how-it-works', title: 'How it works', text: 'The stages, what you see at each, and what lands in your repo.', graphic: 'how' },
+          ]}
+        />
+      </section>
+    </main>
   )
 }

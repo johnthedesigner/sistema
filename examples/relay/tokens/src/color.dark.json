@@ -1,0 +1,209 @@
+{
+  "color": {
+    "primary": {
+      "$type": "color",
+      "$value": "{palette.accent.450}",
+      "$description": "The accent fill: the one main button per screen, checked checkboxes, the job progress bar. Dark: accent 450. Contrast (wcag-2.2 AA, contrast tool): 4.03:1 on surface-selected, 5.01:1 on surface-raised."
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "{palette.accent.950}",
+      "$description": "Text and icons on primary and primary-hover. Dark: accent 950. Contrast (wcag-2.2 AA, contrast tool): 5.47:1 on primary, 6.85:1 on primary-hover."
+    },
+    "primary-hover": {
+      "$type": "color",
+      "$value": "{palette.accent.400}",
+      "$description": "Hover state of primary fills. Dark: accent 400."
+    },
+    "primary-container": {
+      "$type": "color",
+      "$value": "{palette.accent.800}",
+      "$description": "The accent at low strength for small marks only (a selected tab underline background, a count badge). Not for rows or blocks: in dark it is a deep violet (quality.craft.both-themes). Dark: accent 800."
+    },
+    "on-primary-container": {
+      "$type": "color",
+      "$value": "{palette.accent.250}",
+      "$description": "Text on primary-container. Dark: accent 250. Contrast (wcag-2.2 AA, contrast tool): 8.87:1 on primary-container."
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "{palette.neutral.300}",
+      "$description": "Neutral fill (no second brand hue): toggled toolbar buttons. Dark: neutral 300."
+    },
+    "on-secondary": {
+      "$type": "color",
+      "$value": "{palette.neutral.950}",
+      "$description": "Text on secondary. Dark: neutral 950. Contrast (wcag-2.2 AA, contrast tool): 10.22:1 on secondary."
+    },
+    "secondary-container": {
+      "$type": "color",
+      "$value": "{palette.neutral.750}",
+      "$description": "Neutral fill: the Assigned chip, inactive segmented controls, filter chips. Dark: neutral 750."
+    },
+    "on-secondary-container": {
+      "$type": "color",
+      "$value": "{palette.neutral.250}",
+      "$description": "Text on secondary-container. Dark: neutral 250. Contrast (wcag-2.2 AA, contrast tool): 7.68:1 on secondary-container."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{palette.neutral.950}",
+      "$description": "Page canvas behind everything. Dark: neutral 950."
+    },
+    "surface-raised": {
+      "$type": "color",
+      "$value": "{palette.neutral.900}",
+      "$description": "Panels, tables, forms on the canvas; lifted by shadow-raised (dark: one stop lighter than the page, plus the shadow). Dark: neutral 900."
+    },
+    "surface-overlay": {
+      "$type": "color",
+      "$value": "{palette.neutral.800}",
+      "$description": "Menus, popovers, comboboxes, tooltips, toasts, dialogs, with shadow-overlay. Dark: neutral 800."
+    },
+    "surface-hover": {
+      "$type": "color",
+      "$value": "{palette.neutral.850}",
+      "$description": "Hover on rows, list items, and ghost/secondary controls that sit on surface-raised (dark: one stop lighter than raised). Dark: neutral 850."
+    },
+    "surface-selected": {
+      "$type": "color",
+      "$value": "{palette.neutral.800}",
+      "$description": "Selected rows and list items: one neutral step stronger than surface-hover, in both themes (quality.craft.quiet-states). The accent appears only as a detail: the checked box and the primary left edge. Dark: neutral 800."
+    },
+    "surface-overlay-hover": {
+      "$type": "color",
+      "$value": "{palette.neutral.750}",
+      "$description": "Highlighted item inside a floating layer (menu, select, combobox): one stop off surface-overlay. Dark: neutral 750."
+    },
+    "surface-subtle": {
+      "$type": "color",
+      "$value": "{palette.neutral.950}",
+      "$description": "Quiet zones and inset wells: the sidebar, a toolbar band, inline messages inside panels. Same tone as the page. Dark: neutral 950."
+    },
+    "surface-featured": {
+      "$type": "color",
+      "$value": "{palette.neutral.850}",
+      "$description": "The one thing a screen leads with (the job that needs action), with shadow-featured. Dark: neutral 850."
+    },
+    "surface-inverse": {
+      "$type": "color",
+      "$value": "{palette.neutral.150}",
+      "$description": "Inverse blocks: toasts. Dark: neutral 150."
+    },
+    "on-surface-inverse": {
+      "$type": "color",
+      "$value": "{palette.neutral.850}",
+      "$description": "Text on surface-inverse. Dark: neutral 850. Contrast (wcag-2.2 AA, contrast tool): 12.88:1 on surface-inverse."
+    },
+    "on-surface": {
+      "$type": "color",
+      "$value": "{palette.neutral.50}",
+      "$description": "Default text and icons on every neutral surface. Dark: neutral 50. Contrast (wcag-2.2 AA, contrast tool): 13.52:1 on primary-container, 18.33:1 on surface, 16.83:1 on surface-raised, 13.53:1 on surface-overlay, 15.19:1 on surface-hover, 11.71:1 on surface-overlay-hover, 15.19:1 on surface-featured, 18.33:1 on surface-subtle, 13.53:1 on surface-selected."
+    },
+    "on-surface-muted": {
+      "$type": "color",
+      "$value": "{palette.neutral.350}",
+      "$description": "Secondary text: metadata, column headers, timestamps, placeholders. Dark: neutral 350. Contrast (wcag-2.2 AA, contrast tool): 8.46:1 on surface, 7.77:1 on surface-raised, 6.25:1 on surface-overlay, 7.01:1 on surface-hover, 7.01:1 on surface-featured, 6.24:1 on primary-container, 5.41:1 on surface-overlay-hover, 6.25:1 on surface-selected, 8.46:1 on surface-subtle, 5.41:1 on secondary-container, 8.46:1 on surface."
+    },
+    "on-surface-faint": {
+      "$type": "color",
+      "$value": "{palette.neutral.400}",
+      "$description": "Tertiary text: least important metadata, empty-cell dashes. Never for anything a person must read to act. Dark: neutral 400. Contrast (wcag-2.2 AA, contrast tool): 6.84:1 on surface, 6.28:1 on surface-raised, 5.67:1 on surface-featured."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{palette.neutral.750}",
+      "$description": "Hairlines: dividers between table rows and under the table header. Decorative; not required to meet 3:1. Dark: neutral 750."
+    },
+    "border-focus": {
+      "$type": "color",
+      "$value": "{palette.accent.400}",
+      "$description": "2px keyboard focus ring, offset 2px. Dark: accent 400. Contrast (wcag-2.2 AA, contrast tool): 5.05:1 on surface-selected, 6.84:1 on surface, 6.29:1 on surface-raised, 5.05:1 on surface-overlay, 5.67:1 on surface-featured."
+    },
+    "link": {
+      "$type": "color",
+      "$value": "{palette.accent.400}",
+      "$description": "Inline text links (underlined). Dark: accent 400. Contrast (wcag-2.2 AA, contrast tool): 5.05:1 on surface-selected, 6.84:1 on surface, 6.29:1 on surface-raised, 5.67:1 on surface-featured."
+    },
+    "error": {
+      "$type": "color",
+      "$value": "{palette.red.400}",
+      "$description": "Error text and icons on surfaces; destructive outline; Parts hold dot. Dark: red 400. Contrast (wcag-2.2 AA, contrast tool): 6.83:1 on surface-subtle, 6.27:1 on surface-raised, 5.04:1 on surface-overlay, 6.83:1 on surface, 6.83:1 on surface-subtle, 6.27:1 on surface-raised, 5.65:1 on error-container."
+    },
+    "on-error": {
+      "$type": "color",
+      "$value": "{palette.red.950}",
+      "$description": "Text on error fills. Dark: red 950. Contrast (wcag-2.2 AA, contrast tool): 6.86:1 on error."
+    },
+    "error-container": {
+      "$type": "color",
+      "$value": "{palette.red.850}",
+      "$description": "Parts hold chips and other small marks (not message blocks). Dark: red 850."
+    },
+    "on-error-container": {
+      "$type": "color",
+      "$value": "{palette.red.250}",
+      "$description": "Text on error-container. Dark: red 250. Contrast (wcag-2.2 AA, contrast tool): 9.93:1 on error-container, 8.86:1 on surface-overlay."
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "{palette.amber.400}",
+      "$description": "Warning text and icons; Running late dot. Dark: amber 400. Contrast (wcag-2.2 AA, contrast tool): 6.84:1 on surface-subtle, 6.28:1 on surface-raised, 6.84:1 on surface-subtle, 5.67:1 on warning-container."
+    },
+    "on-warning": {
+      "$type": "color",
+      "$value": "{palette.amber.950}",
+      "$description": "Text on warning fills. Dark: amber 950. Contrast (wcag-2.2 AA, contrast tool): 6.85:1 on warning."
+    },
+    "warning-container": {
+      "$type": "color",
+      "$value": "{palette.amber.850}",
+      "$description": "Running late chips and other small marks. Dark: amber 850."
+    },
+    "on-warning-container": {
+      "$type": "color",
+      "$value": "{palette.amber.250}",
+      "$description": "Text on warning-container. Dark: amber 250. Contrast (wcag-2.2 AA, contrast tool): 9.97:1 on warning-container."
+    },
+    "success": {
+      "$type": "color",
+      "$value": "{palette.green.400}",
+      "$description": "Success text and icons; On site and Done dots. Dark: green 400. Contrast (wcag-2.2 AA, contrast tool): 6.84:1 on surface-subtle, 6.28:1 on surface-raised, 6.84:1 on surface-subtle, 5.67:1 on success-container."
+    },
+    "on-success": {
+      "$type": "color",
+      "$value": "{palette.green.950}",
+      "$description": "Text on success fills. Dark: green 950. Contrast (wcag-2.2 AA, contrast tool): 6.88:1 on success."
+    },
+    "success-container": {
+      "$type": "color",
+      "$value": "{palette.green.850}",
+      "$description": "On site and Done chips and other small marks. Dark: green 850."
+    },
+    "on-success-container": {
+      "$type": "color",
+      "$value": "{palette.green.250}",
+      "$description": "Text on success-container. Dark: green 250. Contrast (wcag-2.2 AA, contrast tool): 9.97:1 on success-container."
+    },
+    "info": {
+      "$type": "color",
+      "$value": "{palette.blue.400}",
+      "$description": "Info text and icons; En route dot. Distinct from the violet accent by hue (blue about 263, violet about 293). Dark: blue 400. Contrast (wcag-2.2 AA, contrast tool): 6.88:1 on surface-subtle, 6.32:1 on surface-raised, 6.88:1 on surface-subtle, 5.71:1 on info-container."
+    },
+    "on-info": {
+      "$type": "color",
+      "$value": "{palette.blue.950}",
+      "$description": "Text on info fills. Dark: blue 950. Contrast (wcag-2.2 AA, contrast tool): 6.9:1 on info."
+    },
+    "info-container": {
+      "$type": "color",
+      "$value": "{palette.blue.850}",
+      "$description": "En route chips and other small marks. Dark: blue 850."
+    },
+    "on-info-container": {
+      "$type": "color",
+      "$value": "{palette.blue.250}",
+      "$description": "Text on info-container. Dark: blue 250. Contrast (wcag-2.2 AA, contrast tool): 9.99:1 on info-container."
+    }
+  }
+}

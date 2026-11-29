@@ -16,6 +16,19 @@ for (const [name, data] of Object.entries(_lib)) {
   )
 }
 
+import tokenTheme from './src/styles/tokens/tailwind-theme.json'
+
+// Role colors are CSS variables holding hex values, so Tailwind can't add an alpha
+// channel to them: `bg-surface-raised/95` would generate nothing. color-mix with
+// Tailwind's <alpha-value> makes every opacity modifier work; at full opacity it's
+// the same color as the variable.
+const roleColors = Object.fromEntries(
+  Object.entries(tokenTheme.colors as Record<string, string>).map(([name, value]) => [
+    name,
+    value.startsWith('var(') ? `color-mix(in srgb, ${value} calc(<alpha-value> * 100%), transparent)` : value,
+  ]),
+)
+
 const config: Config = {
   content: [
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
@@ -27,73 +40,23 @@ const config: Config = {
         // Pre-generated OKLCH palette — bg-base-blue-200, text-base-purple-650, etc.
         ...baseColors,
 
-        // Canvas (page background)
-        canvas:           'var(--color-canvas)',
+        // Roles from tokens/src, compiled by `npm run tokens`.
+        ...roleColors,
 
-        // Surfaces
-        surface:          'var(--color-surface)',
-        'surface-raised': 'var(--color-surface-raised)',
-        'surface-overlay':'var(--color-surface-overlay)',
-        'surface-sunken': 'var(--color-surface-sunken)',
-
-        // Text on surfaces
-        'on-surface':        'var(--color-on-surface)',
-        'on-surface-muted':  'var(--color-on-surface-muted)',
-        'on-surface-subtle': 'var(--color-on-surface-subtle)',
-
-        // Borders
-        border:           'var(--color-border)',
-        'border-strong':  'var(--color-border-strong)',
-        'border-focus':   'var(--color-border-focus)',
-
-        // Brand
-        'brand-yellow':    'var(--color-brand-yellow)',
-        'brand-yellow-50': 'var(--color-brand-yellow-50)',
-        'brand-red':       'var(--color-brand-red)',
-        'brand-blue-50':   'var(--color-brand-blue-50)',
-
-        // Primary
-        primary:              'var(--color-primary)',
-        'on-primary':         'var(--color-on-primary)',
-        'primary-container':  'var(--color-primary-container)',
-        'on-primary-container':'var(--color-on-primary-container)',
-
-        // Secondary
-        secondary:              'var(--color-secondary)',
-        'on-secondary':         'var(--color-on-secondary)',
-        'secondary-container':  'var(--color-secondary-container)',
-        'on-secondary-container':'var(--color-on-secondary-container)',
-
-        // Semantic states
-        error:      'var(--color-error)',
-        'on-error': 'var(--color-on-error)',
-        success:    'var(--color-success)',
-        'on-success':'var(--color-on-success)',
-        warning:    'var(--color-warning)',
-        'on-warning':'var(--color-on-warning)',
       },
 
       fontFamily: {
-        // Overrides Tailwind defaults so font-sans/serif/mono resolve to token vars.
+        // Overrides Tailwind defaults so font-sans/heading/mono resolve to token vars.
         // next/font sets these vars on <html> — the class wins over :root in generated.css.
         sans:  ['var(--font-sans)'],
-        serif: ['var(--font-serif)'],
+        heading: ['var(--font-heading)'],
         mono:  ['var(--font-mono)'],
       },
 
-      borderRadius: {
-        'radius-none': 'var(--radius-none)',
-        'radius-sm':   'var(--radius-sm)',
-        'radius-md':   'var(--radius-md)',
-        'radius-lg':   'var(--radius-lg)',
-        'radius-xl':   'var(--radius-xl)',
-        'radius-full': 'var(--radius-full)',
-      },
-
-      boxShadow: {
-        sm: 'var(--shadow-sm)',
-        md: 'var(--shadow-md)',
-      },
+      fontSize: tokenTheme.fontSize as unknown as Record<string, [string, Record<string, string>]>,
+      borderRadius: tokenTheme.borderRadius,
+      boxShadow: tokenTheme.boxShadow,
+      spacing: tokenTheme.spacing,
     },
   },
   plugins: [require('@tailwindcss/typography')],
