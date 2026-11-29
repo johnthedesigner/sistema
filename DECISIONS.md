@@ -39,3 +39,7 @@ Inferred, not asked: the accessibility standard (WCAG 2.2 AA, from the first log
 2026-05-14 | Redesign (from LIVING_BRIEF.md) | Warm canvas #EFEEEA planned, new radii, logo, prompt box, new navigation and page designs.
 2026-05-16 | Voice and tone (from LIVING_BRIEF.md) | VOICE_AND_TONE.md: practitioner-grade, specific, direct; sentence case; contractions.
 2026-05-27 | Retrospective (from LIVING_BRIEF.md) | DESIGN.md out of date; canvas shipped as #FFFFFF, not the planned warm canvas; spacing de facto Tailwind's default.
+2026-11-29 | Orient the session | Goal: put Sistema's tokens into a new Figma file; route update-figma; the team designs in Figma (project.design_tool recorded as figma).
+2026-11-29 | Figma primitives | Scoped: primitives show in the same Figma variable pickers as the roles that link to them, so designers can still reach a ramp stop (owner).
+2026-11-29 | Compile the tokens | Recompiled with no source changes; the validator's two advisories (contrast pairs the site doesn't use, brand roles named for the logo colors) are kept as recorded in the color scheme.
+2026-11-29 | Set up the Figma file | Sistema's tokens are variables in the Figma file (project.figma_file): Primitives and Roles with Light and Dark modes, primitives scoped, shadows as effect styles, and specimen pages bound to the variables. Designers use these variables; changes start in tokens/src and reach Figma by running this play again, never the other way.

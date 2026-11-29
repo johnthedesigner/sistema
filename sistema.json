@@ -10,7 +10,9 @@
     "theme_primary": "light",
     "density": "balanced",
     "platform": "web",
-    "stack": "Next.js 15, React 19, Tailwind CSS"
+    "stack": "Next.js 15, React 19, Tailwind CSS",
+    "design_tool": "figma",
+    "figma_file": "https://www.figma.com/design/dhau1CmDAwpfTnPc7iv3RZ/Untitled"
   },
   "steps": {
     "project.migrate-brief": {
@@ -55,8 +57,18 @@
     },
     "tokens.pipeline": {
       "status": "complete",
-      "date": "2026-11-21",
-      "evidence": "Style Dictionary over tokens/src (DTCG): generated.css with dark under [data-theme] and the system setting; Tailwind theme JSON; DESIGN.md front matter; token-check.html. Legacy class names aliased until the restructure. Build passes."
+      "date": "2026-11-29",
+      "evidence": "Validator: 0 blocking, 2 advisory (unused pairs, brand roles named for their colors; both kept). npm run tokens: 292 defaults, 60 dark; tokens/figma 336 variables in 2 collections, 4 not carried (shadows). Compiled outputs unchanged; build:check passes."
+    },
+    "project.orient": {
+      "status": "complete",
+      "date": "2026-11-29",
+      "evidence": "State summarized; goal: put Sistema's tokens into a new Figma file; no conflicts; route update-figma; design_tool recorded as figma."
+    },
+    "tokens.figma-setup": {
+      "status": "complete",
+      "date": "2026-11-29",
+      "evidence": "Set up directly through Figma's MCP server: Primitives (Value, 206) and Roles (Light and Dark, 130) created, nothing renamed or adopted, no conflicts; check 336 with every list empty; 8 shadow effect styles; specimen pages Color, Type, Spacing and shape with nothing unbound, no missing fonts, no errors."
     }
   },
   "gates": {
