@@ -2,31 +2,9 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import type { SearchEntry, SearchEntryType } from '@/lib/search'
+import type { SearchEntry } from '@/lib/search'
+import { IconBadge, KIND_ICONS } from '@/components/site/icons'
 import { scoreEntry } from '@/lib/search'
-
-const TYPE_CONFIG: Record<SearchEntryType, { label: string; bg: string; color: string }> = {
-  workflow: { label: 'workflow', bg: 'var(--color-surface-inverse)', color: 'var(--color-on-surface-inverse)' },
-  play: { label: 'play', bg: 'var(--color-surface-selected)', color: 'var(--color-on-surface)' },
-  guide: { label: 'guide', bg: 'var(--color-surface-selected)', color: 'var(--color-on-surface)' },
-  opinion: { label: 'opinion', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
-  rule: { label: 'rule', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
-  file: { label: 'file format', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
-  source: { label: 'source', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
-  tool: { label: 'tool', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
-}
-
-function TypeBadge({ type }: { type: SearchEntryType }) {
-  const { label, bg, color } = TYPE_CONFIG[type]
-  return (
-    <span
-      className="inline-flex items-center shrink-0 h-[20px] px-1.5 rounded-radius-sm font-mono text-caption font-medium"
-      style={{ background: bg, color }}
-    >
-      {label}
-    </span>
-  )
-}
 
 function SearchIcon() {
   return (
@@ -124,7 +102,7 @@ export function CommandPalette({ open, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[560px] rounded-radius-xl bg-surface-raised shadow-overlay overflow-hidden"
+        className="w-full max-w-[560px] md:max-w-[680px] lg:max-w-[760px] rounded-radius-xl bg-surface-raised shadow-overlay overflow-hidden"
         
         onClick={e => e.stopPropagation()}
       >
@@ -136,7 +114,7 @@ export function CommandPalette({ open, onClose }: Props) {
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search plays, KB entries, tools…"
+            placeholder="Search plays, guides, tools, and rules…"
             className="flex-1 text-body-sm text-on-surface placeholder-on-surface-muted bg-transparent border-none outline-none"
           />
           {query ? (
@@ -154,7 +132,7 @@ export function CommandPalette({ open, onClose }: Props) {
         </div>
 
         {/* Results */}
-        <div className="overflow-y-auto max-h-[380px]">
+        <div className="overflow-y-auto max-h-[min(60vh,520px)]">
           {query.length === 0 && (
             <div className="flex items-center justify-center py-10 text-body-sm text-on-surface-muted">
               Type to search {entries.length > 0 ? `${entries.length} entries` : '…'}
@@ -174,7 +152,7 @@ export function CommandPalette({ open, onClose }: Props) {
                 return (
                   <li key={entry.href} role="option" aria-selected={isActive}>
                     <button
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors"
+                      className="w-full flex items-start gap-3 px-4 py-2.5 text-left transition-colors"
                       style={{
                         background: isActive ? 'var(--color-surface-subtle)' : 'transparent',
                         borderLeft: isActive ? '2px solid var(--color-primary)' : '2px solid transparent',
@@ -182,20 +160,20 @@ export function CommandPalette({ open, onClose }: Props) {
                       onMouseEnter={() => setActiveIndex(i)}
                       onClick={() => navigate(entry)}
                     >
-                      <TypeBadge type={entry.type} />
+                      <IconBadge icon={KIND_ICONS[entry.type]} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-body-sm font-medium text-on-surface m-0 truncate">
-                          {entry.title}
-                        </p>
+                        <div className="flex items-baseline gap-3">
+                          <p className="flex-1 min-w-0 text-body-sm font-medium text-on-surface m-0 truncate">
+                            {entry.title}
+                          </p>
+                          <span className="shrink-0 text-caption text-on-surface-muted">{entry.meta}</span>
+                        </div>
                         {entry.description && (
-                          <p className="text-caption text-on-surface-muted m-0 truncate mt-0.5">
+                          <p className="text-caption text-on-surface-muted m-0 mt-0.5 line-clamp-2">
                             {entry.description}
                           </p>
                         )}
                       </div>
-                      <span className="shrink-0 font-mono text-caption text-on-surface-faint">
-                        {entry.meta}
-                      </span>
                     </button>
                   </li>
                 )
