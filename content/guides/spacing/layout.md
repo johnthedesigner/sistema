@@ -9,14 +9,17 @@ sources:
   - { source: fluent, url: "https://fluent2.microsoft.design/layout" }
   - { source: apple-hig, url: "https://developer.apple.com/design/human-interface-guidelines/layout" }
   - { source: nngroup-hierarchy, url: "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/" }
-last_reviewed: 2026-05-13
+related:
+  - guide.typography.architecture
+  - guide.visual-language.overview
+last_reviewed: 2026-11-28
 ---
 
 # Spacing and layout
 
-## Overview
+## Where Sistema stands
 
-A spacing system is one scale, built on one base unit, that every component and layout uses. Its value is the consistency, not any particular numbers.
+A spacing system is one scale, built on one base unit, that every component and layout uses (`spacing.scale.base-unit`, `spacing.never-arbitrary`). Its value is the consistency, not any particular numbers. Sistema defaults to a 4px base, names steps by their multiple of it, sets the density before the scale, and uses space before lines to group and separate (`opinion.hierarchy-before-lines`).
 
 ---
 
@@ -24,11 +27,11 @@ A spacing system is one scale, built on one base unit, that every component and 
 
 Most systems use a 4px or 8px base. Both work; using one consistently matters more. Sistema defaults to 4px.
 
-**4px base** (Radix, Material, Atlassian): More granular. Enables steps at 4, 8, 12, 16, 20, 24px — the tighter values (4px, 8px, 12px) are useful for component-internal spacing (icon gaps, badge padding, button icon margins) where 8px is often too large. A 4px base generates more usable steps without requiring half-steps or arbitrary values.
+**4px base:** finer steps (4, 8, 12, 16, 20, 24). The small ones matter inside components: icon gaps, badge padding, the space between a label and its field, where 8px is often too much. Radix Themes uses nine steps on a 4px grid, from 4 to 64px ([Radix spacing](https://www.radix-ui.com/themes/docs/theme/spacing)), and Tailwind's spacing unit is 4px.
 
-**8px base** (Carbon, many utility-class systems): Fewer steps, cleaner multiples. 8, 16, 24, 32, 40, 48px covers most layout and component needs. The coarser grid forces designers to commit more decisively — there are fewer values to disagree about.
+**8px base:** fewer, rounder steps (8, 16, 24, 32, 40, 48) that cover most layout needs, with fewer values to argue about. Systems built on 8px usually add a few smaller steps for component insides: Atlassian's `space.100` is 8px, with 2, 4, and 6px steps below it ([Atlassian tokens](https://atlassian.design/tokens/design-tokens)).
 
-**The practical rule:** Use 4px if your UI has dense components with many internal spacing decisions (data tables, form controls, navigation items). Use 8px if the product is more spacious and layout-level spacing dominates. Either way, never define arbitrary values outside the scale — if a value doesn't exist in the scale, that's a signal to round to the nearest step or to add the step.
+**The practical rule:** Use 4px if your UI has dense components with many internal spacing decisions (data tables, form controls, navigation items). Use 8px if the product is more spacious and layout-level spacing dominates. Either way, never define arbitrary values outside the scale: if a value doesn't exist in the scale, that's a signal to round to the nearest step or to add the step.
 
 ---
 
@@ -36,13 +39,13 @@ Most systems use a 4px or 8px base. Both work; using one consistently matters mo
 
 The spacing scale should connect three levels of the UI as a coherent system:
 
-**Component-internal spacing** (4–16px range): gaps between an icon and its label, padding inside a button, space between form field label and input. These values are small and precise — the 4px half-steps matter here.
+**Component-internal spacing** (4–16px range): gaps between an icon and its label, padding inside a button, space between form field label and input. These values are small and precise: the 4px half-steps matter here.
 
 **Component-to-component spacing** (8–32px range): the gap between a heading and its body text, space between cards in a list, margin around a form group. This is where the rhythm of a UI becomes visible.
 
 **Layout-level spacing** (16–64px range): section padding, page margins, major whitespace zones. These values create the breathing room that separates content regions and establishes visual hierarchy at the page level.
 
-A scale that only works at one level fails at the others. A 4-step scale (8, 16, 24, 32) is insufficient for component-internal use. A scale with too many steps (Atlassian's 14-step scale from 2px to 80px) gives designers too much freedom and produces inconsistent results without strong convention.
+A scale that only works at one level fails at the others. Four steps (8, 16, 24, 32) aren't enough inside components. A long scale, such as Atlassian's fourteen steps from 2px to 80px, covers everything but needs clear conventions about which steps each use takes, or similar things get spaced differently.
 
 A practical starting scale for a mixed product, on a 4px base (names follow "Naming the steps" below):
 
@@ -72,7 +75,7 @@ Layout aliases sit on top of the steps and say what they're for: `page-gutter`, 
 
 ## Density axis
 
-The density axis governs how tight or generous spacing is throughout a product. It is not a single value — it pervades every spacing decision.
+The density axis governs how tight or generous spacing is throughout a product. It is not a single value: it pervades every spacing decision.
 
 Dense products (data-heavy apps, admin tools, dashboards) need: tighter component padding, smaller gaps between elements, and smaller step values used throughout the scale. A button with 8px vertical padding instead of 16px, a table row at 32px tall instead of 48px.
 
@@ -93,7 +96,7 @@ If density varies within the product (dense tables inside a balanced layout), ke
 **Design the density before designing the scale.** A scale calibrated for a dense dashboard will feel cramped if repurposed for a marketing page; a spacious scale will waste screen space in a dense application.
 
 For mixed products that need both densities, define a density axis rather than two separate scales:
-- A global scaling multiplier applied uniformly (Radix's `scaling` prop at 90–110%)
+- A global multiplier applied to every step (Radix Themes' `scaling` setting, from 90 to 110%)
 - A discrete "compact/default/comfortable" mode that remaps specific spacing tokens
 - A set of density-variant component tokens for the highest-frequency components (tables, forms, navigation)
 
@@ -103,7 +106,7 @@ The multiplier approach is simpler to implement; the token-remap approach gives 
 
 ## Space before lines
 
-Space is the first way to separate and group, before tone, lines, or shadow (`opinion.hierarchy-before-lines`). Proximity says things belong together; more space says they don't. Fluent's layout guidance says spacing "creates logical sections of content on a page without having to use lines or other graphical elements as a divider" ([Fluent](https://fluent2.microsoft.design/layout)), and Apple's guidelines name negative space, containers, and separators as alternatives for grouping ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout)). Containers help when space alone isn't enough, but each one adds clutter ([NN/g](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/)).
+Space is the first way to separate and group, before tone, lines, or shadow (`opinion.hierarchy-before-lines`). Proximity says things belong together; more space says they don't. Fluent's layout guidance uses spacing to divide a page into sections without lines or other dividers ([Fluent](https://fluent2.microsoft.design/layout)), and Apple's guidelines name negative space, containers, and separators as alternatives for grouping ([Apple](https://developer.apple.com/design/human-interface-guidelines/layout)). Containers help when space alone isn't enough, but each one adds clutter ([NN/g](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/)).
 
 What this means for a scale:
 
@@ -116,11 +119,11 @@ What this means for a scale:
 
 ## Breakpoint philosophy
 
-**Content-first, not device-first.** Define breakpoints at the sizes where your specific content needs to reflow — where the text measure becomes too wide, where the navigation no longer fits side-by-side, where the grid needs to collapse. Don't define breakpoints at device sizes (375, 768, 1024) unless those happen to coincide with your content's needs.
+**Content-first, not device-first.** Define breakpoints at the sizes where your specific content needs to reflow: where the text measure becomes too wide, where the navigation no longer fits side-by-side, where the grid needs to collapse. Don't define breakpoints at device sizes (375, 768, 1024) unless those happen to coincide with your content's needs.
 
-**Minimize the number of breakpoints.** Each additional breakpoint multiplies the design and implementation surface area. Most products need 3–4 breakpoints; more is usually a sign of premature specificity. Start with two (mobile, desktop), add a tablet breakpoint only when the content genuinely needs different treatment at that width.
+**Minimize the number of breakpoints.** Each additional breakpoint multiplies the design and implementation surface area. Most products need three or four; more usually means designing for devices instead of content. Start with two (mobile, desktop), add a tablet breakpoint only when the content genuinely needs different treatment at that width.
 
-**Spacing should change at breakpoints, not just layout.** It is common to restructure layouts at breakpoints (1 column → 2 columns) while leaving spacing unchanged. This is usually wrong — a component that was 24px padded on mobile often needs 32px or 40px on desktop because the surrounding whitespace has expanded. Define spacing tokens that are breakpoint-aware, or use responsive token values.
+**Spacing should change at breakpoints, not just layout.** It is common to restructure layouts at breakpoints (1 column → 2 columns) while leaving spacing unchanged. This is usually wrong: a component that was 24px padded on mobile often needs 32px or 40px on desktop because the surrounding whitespace has expanded. Define spacing tokens that are breakpoint-aware, or use responsive token values.
 
 **Responsive spacing approaches:**
 
@@ -136,6 +139,23 @@ This eliminates hard breakpoints for spacing while maintaining the scale semanti
 
 ## The never-arbitrary rule
 
-Every spacing value in a component or layout should reference a scale token or be derivable from one. A value of `17px` is a design smell — it means a decision was made that bypasses the scale, which will need to be explained and justified every time someone reads the code.
+Every spacing value in a component or layout should reference a scale token or be derivable from one. A value of `17px` means a decision went around the scale, and everyone who reads the code later has to work out why.
 
 When you feel the pull toward an off-scale value, ask: Is the scale missing a needed step? Is the component's internal padding trying to compensate for something else (wrong base font size, wrong line height)? Fixing the root cause is almost always better than introducing an off-scale value.
+
+---
+
+## Failure modes
+
+- **Off-scale values** (`13px`, `17px`) scattered through components.
+- **Gaps too close to tell apart,** so groups don't read as groups.
+- **Lines and boxes doing the work space should,** adding clutter.
+- **One density everywhere,** so a dashboard feels cramped on a marketing page or a marketing scale wastes a data screen.
+- **Breakpoints at device widths** that don't match where the content breaks.
+
+## Checking the work
+
+- Every spacing value in the code is a token or a layout alias.
+- The gap between groups is clearly larger than the gap inside them.
+- Controls in a row share one height.
+- At each breakpoint the content reflows where it needs to, and spacing changes with it.

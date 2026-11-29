@@ -17,8 +17,8 @@ knowledge:
   - guide.color.architecture#dark-mode-the-tonal-shift
   - guide.depth.architecture#model-2-tonal-surface-elevation
   - guide.spacing.layout#density-axis
-  - guide.motion.architecture#prefers-reduced-motion-is-non-negotiable
-  - guide.motion.architecture#duration-and-easing-token-structure
+  - guide.motion.architecture#reduced-motion
+  - guide.motion.architecture#motion-tokens
 rules: [tokens.modes.overrides-only, tokens.modes.one-kind, tokens.modes.no-component-changes, color.dark.tonal-shift, color.roles.required, color.contrast.text, color.contrast.large-text, color.contrast.ui, accessibility.target-size, typography.line-height.body, accessibility.reduced-motion, quality.review.compare-visually, quality.review.outline, tokens.source.dtcg]
 evidence: "For a theme: a contrast table for every required pairing in the new theme. For compact density: the target sizes of interactive controls and the body line height in compact. For reduced motion: each transition and what it becomes. For every mode: the comparison page and the person's approval, and the updated sistema.json."
 overrides: [mode]

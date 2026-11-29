@@ -6,14 +6,17 @@ sources:
   - { source: material, url: "https://m3.material.io/styles/shape" }
   - { source: radix, url: "https://www.radix-ui.com/themes/docs/theme/radius" }
   - { source: atlassian, url: "https://atlassian.design/tokens/design-tokens" }
-last_reviewed: 2026-05-13
+related:
+  - guide.visual-language.overview
+  - guide.tokens.architecture
+last_reviewed: 2026-11-28
 ---
 
 # Shape architecture
 
-## Overview
+## Where Sistema stands
 
-Shape is mostly border radius: a dial from sharp to round with little functional meaning, so it's mainly a matter of character.
+Shape is mostly corner radius: a dial from sharp to round with little functional meaning, so it's mainly a matter of character. Sistema treats the control radius as a taste choice the person makes in the visual direction, and derives everything else from it by size (`opinion.radius-by-size`, `shape.radius.hierarchy`): small parts less round than controls, panels rounder, floating layers the roundest. A rounded box inside another keeps the corners concentric (`quality.craft.nested-radius`).
 
 ---
 
@@ -47,7 +50,7 @@ large   → 16px
 full    → 9999px (pill)
 ```
 
-**Why named tiers work:** They enforce a limited vocabulary. When a new component needs a radius, the designer or developer picks the tier that matches the component's purpose — not the pixel value that looks right to them. This makes the scale teachable and auditable.
+**Why named tiers work:** they limit the vocabulary. A new component picks the tier that matches its purpose, not the value that looks right that day, which makes the scale easy to teach and to check. Material names its corners from none through extra-small to extra-large, plus full ([Material shape](https://m3.material.io/styles/shape)); Atlassian's `radius.*` tokens run from `xsmall` up; Tailwind uses `sm`, `md`, and `lg`.
 
 **How to name tiers:** two conventions work, and the choice is the project's.
 - **By role:** `radius-control` for buttons and inputs, `radius-panel` for cards and dialogs, `radius-small` for inline elements, `radius-pill` for chips. Each name says what it's for and survives a change of value.
@@ -57,13 +60,13 @@ Either way, components follow the level DESIGN.md assigns them, and the hierarch
 
 ### Numeric scale (steps)
 
-A 4–6 step numeric scale (1 through N) where each step is a specific pixel value. Components consume step numbers rather than semantic names.
+A numeric scale of four to six steps (1 through N) where each step is a specific pixel value. Components consume step numbers rather than semantic names.
 
 Works well for library systems where consumers compose freely. Has the same composability tradeoff as numeric type scales: no communication of purpose, but maximum flexibility. More suitable for a component library than a prescriptive product system.
 
 ### Global factor
 
-A single theme-level setting that recalculates all component radii proportionally (Radix's `radius` prop: none / small / medium / large / full). Extremely simple to use — one knob controls the whole product.
+A single theme setting that rescales every component's radius together, as Radix Themes' `radius` setting does (none, small, medium, large, full) ([Radix radius](https://www.radix-ui.com/themes/docs/theme/radius)). One control sets the whole product.
 
 **Tradeoff:** Some components should not round fully even when the system-level setting is `full`. A checkbox should never become a circle (visual confusion with radio buttons); a data table cell should not have individual rounded corners. The global factor approach requires component-level exceptions, which defeats some of its simplicity.
 
@@ -73,7 +76,7 @@ A single theme-level setting that recalculates all component radii proportionall
 
 **Components within the same family should share a radius tier.** A button family (filled, outlined, ghost) that mixes 8px, 4px, and 0px radii reads as incoherent. The different variants express emphasis through fill and border, not through shape.
 
-**Size variants of the same component should scale radius proportionally.** A small button and a large button with the same 8px radius will look different — the small button appears more rounded relative to its height. Either scale the radius with the component size (small: 4px, large: 8px) or accept that the larger variant will look more subtle.
+**Size variants of the same component should scale radius proportionally.** A small button and a large button with the same 8px radius will look different: the small button appears more rounded relative to its height. Either scale the radius with the component size (small: 4px, large: 8px) or accept that the larger variant will look more subtle.
 
 **Surface containers (cards, panels, modals) usually warrant a higher-radius tier than small interactive elements.** A large container with the same radius as a chip looks proportionally different. Cards typically warrant medium-to-large radius; small badges and chips use small-to-medium.
 
@@ -81,12 +84,29 @@ A single theme-level setting that recalculates all component radii proportionall
 
 ---
 
-## The pill (full radius) — using sparingly vs. as a default
+## The pill (full radius): using sparingly vs. as a default
 
-**Used sparingly:** Pill shapes are high-emphasis signals. They draw the eye. When used selectively — primary action buttons, badges, tag pills — they indicate "this is important and interactive." When overused, the signal disappears.
+**Used sparingly:** Pill shapes are high-emphasis signals. They draw the eye. When used selectively: primary action buttons, badges, tag pills: they indicate "this is important and interactive." When overused, the signal disappears.
 
-**As a system default:** Some systems (particularly mobile-native and consumer products) use full radius as the default for all interactive elements. This creates a consistent, approachable feel but loses the distinction pill shapes usually carry.
+**As a system default:** some systems make full rounding the default for actions. Material's buttons and FABs are fully round, and many mobile and consumer products follow. It feels consistent and approachable, but the pill no longer marks anything special.
 
 **The middle path:** Use pill shapes for badges, tags, and selection chips (where the pill shape is the category convention); use moderate radius for interactive buttons and inputs; use larger-but-not-full radius for prominent CTAs.
 
 **Never full-radius:** Data table cells, code blocks, image containers (distorts the image crop), and form fields in dense layouts.
+
+---
+
+## Failure modes
+
+- **Radius chosen per component** by eye, so no two cards match.
+- **A round button in a square card,** or the reverse: radius that ignores size.
+- **Nested corners that don't line up:** the same radius inside and out, so the gap looks pinched at the corners.
+- **Full rounding on fields in a dense form,** which wastes space and blurs field edges.
+- **A checkbox that turns into a circle** under a global "full" setting, and reads as a radio button.
+
+## Checking the work
+
+- Every radius in the code is a token.
+- Small parts are less round than controls, controls less than panels, and floating layers the roundest.
+- Nested rounded boxes keep concentric corners.
+- Checkboxes, table cells, and code blocks stay square or nearly so.

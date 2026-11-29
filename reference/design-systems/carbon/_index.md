@@ -42,6 +42,7 @@ Key characteristics:
 | Implementation | https://carbondesignsystem.com/developing/ | React framework docs |
 | Color palette | https://github.com/carbon-design-system/carbon/blob/main/packages/colors/src/colors.ts | Raw TypeScript source |
 | Theme tokens | https://github.com/carbon-design-system/carbon/blob/main/packages/themes/src/white.js | White theme semantic mappings |
+| Motion | https://github.com/carbon-design-system/carbon-website/blob/main/src/pages/elements/motion/overview.mdx | Website source; Firecrawl returned nothing for the live page |
 
 ---
 
@@ -52,6 +53,7 @@ Key characteristics:
 | guidance/foundations/color-system@2026-05-12.md | Color system — themes, tokens, layering model | guidance | latest | 2026-05-12 |
 | guidance/foundations/typography@2026-05-12.md | Typography — IBM Plex, type tokens, productive/expressive sets | guidance | latest | 2026-05-12 |
 | guidance/foundations/themes@2026-05-12.md | Themes — built-in themes, token categories, customization | guidance | latest | 2026-05-12 |
+| guidance/foundations/motion@2026-11-28.md | Motion: productive and expressive styles, easing curves, duration tokens | guidance | latest | 2026-11-28 |
 | implementation/getting-started@2026-05-12.md | React installation, components, styles, icons | implementation | latest | 2026-05-12 |
 | assets/tokens/colors@2026-05-12.json | IBM Design Language color palette (all hues, steps 10–100) | asset | latest | 2026-05-12 |
 | assets/tokens/white-theme@2026-05-12.json | White theme semantic token assignments | asset | latest | 2026-05-12 |

@@ -10,20 +10,23 @@ sources:
   - { source: fluent, url: "https://fluent2.microsoft.design/elevation" }
   - { source: comeau-shadows, url: "https://www.joshwcomeau.com/css/designing-shadows/" }
   - { source: spectrum, url: "https://spectrum.adobe.com/foundations/attention-hierarchy" }
-last_reviewed: 2026-05-13
+related:
+  - guide.color.architecture
+  - guide.visual-language.overview
+last_reviewed: 2026-11-28
 ---
 
 # Depth and elevation
 
-## Overview
+## Where Sistema stands
 
-Depth shows what sits above what: panels on the page, menus above panels, dialogs above everything. There are two ways to show it, shadow and tone, and most products with light and dark themes combine them.
+Depth shows what sits above what: panels on the page, menus above panels, dialogs above everything. It also shows what matters, because what's closer is noticed first. There are two ways to show it, shadow and tone. Sistema's default combines them: shadows lead in light themes, lighter surfaces lead in dark ones, and each shadow is named for its role, not a number (`opinion.elevation-by-role`). Most things on a screen get no elevation at all, so the few that do stand out.
 
 ---
 
 ## The two models
 
-### Model 1 — Shadow-based elevation
+### Model 1: shadow-based elevation
 
 Components at higher elevation cast shadows on the surfaces beneath them. The shadow strength (blur radius, spread, opacity) communicates relative height.
 
@@ -38,7 +41,7 @@ elevation-3: prominent shadow   → dialogs, drawers
 elevation-4: strong shadow      → tooltips, popovers
 ```
 
-**What it communicates well:** Physical analogy — objects above a surface cast shadows. Universally understood. Works in both light and dark themes because shadows are additive (they darken, which is visible on any surface).
+**What it communicates well:** Physical analogy: objects above a surface cast shadows. Universally understood. Works in both light and dark themes because shadows are additive (they darken, which is visible on any surface).
 
 **Failure modes:**
 - Overused: too many elevation levels competing for attention produces visual noise
@@ -49,22 +52,20 @@ elevation-4: strong shadow      → tooltips, popovers
 
 Take shadow colors from the neutral ramp, tinted toward the surface they fall on, rather than pure black at low opacity. Pure black reads as grey and slightly dirty on warm or tinted surfaces, and it looks harsher as opacity rises. A tinted shadow sits in the same color world as the surface. In a dark theme, shadows need more opacity to read at all, and floating layers usually need a lighter surface as well (see the hybrid approach below).
 
-### Model 2 — Tonal surface elevation
+### Model 2: tonal surface elevation
 
-Surfaces at higher elevations are lighter than lower-elevation surfaces. No shadows — depth is communicated entirely through surface color tones.
+Higher surfaces are lighter than lower ones, with no shadow: depth comes from tone alone. Material 3 is the best-known system built this way: its surface container roles step from lowest to highest, and in a dark theme each step is a little lighter ([Material color roles](https://m3.material.io/styles/color/roles)).
 
-**How it works:** A set of surface-level tokens defines a lightness progression. Components assigned to higher layers get a lighter surface color, creating the perception of being closer to the viewer (lighter = more light reflected = closer to a light source).
+**How it works:** surface roles form a lightness progression, and each component takes the role for its layer. In a Sistema project the steps are stops on the neutral ramp (dark theme shown, where this model reads best):
 
-Example tiers (dark mode, where this model is most legible):
 ```
-surface-base:    tone 10   → page background
-surface-low:     tone 14   → cards, sidebars
-surface-mid:     tone 18   → sticky headers, popovers
-surface-high:    tone 22   → dialogs, drawers
-surface-overlay: tone 28   → tooltip backgrounds
+surface          gray 950   → page background
+surface-raised   gray 900   → panels, sidebars
+surface-featured gray 850   → the featured surface
+surface-overlay  gray 800   → menus, popovers, dialogs
 ```
 
-**What it communicates well:** Depth without visual noise. Especially effective in dark mode where shadows are invisible. Creates a clean, modern aesthetic with no drop shadows competing for attention.
+**What it communicates well:** Depth without visual noise. It works best in dark themes, where shadows barely show.
 
 **Failure modes:**
 - Light mode: the difference between a white surface and a near-white elevated surface is extremely subtle and often invisible to users
@@ -80,7 +81,7 @@ surface-overlay: tone 28   → tooltip backgrounds
 | Primarily light mode | Shadow-based | Tonal elevation is nearly invisible in light mode |
 | Primarily dark mode | Tonal elevation | Shadows are nearly invisible in dark mode |
 | Both modes with consistent vocabulary | Hybrid | Each model covers the other's failure mode |
-| Flat, minimalist aesthetic | Neither — use borders | Elevation suggests depth; some designs are intentionally flat |
+| Flat, minimalist aesthetic | Neither: use borders | Elevation suggests depth; some designs are intentionally flat |
 | Data-dense applications | Tone or a light shadow, with lines only where they help follow rows | Many outlined surfaces read as noise; many tonal layers can blur together, so keep the levels few |
 | Rich consumer apps | Hybrid | Users expect physical metaphors for surfaces and modals |
 
@@ -126,7 +127,7 @@ The surface colors do the work in dark mode; the shadows do the work in light mo
 
 ## Emphasis and separation
 
-Elevation does two jobs: it shows what floats above the page, and it shows what matters. Fluent uses elevation to "convey levels of importance", not only layering ([Fluent](https://fluent2.microsoft.design/elevation)), and closer things are noticed first ([Comeau](https://www.joshwcomeau.com/css/designing-shadows/)). Both jobs work only if most things don't have it. Geist names over-elevating as a common source of visual noise and asks for the lowest elevation that still reads ([Geist](https://vercel.com/geist/materials)).
+Elevation does two jobs: it shows what floats above the page, and it shows what matters. Fluent uses elevation to show how important something is, not only what's on top ([Fluent](https://fluent2.microsoft.design/elevation)), and closer things are noticed first ([Comeau](https://www.joshwcomeau.com/css/designing-shadows/)). Both jobs work only if most things don't have it. Geist names over-elevating as a common source of visual noise and asks for the lowest elevation that still reads ([Geist](https://vercel.com/geist/materials)).
 
 Sistema's default (`opinion.elevation-by-role`) gives each shadow a role rather than a number:
 
@@ -160,7 +161,7 @@ Spectrum suggests one high-attention element or group per page as a rule of thum
 
 ## Z-index
 
-Z-index is the CSS implementation of elevation layering. Without a defined system, z-index values proliferate arbitrarily (z-index: 9999 is a common signal of an unmaintained system).
+Z-index is how CSS stacks the layers. Without a scale, values pile up (`z-index: 9999` is the usual sign).
 
 Define a z-index scale with named tiers:
 ```
@@ -173,3 +174,22 @@ z-maximum:   400    → emergency override; document every use
 ```
 
 The specific values matter less than the relative ordering and the constraint that all usage goes through the named scale. A component should never set its own z-index outside the scale without explanation.
+
+---
+
+## Failure modes
+
+- **Elevation everywhere:** every card shadowed, so nothing leads.
+- **Shadows that vanish in dark themes,** with no lighter surface to replace them.
+- **Pure black shadows** that look dirty on tinted or warm surfaces.
+- **A different shadow for each component,** chosen by eye, with no shared light source.
+- **Tone alone in a light theme,** where white on near-white can't be seen.
+- **z-index values set by each component,** fighting each other.
+
+## Checking the work
+
+- Every shadow in the code is one of the named roles.
+- In the dark theme, raised, featured, and overlay surfaces each step lighter than the page.
+- At most one featured surface per screen.
+- Menus and dialogs read clearly over every surface they can open on.
+- Every z-index comes from the scale.
