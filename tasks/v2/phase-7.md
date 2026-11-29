@@ -1,0 +1,126 @@
+# v2 Phase 7 Task File: Figma setup through Figma's MCP server
+
+**Phase goal:** When Figma's MCP server is connected, the agent sets up a project's variables in the person's Figma file directly, and adds specimen pages built on those variables. Without the server, the import files from V6 stay the path. The repo stays the source of truth.
+**Plan references:** plan 11 (connecting design and development tools) and 15 Phase 7; ROADMAP V7; D47 (the Figma export); backlog "After launch".
+**Branch:** `v7`, from `main` after the v2 merge. It merges to `main` at the gate (`docs/META-PLAN.md`).
+
+**Starting point (end of VF):**
+- v2 live at sistema.johnthedesigner.com.
+- Seven tools, each through GET and POST. Six are also MCP tools; the Figma export isn't (`docs/v2/tool-apis.md` section 9).
+- `toFigma` (`src/lib/tools/figma.ts`) decides collections, modes, names, links between collections, unit conversions, and what Figma can't carry. `tokens.pipeline` step 9 writes its files when `project.design_tool` is `figma`.
+- Notes on Figma's MCP server cover only its overview page (`reference/design-systems/figma/guidance/agents/`). It can write variables, frames, components, and auto layout with the remote server. It needs a Full seat outside drafts. It's free in beta and will be usage-priced.
+- 262 tests, 0 violations, CI passing.
+
+**Carried from VF:**
+- **Still unknown about Figma's import:** whether it reads `$description`, and which alias key spelling it uses. V7.2 can answer both by reading the variables back.
+- **After-launch findings** (backlog): skill runs carry no visit ID; one dropped connection during parallel specimen calls; the workflow outline isn't always shown. None is in this phase.
+
+**Out of scope:**
+- Two-way sync, or reading Figma back into the repo (plan 11).
+- The plan's other contingent items (setup command, Claude Code plugin, local package, CI for users). They start only on real demand.
+
+**Testing:** the owner runs the Figma steps in their own Figma account. There are no paid agent runs (D38).
+
+## Task V7.0: Search finds every tool
+
+**Status:** done (2026-11-29).
+
+Site search listed four of the seven tools under old names. It also matched only whole phrases, so "palette generator" found nothing.
+
+- The tool list moved to `src/lib/tools/pages.ts`. The tools page and search both read it.
+- A query whose whole phrase matches nothing now matches word by word. Every word must start a word in the entry, and words in the title rank higher. Whole-phrase matches still rank first.
+- `src/lib/search.test.ts`: every tool is searchable; the multi-word names find their tools; word matching and ranking.
+
+- [x] Every tool in search under its page's title, with tests
+
+## Task V7.1: Figma's MCP tools
+
+**Status:** not started
+
+Bring Figma's MCP server documentation through source intake (AGENTS.md "Bringing in a new source"). Cover its tool reference, writing to the canvas, and the setup page for Claude Code. Record, from Figma's pages:
+
+- the tools for variables: create and update collections, modes, and variables; links to other variables; scopes; descriptions; code syntax;
+- the tools for the canvas: frames, text, auto layout, and binding a node's fill, size, or text style to a variable;
+- whether a call can update a variable by name, so running it again changes values instead of adding copies;
+- the plan, seat, and rate limits, and what writing costs after the beta;
+- how a person connects it in Claude Code, Codex, and Cursor.
+
+Write the reference notes, update the `figma` entry in `sources.yaml`, and record the route in `docs/v2/decisions.md`. Decide between a new play and a branch of `tokens.pipeline` step 9, and say what `sistema.json` must record (for example the Figma file link).
+
+- [ ] Reference notes and `sources.yaml` updated from Figma's own pages
+- [ ] Route decided with the owner and recorded
+
+## Task V7.2: A trial in the owner's Figma
+
+**Status:** not started
+
+Before writing the play, try the calls in a draft file in the owner's account, through Claude Code with Figma's remote MCP server. The owner connects it, since signing in to Figma happens in their session.
+
+1. Create a Primitives collection with two colors, and a Roles collection with Light and Dark modes whose roles link to them.
+2. Run the same calls again, and check that nothing is duplicated.
+3. Set a description, a scope, and a code syntax on one variable, if V7.1 found them supported.
+4. Draw one frame whose fill is bound to a role, and switch it between modes.
+5. Read the variables back. Record whether descriptions survive, and how links look.
+
+Record what worked, what didn't, and anything the docs don't say, as V6 did for the import (`docs/v2/tool-apis.md` section 9).
+
+- [ ] Each step tried, with results recorded
+- [ ] The unknowns from V6 answered, or still open with the reason
+
+## Task V7.3: The setup play
+
+**Status:** not started
+
+Write the play, or the step, that V7.1 decided. Outline it first. It must:
+
+- ask for the Figma file link, and check that Figma's MCP server is connected; without it, fall back to the import files;
+- take collections, names, values, and links from `toFigma`, so file import and direct setup can't drift apart;
+- create or update by name, never add copies; never delete a variable Sistema didn't create without asking;
+- set descriptions, scopes, and code syntax where V7.2 showed they work;
+- list what wasn't carried (shadows and other composite tokens) and offer to create them as Figma styles;
+- read the variables back and check them against `toFigma` before reporting;
+- record the file link and the result as V7.1 decided.
+
+Update the tokens guide's "Tokens in Figma", the Figma export page, and the tool docs that name the import. Written steps follow `docs/v2/content-principles.md` section 10.
+
+- [ ] The play and its contract, passing the content check
+- [ ] The guide, the tool page, and the tool docs say when direct setup is used and when the import files are
+
+## Task V7.4: Specimen pages in Figma
+
+**Status:** not started
+
+Add pages to the Figma file that use the variables, so a designer sees the system and every value updates with it:
+
+- **Color:** each palette ramp, and each role in Light and Dark side by side, labeled with its name and the contrast against its pair.
+- **Type:** each type role set in its own family, size, weight, and line height.
+- **Spacing, radius, and elevation:** sized samples. Elevation uses the effect styles from V7.3 when they exist.
+- **Components:** later, once a project has components. Not in this phase.
+
+Every fill, size, and text value is bound to a variable, not typed in. Show the owner the layout on Sistema's own tokens before writing it into the play.
+
+- [ ] The owner approves the layout
+- [ ] The play builds the pages, with every value bound to a variable
+
+## Task V7.5: Run on a real project
+
+**Status:** not started
+
+The owner runs the whole setup on Sistema's own tokens into a new Figma file, through Claude Code with Sistema's and Figma's MCP servers connected. Check:
+
+- every variable matches `toFigma`, with roles linked and Light and Dark as modes;
+- a second run after changing one token changes that value and adds nothing;
+- the specimen pages switch with the modes;
+- without Figma's server, the play falls back to the import files.
+
+Fix what the run finds in the play or the guide, not in one channel.
+
+- [ ] Each check passes, with the run recorded
+
+## Task V7.6: Housekeeping and gate check
+
+**Status:** not started
+
+Retro (`docs/v2/retro-phase-7.md`), AGENTS.md patterns, the session log archived to `logs/v2-phase-7.md`, and the next phase's task file if one is planned. Then merge `v7` to `main` and smoke-test production.
+
+- [ ] Gate: the owner approves the V7.5 run, and production passes the smoke test after the merge

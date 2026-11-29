@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { catalog, playHref } from '@/lib/content/site'
-import type { ToolName } from '@/lib/content/schema'
+import { TOOL_PAGES as TOOLS } from '@/lib/tools/pages'
 import { AgentNote, Container, PageHeader } from '@/components/site/ui'
 import { CountLabel, IconBadge, TOOL_ICONS } from '@/components/site/icons'
 
@@ -10,53 +10,6 @@ export const metadata: Metadata = {
   description: 'The tools Sistema\'s plays call so agents calculate instead of guessing: palette, contrast, type scale, specimen, token validator, dark mode mapping, and Figma export.',
   robots: { index: false, follow: false },
 }
-
-const NAMES: Record<string, ToolName> = { palette: 'palette', contrast: 'contrast', 'type-scale': 'type_scale', specimen: 'specimen', validate: 'validate', 'dark-mode': 'dark_mode', figma: 'figma' }
-
-const TOOLS = [
-  {
-    slug: 'palette',
-    href: '/tools/palette',
-    title: 'Palette generator',
-    description: 'Turns a seed color into a 19-stop ramp where each stop number means the same contrast in every hue. The color plays build every palette with it.',
-  },
-  {
-    slug: 'contrast',
-    href: '/tools/contrast',
-    title: 'Contrast checker',
-    description: 'Measures a color pair and judges it against your accessibility standard. Plays check every text, icon, and edge pair with it before writing a color.',
-  },
-  {
-    slug: 'type-scale',
-    href: '/tools/type-scale',
-    title: 'Type scale calculator',
-    description: 'Builds a type scale from a base size and a ratio, with a line height for each step. The type scale play places the roles on it.',
-  },
-  {
-    slug: 'specimen',
-    href: '/tools/specimen',
-    title: 'Specimen',
-    description: 'Renders a whole product screen from a few visual choices, so you can flip between the options of one. The visual direction play shows the person their choices with it.',
-  },
-  {
-    slug: 'validate',
-    href: '/tools/validate',
-    title: 'Token validator',
-    description: "Checks token files against Sistema's rules, from aliases and required roles to contrast in every theme. Plays run it before compiling.",
-  },
-  {
-    slug: 'dark-mode',
-    href: '/tools/dark-mode',
-    title: 'Dark mode mapping',
-    description: 'Proposes a dark theme from your light color roles and checks every pair in both themes. The color scheme play starts the dark theme from it.',
-  },
-  {
-    slug: 'figma',
-    href: '/tools/figma',
-    title: 'Figma export',
-    description: 'Turns token files into the files Figma imports as variables, with roles linked to primitives and each theme as a mode. The token pipeline play writes them when a team designs in Figma.',
-  },
-]
 
 export default function ToolsPage() {
   const { plays } = catalog()
@@ -71,10 +24,10 @@ export default function ToolsPage() {
         />
         <div className="grid gap-4 md:grid-cols-2 pb-8">
           {TOOLS.map(tool => {
-            const users = plays.filter(p => p.tools.includes(NAMES[tool.slug])).sort((a, b) => a.title.localeCompare(b.title))
+            const users = plays.filter(p => p.tools.includes(tool.name)).sort((a, b) => a.title.localeCompare(b.title))
             return (
               <div key={tool.slug} className="relative rounded-radius-xl bg-surface-raised p-5 md:p-6 hover:bg-surface-hover transition-colors motion-reduce:transition-none">
-                <IconBadge icon={TOOL_ICONS[NAMES[tool.slug]]} />
+                <IconBadge icon={TOOL_ICONS[tool.name]} />
                 <h2 className="text-heading-sm font-heading m-0 mt-4">
                   <Link href={tool.href} className="no-underline text-on-surface after:absolute after:inset-0 after:rounded-radius-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-border-focus">{tool.title}</Link>
                 </h2>

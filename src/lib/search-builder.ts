@@ -1,5 +1,6 @@
 import { catalog, fileHref, guideHref, MILESTONE_LABELS, opinionHref, playHref, ruleHref, sourceHref, TOPIC_LABELS, workflowHref } from './content/site'
 import type { SearchEntry } from './search'
+import { TOOL_PAGES } from './tools/pages'
 
 export function buildSearchIndex(): SearchEntry[] {
   const c = catalog()
@@ -34,13 +35,8 @@ export function buildSearchIndex(): SearchEntry[] {
   for (const s of c.sources) {
     entries.push({ type: 'source', title: s.name, slug: s.id, href: sourceHref(s.id), tags: [], description: s.publisher, meta: 'source' })
   }
-  for (const [slug, title, desc] of [
-    ['palette', 'Palette tool', 'OKLCH palettes generated from seed colors'],
-    ['contrast', 'Contrast checker', 'Check contrast between two colors against WCAG'],
-    ['type-scale', 'Type scale calculator', 'Build a modular type scale'],
-    ['specimen', 'Specimen', 'Compare visual choices on a product screen'],
-  ]) {
-    entries.push({ type: 'tool', title, slug, href: `/tools/${slug}`, tags: ['tool'], description: desc, meta: 'tool' })
+  for (const t of TOOL_PAGES) {
+    entries.push({ type: 'tool', title: t.title, slug: t.slug, href: t.href, tags: ['tool'], description: t.description, meta: 'tool' })
   }
   return entries
 }
