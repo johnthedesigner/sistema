@@ -56,7 +56,7 @@ export function DocPage({
           <div className="min-w-0">
             <header className="mb-10 max-w-[760px]">
               {eyebrow && <p className="text-label text-on-surface-muted m-0 mb-3">{eyebrow}</p>}
-              <h1 className="text-heading-xl font-heading text-on-surface m-0">{title}</h1>
+              <h1 className="text-heading-xl md:text-title font-heading text-on-surface m-0">{title}</h1>
               {lead && <p className="text-body-lg text-on-surface-muted mt-4 mb-0">{lead}</p>}
               {meta && <p className="text-caption text-on-surface-faint mt-3 mb-0">{meta}</p>}
             </header>

@@ -14,9 +14,9 @@ colors:
   on-surface-inverse: "#FBFBFC"
   surface-brand: "#0654BE"
   on-surface-brand: "#FFFFFF"
-  on-surface: "#202329"
-  on-surface-muted: "#555A61"
-  on-surface-faint: "#646971"
+  on-surface: "#171B20"
+  on-surface-muted: "#484C54"
+  on-surface-faint: "#555A61"
   on-surface-disabled: "#979CA4"
   border: "#DADCE1"
   border-strong: "#747981"
@@ -63,8 +63,9 @@ colors:
   footer-red-line: "#E33238"
   footer-yellow-line: "#D2A82D"
 typography:
-  display: { fontFamily: "Plus Jakarta Sans", fontSize: 61, fontWeight: 600, lineHeight: 1.05 }
-  heading-xl: { fontFamily: "Plus Jakarta Sans", fontSize: 39, fontWeight: 600, lineHeight: 1.15 }
+  display: { fontFamily: "Plus Jakarta Sans", fontSize: 76, fontWeight: 700, lineHeight: 1.02 }
+  title: { fontFamily: "Plus Jakarta Sans", fontSize: 49, fontWeight: 700, lineHeight: 1.1 }
+  heading-xl: { fontFamily: "Plus Jakarta Sans", fontSize: 39, fontWeight: 700, lineHeight: 1.15 }
   heading-lg: { fontFamily: "Plus Jakarta Sans", fontSize: 31, fontWeight: 600, lineHeight: 1.2 }
   heading-md: { fontFamily: "Plus Jakarta Sans", fontSize: 25, fontWeight: 600, lineHeight: 1.3 }
   heading-sm: { fontFamily: "Plus Jakarta Sans", fontSize: 20, fontWeight: 600, lineHeight: 1.35 }
@@ -119,7 +120,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 - Typefaces: Inter for text and interface; Plus Jakarta Sans for headings and the logo lockups (changed from Fraunces, 2026-11-28).
 - Density: comfortable. Theme: light first, with dark.
 - Rendering: https://sistema-git-v2-jtd-604ef502.vercel.app/api/specimen?accent=%230070FF&neutral=tinted&presence=brand&radius=8&chips=pill&separation=tone&density=comfortable&font=Inter&display_font=Fraunces&theme=light&layout=article&format=html
-- Role stops: surface gray 50; surface-raised white; surface-hover gray 100; surface-selected gray 150; surface-inverse gray 850; surface-brand blue 600; on-surface gray 850; on-surface-muted gray 600; border gray 200; border-strong gray 450; border-focus blue 500; primary blue 550; primary-hover blue 650; primary-container blue 150; link blue 600.
+- Role stops: surface gray 50; surface-raised white; surface-hover gray 100; surface-selected gray 150; surface-inverse gray 850; surface-brand blue 600; on-surface gray 900 (850 until 2026-11-28); on-surface-muted gray 650; on-surface-faint gray 600; border gray 200; border-strong gray 450; border-focus blue 500; primary blue 550; primary-hover blue 650; primary-container blue 150; link blue 600.
 
 **What stands out:**
 
@@ -135,18 +136,18 @@ Sistema's site explains a method for building design systems with an AI agent, f
 
 - **Surfaces:** the page (`surface`), panels and cards (`surface-raised`), menus and dialogs (`surface-overlay`), quiet zones such as the guide sidebar (`surface-subtle`), and the emphasis surfaces `surface-featured`, `surface-inverse`, and `surface-brand`, each with its `on-*` text role.
 - **Text:** `on-surface`, `on-surface-muted` for secondary text, `on-surface-faint` for captions and metadata.
-- **Accent:** the brand blue as `primary` (buttons, focus, current section) and `link`, which is dark enough for small text. `primary-container` fills small marks such as chips.
+- **Accent:** the brand blue as `primary` (buttons, focus, selection outlines) and `link`, which is dark enough for small text. Blue is used at full strength or not at all: no pale blue fills. The rest is neutral and high-contrast, with the inverse surface for marks that need weight (2026-11-28).
 - **Brand marks:** yellow and red appear in the logo and deliberate brand moments only, never as status. Red never means an error.
 - **Grays** lean toward the blue, so the chrome and the accent feel of a piece.
 - **Feedback:** error, warning, success, and info from their own ramps, as small marks and in message icons and titles.
-- **States:** `surface-hover` and `surface-selected` are gray steps; selection adds a blue detail.
+- **States:** `surface-hover` and `surface-selected` are gray steps; a chosen option adds a blue outline.
 - What stands out on each screen is in the Overview.
 
 ## Typography
 
 - **Inter** for text and interface; **Plus Jakarta Sans** for headings and the logo lockups; **JetBrains Mono** for code, because the site shows prompts, token names, and code throughout.
 - Roles: `display`, `heading-xl`, `heading-lg`, `heading-md`, `heading-sm`, `body-lg`, `body`, `body-sm`, `label`, `caption`, `code`. Sizes come from the type scale tool.
-- Hierarchy by size and the heading face; weight for labels and emphasis. Tabular figures in tables.
+- Hierarchy by size and the heading face, with page titles at the title role (49px, bold) on wide screens and headlines at display (76px, bold); weight for labels and emphasis. Tabular figures in tables.
 - Reading text keeps a comfortable line length; guides cap their column width.
 
 ## Layout
@@ -169,13 +170,13 @@ Sistema's site explains a method for building design systems with an AI agent, f
 
 ## Components
 
-- **Navigation** with the current section marked in blue: Get started (a menu), Plays, Guides, Reference, Tools.
+- **Navigation** with the current section on a gray fill (`surface-selected`): Get started (a menu), Plays, Guides, Reference, Tools.
 - **The prompt box**, the featured item on the home, entry, workflow, and play pages: equal padding to what you see, the controls a padding's width below the text, "Copied" shown in the button. On the home page, three choice cards (start, audit, update) above it; update opens its routes as a radio group joined to the card by a blue outline and notch, with one route always selected.
 - **Entry pages** (start, audit, update, connect): a hero with room above and below its prompt, then sections separated by space and a hairline, never by alternating backgrounds.
 - **Documentation pages** (Reference, guides, file formats): breadcrumbs, a reading column, and a sticky "On this page" rail with sections in label weight (with counts where they help) and their subitems smaller and indented. Content is laid out as text, not folded away.
 - **Index lists**: one column, alphabetical, in a raised panel with hairlines between rows. Long lists group by topic, each group headed by its icon badge and a count; groups follow the narrative order.
-- **Icons**: one set (Lucide), at a 1.7 to 1.8 stroke. Each topic and each kind of item (play, workflow, guide, rule, opinion, file, source, tool) has one icon, used everywhere it appears. Icon badges sit in a soft blue square. Count labels pair a kind's icon with its number.
-- **Approval cards**: blue (primary container) with the approval check icon.
+- **Icons**: one set (Lucide), at a 1.7 to 1.8 stroke. Each topic and each kind of item (play, workflow, guide, rule, opinion, file, source, tool) has one icon, used everywhere it appears. Icon badges sit in a gray square (`surface-selected`). Count labels pair a kind's icon with its number.
+- **Approval cards**: the inverse surface with the approval check icon. Numbered steps use inverse circles.
 - **Status in results**: a colored dot beside a plain label, never colored text.
 - **Landing pages** (How Sistema works): a centered hero; a timeline of the stages, solid through the stages and dotted past the last, running off the edge; alternating rows of text and image in equal columns with generous space; screenshots of real Sistema pages framed with the featured shadow; comparisons in one raised panel with a "vs" divider.
 - **Tool pages**: breadcrumbs; the title and lead beside a raised "How Sistema uses it" panel naming the plays that call the tool; a "Try it" demonstration with the controls in a sticky raised panel on the left and the result on the right, starting from something good (library swatches, Sistema's own tokens); then what the tool assumes and the request agents send. The result is the featured item; when it is an outcome, it leads with a heading-size line in the heading face (a ratio, "2 advisory to look at"). Short choices are a segmented control (the chosen option raised on a hover-tone track); longer ones a grid of options with the chosen one's reason underneath; standards always through the standard picker.
@@ -185,7 +186,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 ## Do's and Don'ts
 
 - Use roles in components, never raw values.
-- Keep blue for action, focus, links, and where you are.
+- Keep blue for actions, focus, links, and selection outlines, always at full strength; everything else is neutral.
 - Never use brand red or yellow as a status color.
 - Separate panels by tone; add a border only where it has a job.
 - Set headings in Plus Jakarta Sans and everything else in Inter; code in JetBrains Mono.

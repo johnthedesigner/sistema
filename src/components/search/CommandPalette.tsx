@@ -6,14 +6,14 @@ import type { SearchEntry, SearchEntryType } from '@/lib/search'
 import { scoreEntry } from '@/lib/search'
 
 const TYPE_CONFIG: Record<SearchEntryType, { label: string; bg: string; color: string }> = {
-  workflow: { label: 'workflow', bg: 'var(--color-primary)', color: 'var(--color-on-primary)' },
-  play: { label: 'play', bg: 'var(--color-primary-container)', color: 'var(--color-on-primary-container)' },
-  guide: { label: 'guide', bg: 'var(--stage-5-bg)', color: 'var(--stage-5-text)' },
-  opinion: { label: 'opinion', bg: 'var(--stage-1-bg)', color: 'var(--stage-1-text)' },
+  workflow: { label: 'workflow', bg: 'var(--color-surface-inverse)', color: 'var(--color-on-surface-inverse)' },
+  play: { label: 'play', bg: 'var(--color-surface-selected)', color: 'var(--color-on-surface)' },
+  guide: { label: 'guide', bg: 'var(--color-surface-selected)', color: 'var(--color-on-surface)' },
+  opinion: { label: 'opinion', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
   rule: { label: 'rule', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
   file: { label: 'file format', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
   source: { label: 'source', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
-  tool: { label: 'tool', bg: 'var(--color-brand-yellow-subtle)', color: 'var(--color-on-surface-muted)' },
+  tool: { label: 'tool', bg: 'var(--color-surface-subtle)', color: 'var(--color-on-surface-muted)' },
 }
 
 function TypeBadge({ type }: { type: SearchEntryType }) {

@@ -70,6 +70,14 @@
         "fontWeight": "var(--type-display-weight)"
       }
     ],
+    "title": [
+      "var(--type-title-size)",
+      {
+        "lineHeight": "var(--type-title-line-height)",
+        "letterSpacing": "var(--type-title-tracking)",
+        "fontWeight": "var(--type-title-weight)"
+      }
+    ],
     "heading-xl": [
       "var(--type-heading-xl-size)",
       {

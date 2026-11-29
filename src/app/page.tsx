@@ -87,7 +87,7 @@ export default function Home() {
           <ol className="list-none m-0 p-0 grid gap-6">
             {STAGES.map(([t, d], i) => (
               <li key={t} className="grid grid-cols-[32px_1fr] gap-4">
-                <span className="text-label text-on-primary-container bg-primary-container rounded-radius-full w-8 h-8 grid place-items-center" aria-hidden="true">{i + 1}</span>
+                <span className="text-label text-on-surface-inverse bg-surface-inverse rounded-radius-full w-8 h-8 grid place-items-center" aria-hidden="true">{i + 1}</span>
                 <div>
                   <p className="text-heading-sm m-0">{t}</p>
                   <p className="text-body text-on-surface-muted m-0 mt-1">{d}</p>
@@ -131,9 +131,9 @@ export default function Home() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {sections().map(({ title, text, href, icon: Icon, count, wide }) => (
             <Link key={href} href={href} className={`group relative flex flex-col rounded-radius-xl p-6 md:p-7 no-underline transition-colors motion-reduce:transition-none ${focusRing} ${
-              wide ? 'lg:col-span-2 bg-primary-container text-on-primary-container hover:bg-surface-selected' : 'bg-surface-raised hover:bg-surface-hover'
+              wide ? 'lg:col-span-2 bg-surface-inverse text-on-surface-inverse hover:bg-surface-inverse/90' : 'bg-surface-raised hover:bg-surface-hover'
             }`}>
-              <span aria-hidden="true" className={`inline-flex items-center justify-center w-11 h-11 rounded-radius-lg ${wide ? 'bg-surface-raised text-on-surface' : 'bg-primary-container text-on-primary-container'}`}>
+              <span aria-hidden="true" className={`inline-flex items-center justify-center w-11 h-11 rounded-radius-lg ${wide ? 'bg-on-surface-inverse/10 text-on-surface-inverse' : 'bg-surface-selected text-on-surface'}`}>
                 <Icon size={22} strokeWidth={1.7} />
               </span>
               <span className={`block font-heading text-heading-md mt-5 ${wide ? '' : 'text-on-surface'}`}>{title}</span>

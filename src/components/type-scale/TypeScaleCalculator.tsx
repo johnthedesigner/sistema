@@ -41,7 +41,7 @@ function Options<T extends string | number>({ label, value, onChange, options, c
           const on = o.value === value
           return (
             <button key={String(o.value)} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)}
-              className={`text-left rounded-radius-md px-3 py-2 text-label transition-colors motion-reduce:transition-none ${focusRing} ${on ? 'bg-primary-container text-on-primary-container ring-1 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>
+              className={`text-left rounded-radius-md px-3 py-2 text-label transition-colors motion-reduce:transition-none ${focusRing} ${on ? 'bg-surface-raised text-on-surface ring-2 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>
               {o.label}
             </button>
           )
@@ -89,7 +89,7 @@ export function TypeScaleCalculator() {
             <div className="flex flex-wrap items-center gap-1.5">
               {BASES.map(([px, why]) => (
                 <button key={px} type="button" aria-pressed={base === px} title={why} onClick={() => setBase(px)}
-                  className={`h-control-height-sm px-3 rounded-radius-md text-label ${focusRing} ${base === px ? 'bg-primary-container text-on-primary-container ring-1 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>{px}</button>
+                  className={`h-control-height-sm px-3 rounded-radius-md text-label ${focusRing} ${base === px ? 'bg-surface-raised text-on-surface ring-2 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>{px}</button>
               ))}
               <input id={baseId} type="number" min={LIMITS.base[0]} max={LIMITS.base[1]} value={base} aria-label="Base size in pixels"
                 onChange={e => setBase(Math.max(LIMITS.base[0], Math.min(LIMITS.base[1], parseInt(e.target.value) || DEFAULTS.base)))}

@@ -84,7 +84,7 @@ export function PageHeader({ eyebrow, title, lead, children }: { eyebrow?: React
   return (
     <div className="mb-8">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h1 className="font-heading text-heading-lg md:text-heading-xl text-on-surface m-0">{title}</h1>
+      <h1 className="font-heading text-heading-xl md:text-title text-on-surface m-0">{title}</h1>
       {lead && <p className="text-body-lg text-on-surface-muted m-0 mt-3 max-w-[62ch]">{lead}</p>}
       {children}
     </div>

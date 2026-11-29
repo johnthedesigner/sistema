@@ -176,7 +176,7 @@ export default function HowItWorksPage() {
           {BEATS.map((b, i) => (
             <div key={b.title} className="grid gap-10 md:gap-20 lg:gap-24 items-center md:grid-cols-2">
               <div className={`md:px-4 lg:px-10 ${i % 2 ? 'md:order-2' : ''}`}>
-                <span className="inline-flex items-center justify-center w-11 h-11 rounded-radius-lg bg-primary-container text-on-primary-container"><b.icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+                <span className="inline-flex items-center justify-center w-11 h-11 rounded-radius-lg bg-surface-selected text-on-surface"><b.icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
                 <p className="text-label text-on-surface-muted m-0 mt-5">Step {i + 1}</p>
                 <h3 className="text-heading-lg font-heading m-0 mt-1">{b.title}</h3>
                 <p className="text-body-lg text-on-surface-muted mt-4 mb-0">{b.text}</p>
@@ -285,7 +285,7 @@ export default function HowItWorksPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {WAYS.map(w => (
             <Link key={w.title} href={w.href} className={`group flex flex-col rounded-radius-xl bg-surface-raised p-6 no-underline hover:bg-surface-hover transition-colors motion-reduce:transition-none ${focusRing}`}>
-              <span className="inline-flex items-center justify-center w-11 h-11 rounded-radius-lg bg-primary-container text-on-primary-container"><w.icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+              <span className="inline-flex items-center justify-center w-11 h-11 rounded-radius-lg bg-surface-selected text-on-surface"><w.icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
               <span className="text-heading-sm font-heading text-on-surface mt-5">{w.title}</span>
               <span className="text-body text-on-surface-muted mt-2">{w.text}</span>
               <span className="text-body-sm text-on-surface mt-4">{w.when}</span>
@@ -311,7 +311,7 @@ export default function HowItWorksPage() {
             </ul>
             <p className="text-body-sm text-on-surface-muted mt-5 mb-0">Each one is published with its reason and when you’d choose otherwise. <Link href="/reference/opinions" className="text-link">Read the opinions.</Link></p>
           </div>
-          <div className="rounded-radius-xl bg-primary-container text-on-primary-container p-6 md:p-8">
+          <div className="rounded-radius-xl bg-surface-inverse text-on-surface-inverse p-6 md:p-8">
             <h3 className="text-heading-sm font-heading m-0">The look is yours</h3>
             <ul className="m-0 mt-4 pl-5 list-disc grid gap-2 text-body">
               <li>How much color, and which.</li>

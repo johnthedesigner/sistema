@@ -60,7 +60,7 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
               <Chip>{play.kind}</Chip>
               {play.entry && <Chip>can start here</Chip>}
             </div>
-            <h1 className="font-heading text-heading-xl text-on-surface m-0 mb-3.5">
+            <h1 className="font-heading text-heading-xl md:text-title text-on-surface m-0 mb-3.5">
               {play.title}
             </h1>
             <p className="text-body-lg text-on-surface-muted m-0 mb-2 max-w-[640px]">

@@ -146,7 +146,7 @@ export function PromptBox({
             {routes.map(o => (
               <button key={o.id} type="button" role="radio" aria-checked={route === o.id} onClick={() => chooseRoute(o)}
                 className={`h-control-height-sm px-3 rounded-radius-full text-body-sm transition-colors motion-reduce:transition-none ${focusRing} ${
-                  route === o.id ? 'bg-primary-container text-on-primary-container ring-1 ring-primary' : 'ring-1 ring-border text-on-surface-muted hover:bg-surface-hover hover:text-on-surface'
+                  route === o.id ? 'bg-surface-raised text-on-surface ring-2 ring-primary' : 'ring-1 ring-border text-on-surface-muted hover:bg-surface-hover hover:text-on-surface'
                 }`}>
                 {o.label}
               </button>

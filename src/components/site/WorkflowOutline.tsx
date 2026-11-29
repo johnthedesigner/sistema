@@ -39,7 +39,7 @@ export function SequenceOutline({ id }: { id: string }) {
                   </span>
                 </Link>
                 {s.gateAfter.map(gate => (
-                  <div key={gate.gate} className="ml-[52px] my-2 rounded-radius-md bg-primary-container text-on-primary-container px-3 py-2.5 flex items-start gap-2.5">
+                  <div key={gate.gate} className="ml-[52px] my-2 rounded-radius-md bg-surface-inverse text-on-surface-inverse px-3 py-2.5 flex items-start gap-2.5">
                     <BadgeCheck size={18} strokeWidth={1.8} aria-hidden="true" className="shrink-0 mt-px" />
                     <span>
                       <span className="block text-label">You approve</span>

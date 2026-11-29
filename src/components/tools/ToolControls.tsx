@@ -58,7 +58,7 @@ export function StandardPicker({ value, onChange, options }: { value: string; on
           const on = o === value
           return (
             <button key={o} type="button" role="radio" aria-checked={on} onClick={() => onChange(o)}
-              className={`text-left rounded-radius-md px-3 py-2 text-label transition-colors motion-reduce:transition-none ${focusRing} ${on ? 'bg-primary-container text-on-primary-container ring-1 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>
+              className={`text-left rounded-radius-md px-3 py-2 text-label transition-colors motion-reduce:transition-none ${focusRing} ${on ? 'bg-surface-raised text-on-surface ring-2 ring-primary' : 'text-on-surface ring-1 ring-border hover:bg-surface-hover'}`}>
               {standardName(o)}
             </button>
           )

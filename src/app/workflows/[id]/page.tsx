@@ -37,7 +37,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ id: s
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-8 md:gap-10">
           <div className="min-w-0">
-            <h1 className="font-heading text-heading-xl text-on-surface m-0 mb-3.5">
+            <h1 className="font-heading text-heading-xl md:text-title text-on-surface m-0 mb-3.5">
               {workflow.title}
             </h1>
             <p className="text-body-lg text-on-surface-muted m-0 mb-7 max-w-[640px]">

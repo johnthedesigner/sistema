@@ -46,11 +46,11 @@
     },
     "on-surface-muted": {
       "$type": "color",
-      "$value": "{palette.neutral.350}"
+      "$value": "{palette.neutral.300}"
     },
     "on-surface-faint": {
       "$type": "color",
-      "$value": "{palette.neutral.400}"
+      "$value": "{palette.neutral.350}"
     },
     "on-surface-disabled": {
       "$type": "color",

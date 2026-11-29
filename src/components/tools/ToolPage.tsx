@@ -51,7 +51,7 @@ export function ToolPage({
         <header className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14 items-start">
           <div>
             <p className="text-label text-on-surface-muted m-0 mb-3"><KindLabel kind="tool" label="Tool" /></p>
-            <h1 className="text-heading-xl font-heading text-on-surface m-0">{title}</h1>
+            <h1 className="text-heading-xl md:text-title font-heading text-on-surface m-0">{title}</h1>
             <p className="text-body-lg text-on-surface-muted mt-4 mb-0 max-w-[62ch]">{lead}</p>
           </div>
           <section aria-labelledby="how" className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
@@ -64,7 +64,7 @@ export function ToolPage({
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
                 <span className="text-caption text-on-surface-faint mr-1">Used by</span>
                 {users.map(p => (
-                  <Link key={p.id} href={playHref(p.id)} className={`inline-flex items-center h-6 px-2.5 rounded-radius-full bg-surface text-caption text-on-surface no-underline hover:bg-primary-container hover:text-on-primary-container ${focusRing}`}>{p.title}</Link>
+                  <Link key={p.id} href={playHref(p.id)} className={`inline-flex items-center h-6 px-2.5 rounded-radius-full bg-surface text-caption text-on-surface no-underline hover:bg-surface-selected ${focusRing}`}>{p.title}</Link>
                 ))}
               </div>
             )}

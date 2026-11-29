@@ -63,6 +63,10 @@
     "5xl": {
       "$type": "dimension",
       "$value": "61px"
+    },
+    "6xl": {
+      "$type": "dimension",
+      "$value": "76px"
     }
   },
   "type": {
@@ -70,19 +74,30 @@
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.heading}",
-        "fontSize": "{size.5xl}",
-        "fontWeight": 600,
-        "lineHeight": 1.05,
-        "letterSpacing": "-0.025em"
+        "fontSize": "{size.6xl}",
+        "fontWeight": 700,
+        "lineHeight": 1.02,
+        "letterSpacing": "-0.03em"
       },
       "$description": "The home page headline."
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": "{size.4xl}",
+        "fontWeight": 700,
+        "lineHeight": 1.1,
+        "letterSpacing": "-0.025em"
+      },
+      "$description": "Page titles on wide screens (heading-xl on phones)."
     },
     "heading-xl": {
       "$type": "typography",
       "$value": {
         "fontFamily": "{font.heading}",
         "fontSize": "{size.3xl}",
-        "fontWeight": 600,
+        "fontWeight": 700,
         "lineHeight": 1.15,
         "letterSpacing": "-0.02em"
       },

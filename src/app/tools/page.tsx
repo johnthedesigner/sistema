@@ -77,7 +77,7 @@ export default function ToolsPage() {
                   <div className="relative mt-4 flex flex-wrap items-center gap-1.5">
                     <span className="text-caption text-on-surface-faint mr-1">Used by</span>
                     {users.map(p => (
-                      <Link key={p.id} href={playHref(p.id)} className="relative z-10 inline-flex items-center h-6 px-2.5 rounded-radius-full bg-surface text-caption text-on-surface no-underline hover:bg-primary-container hover:text-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-focus">{p.title}</Link>
+                      <Link key={p.id} href={playHref(p.id)} className="relative z-10 inline-flex items-center h-6 px-2.5 rounded-radius-full bg-surface text-caption text-on-surface no-underline hover:bg-surface-selected focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-focus">{p.title}</Link>
                     ))}
                   </div>
                 )}

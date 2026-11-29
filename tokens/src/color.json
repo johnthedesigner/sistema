@@ -62,17 +62,17 @@
     },
     "on-surface": {
       "$type": "color",
-      "$value": "{palette.neutral.850}",
+      "$value": "{palette.neutral.900}",
       "$description": "Main text. Light: surface-highlight 14.18:1, surface 15.22:1, surface-raised 15.74:1."
     },
     "on-surface-muted": {
       "$type": "color",
-      "$value": "{palette.neutral.600}",
+      "$value": "{palette.neutral.650}",
       "$description": "Secondary text. Light: surface-highlight 6.26:1, surface 6.72:1, surface-raised 6.95:1."
     },
     "on-surface-faint": {
       "$type": "color",
-      "$value": "{palette.neutral.550}",
+      "$value": "{palette.neutral.600}",
       "$description": "Captions and metadata. Light: surface 5.34:1, surface-raised 5.52:1."
     },
     "on-surface-disabled": {

@@ -51,7 +51,7 @@ export const TOOL_ICONS: Record<ToolName, LucideIcon> = {
 export function IconBadge({ icon: Icon, size = 'md' }: { icon: LucideIcon; size?: 'sm' | 'md' }) {
   const box = size === 'sm' ? 'w-6 h-6' : 'w-8 h-8'
   return (
-    <span aria-hidden="true" className={`inline-flex items-center justify-center shrink-0 rounded-radius-md bg-primary-container text-on-primary-container ${box}`}>
+    <span aria-hidden="true" className={`inline-flex items-center justify-center shrink-0 rounded-radius-md bg-surface-selected text-on-surface ${box}`}>
       <Icon size={size === 'sm' ? 14 : 17} strokeWidth={1.8} />
     </span>
   )

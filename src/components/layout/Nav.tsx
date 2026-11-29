@@ -32,7 +32,7 @@ const isActive = (pathname: string, href: string) => pathname.startsWith(href) |
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 const item = (active: boolean) =>
   `inline-flex items-center gap-1 h-control-height-sm px-3 rounded-radius-md text-label transition-colors motion-reduce:transition-none ${focusRing} ${
-    active ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-muted hover:text-on-surface hover:bg-surface-hover'
+    active ? 'bg-surface-selected text-on-surface' : 'text-on-surface-muted hover:text-on-surface hover:bg-surface-hover'
   }`
 
 export function Nav() {
