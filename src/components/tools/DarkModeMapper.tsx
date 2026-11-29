@@ -96,7 +96,7 @@ export function DarkModeMapper({ example, standards }: { example: TokenFiles; st
               {busy ? <span className="text-body text-on-surface-muted">Mapping…</span>
                 : result && !result.error ? (
                   <>
-                    <span className="block text-heading-lg font-serif text-on-surface">{failing.length ? `${failing.length} of ${checked.length} pairs fail in dark` : `All ${checked.length} pairs pass in dark`}</span>
+                    <span className="block text-heading-lg font-heading text-on-surface">{failing.length ? `${failing.length} of ${checked.length} pairs fail in dark` : `All ${checked.length} pairs pass in dark`}</span>
                     <span className="block text-body text-on-surface-muted mt-1">{Object.keys(result.roles).length} roles mapped, checked against {standardName(`${result.standard} ${result.level}`)}.</span>
                   </>
                 )

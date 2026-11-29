@@ -84,7 +84,7 @@ export function SiteFooter() {
             the artwork) starts at the second column and the icon spans about the
             first: width = (second column's offset) x 584 / 215.8. Stacked, it's full width.
           */}
-          <SistemaByJtdLogo height={224} withBy={false} onShape={setTone} className="block w-full h-auto md:w-[calc((((100%_-_7.5rem)*1.2/4.2)_+_2.5rem)*2.7062)]" />
+          <SistemaByJtdLogo height={224} withBy={false} onShape={setTone} className="block w-full h-auto md:w-[calc((((100%_-_7.5rem)*1.2/4.2)_+_2.5rem)*2.8499)]" />
         </div>
         <div className="pb-12 grid grid-cols-1 md:grid-cols-[1.2fr_repeat(3,1fr)] gap-10">
           <p className="m-0 text-body max-w-[300px]">

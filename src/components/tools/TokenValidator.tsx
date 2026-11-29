@@ -117,7 +117,7 @@ function Headline({ r }: { r: Result }) {
   const bad = [s.blocking_failures && `${s.blocking_failures} blocking`, s.advisory_failures && `${s.advisory_failures} advisory`].filter(Boolean).join(', ')
   return (
     <>
-      <span className="block text-heading-lg font-serif text-on-surface">{bad ? `${bad} to look at` : 'Everything passes'}</span>
+      <span className="block text-heading-lg font-heading text-on-surface">{bad ? `${bad} to look at` : 'Everything passes'}</span>
       <span className="block text-body text-on-surface-muted mt-1">{r.tokens} tokens in {themes}, checked against {standardName(`${r.standard} ${r.level}`)}.</span>
     </>
   )

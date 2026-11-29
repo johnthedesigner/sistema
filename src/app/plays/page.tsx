@@ -25,7 +25,7 @@ export default function PlaysPage() {
         <section aria-labelledby="workflows" className="rounded-radius-xl bg-surface-raised p-5 md:p-7 mb-14 grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-6 md:gap-10">
           <div>
             <IconBadge icon={KIND_ICONS.workflow} />
-            <h2 id="workflows" className="text-heading-md font-serif m-0 mt-4">Most of the time, run a workflow</h2>
+            <h2 id="workflows" className="text-heading-md font-heading m-0 mt-4">Most of the time, run a workflow</h2>
             <p className="text-body text-on-surface-muted mt-3 mb-4">A workflow puts plays in order, stops for your approval between them, and keeps track of what&apos;s done, so a new session picks up where the last one stopped.</p>
             <Link href="/workflows" className="text-label text-link no-underline hover:underline">About workflows</Link>
           </div>
@@ -48,7 +48,7 @@ export default function PlaysPage() {
               <section key={topic} id={topic} aria-labelledby={`t-${topic}`}>
                 <div className="flex items-center gap-3 mb-4">
                   <IconBadge icon={TOPIC_ICONS[topic]} />
-                  <h2 id={`t-${topic}`} className="text-heading-sm font-serif m-0">{TOPIC_LABELS[topic]}</h2>
+                  <h2 id={`t-${topic}`} className="text-heading-sm font-heading m-0">{TOPIC_LABELS[topic]}</h2>
                   <span className="text-caption text-on-surface-faint">{inTopic.length}</span>
                 </div>
                 <LinkList>

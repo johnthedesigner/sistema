@@ -42,7 +42,7 @@ export default async function GuidePage({ params }: { params: Promise<{ topic: s
   if (rules.length) toc.push({ id: 'rules-for-this-topic', text: 'Rules for this topic' })
   if (related.length) toc.push({ id: 'builds-on', text: 'Builds on' })
 
-  const closing = 'text-heading-md font-serif text-on-surface m-0 mb-3 scroll-mt-24'
+  const closing = 'text-heading-md font-heading text-on-surface m-0 mb-3 scroll-mt-24'
   return (
     <DocPage
       crumbs={[{ label: 'Guides', href: '/guides' }, { label: TOPIC_LABELS[guide.topic], href: `/guides#${guide.topic}` }, { label: guide.title }]}

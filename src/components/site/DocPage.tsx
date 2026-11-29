@@ -56,7 +56,7 @@ export function DocPage({
           <div className="min-w-0">
             <header className="mb-10 max-w-[760px]">
               {eyebrow && <p className="text-label text-on-surface-muted m-0 mb-3">{eyebrow}</p>}
-              <h1 className="text-heading-xl font-serif text-on-surface m-0">{title}</h1>
+              <h1 className="text-heading-xl font-heading text-on-surface m-0">{title}</h1>
               {lead && <p className="text-body-lg text-on-surface-muted mt-4 mb-0">{lead}</p>}
               {meta && <p className="text-caption text-on-surface-faint mt-3 mb-0">{meta}</p>}
             </header>
@@ -101,7 +101,7 @@ export function DocSection({ id, title, icon, intro, children }: { id: string; t
     <section id={id} aria-labelledby={`h-${id}`} className="scroll-mt-24 mb-14 last:mb-0">
       <div className="flex items-center gap-3 mb-2">
         {icon && <IconBadge icon={icon} size="sm" />}
-        <h2 id={`h-${id}`} className="text-heading-md font-serif text-on-surface m-0">{title}</h2>
+        <h2 id={`h-${id}`} className="text-heading-md font-heading text-on-surface m-0">{title}</h2>
       </div>
       {intro && <p className="text-body text-on-surface-muted m-0 mb-5 max-w-[70ch]">{intro}</p>}
       {!intro && <div className="mb-4" />}

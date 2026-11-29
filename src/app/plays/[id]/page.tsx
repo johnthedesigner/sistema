@@ -60,7 +60,7 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
               <Chip>{play.kind}</Chip>
               {play.entry && <Chip>can start here</Chip>}
             </div>
-            <h1 className="font-serif text-heading-xl text-on-surface m-0 mb-3.5">
+            <h1 className="font-heading text-heading-xl text-on-surface m-0 mb-3.5">
               {play.title}
             </h1>
             <p className="text-body-lg text-on-surface-muted m-0 mb-2 max-w-[640px]">
@@ -76,13 +76,13 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
             </div>
 
             <div className="mt-6 rounded-radius-lg p-4 bg-surface-raised">
-              <h2 className="font-serif text-heading-sm m-0 mb-1.5">What it shows before it&apos;s done</h2>
+              <h2 className="font-heading text-heading-sm m-0 mb-1.5">What it shows before it&apos;s done</h2>
               <p className="text-body-sm text-on-surface-muted m-0"><Inline text={play.evidence} /></p>
             </div>
 
             {rules.length > 0 && (
               <div className="mt-8">
-                <h2 className="font-serif text-heading-sm m-0 mb-3">Rules it applies</h2>
+                <h2 className="font-heading text-heading-sm m-0 mb-3">Rules it applies</h2>
                 <ul className="m-0 p-0 list-none flex flex-col gap-2">
                   {rules.map(rule => (
                     <li key={rule.id} className="text-body-sm">
@@ -151,7 +151,7 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
 function ContractList({ title, items, empty }: { title: string; items: string[]; empty: string }) {
   return (
     <div className=" rounded-radius-lg p-4 bg-surface-raised">
-      <h2 className="font-serif text-heading-sm m-0 mb-2">{title}</h2>
+      <h2 className="font-heading text-heading-sm m-0 mb-2">{title}</h2>
       {items.length ? (
         <ul className="m-0 pl-4 list-disc text-body-sm text-on-surface-muted">
           {items.map(i => <li key={i}><Inline text={i} /></li>)}

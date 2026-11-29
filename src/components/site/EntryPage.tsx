@@ -13,7 +13,7 @@ export function EntryHeader({ eyebrow, title, lead, raw }: { eyebrow: string; ti
     <div className={`${container} pt-14 md:pt-20`}>
       <AgentNote raw={raw} />
       <p className="text-label text-on-surface-muted m-0 mb-3">{eyebrow}</p>
-      <h1 className="text-heading-xl font-serif m-0 max-w-[20ch]">{title}</h1>
+      <h1 className="text-heading-xl font-heading m-0 max-w-[20ch]">{title}</h1>
       <p className="text-body-lg text-on-surface-muted mt-4 mb-0 max-w-[62ch]">{lead}</p>
     </div>
   )
@@ -32,7 +32,7 @@ export function Section({ title, children }: { title: string; children: React.Re
   return (
     <section className={container}>
       <div className="border-t border-border py-12 md:py-16 grid md:grid-cols-[280px_1fr] gap-6 md:gap-12">
-        <h2 className="text-heading-md font-serif m-0">{title}</h2>
+        <h2 className="text-heading-md font-heading m-0">{title}</h2>
         <div className="min-w-0 max-w-[720px]">{children}</div>
       </div>
     </section>

@@ -69,7 +69,7 @@ export default function ToolsPage() {
             return (
               <div key={tool.slug} className="relative rounded-radius-xl bg-surface-raised p-5 md:p-6 hover:bg-surface-hover transition-colors motion-reduce:transition-none">
                 <IconBadge icon={TOOL_ICONS[NAMES[tool.slug]]} />
-                <h2 className="text-heading-sm font-serif m-0 mt-4">
+                <h2 className="text-heading-sm font-heading m-0 mt-4">
                   <Link href={tool.href} className="no-underline text-on-surface after:absolute after:inset-0 after:rounded-radius-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-border-focus">{tool.title}</Link>
                 </h2>
                 <p className="text-body-sm text-on-surface-muted mt-2 mb-0">{tool.description}</p>

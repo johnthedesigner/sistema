@@ -84,7 +84,7 @@ export function PageHeader({ eyebrow, title, lead, children }: { eyebrow?: React
   return (
     <div className="mb-8">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h1 className="font-serif text-heading-lg md:text-heading-xl text-on-surface m-0">{title}</h1>
+      <h1 className="font-heading text-heading-lg md:text-heading-xl text-on-surface m-0">{title}</h1>
       {lead && <p className="text-body-lg text-on-surface-muted m-0 mt-3 max-w-[62ch]">{lead}</p>}
       {children}
     </div>
@@ -97,7 +97,7 @@ export function Container({ children }: { children: ReactNode }) {
 
 export function SectionTitle({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <h2 id={id} className="font-serif text-heading-md m-0 mb-4">
+    <h2 id={id} className="font-heading text-heading-md m-0 mb-4">
       {children}
     </h2>
   )

@@ -62,8 +62,8 @@ export default function Home() {
       </div>
 
       <section className={`${section} pt-6 md:pt-10 pb-16 md:pb-24`}>
-        <h1 className="text-heading-xl md:text-display font-serif text-on-surface m-0 mx-auto max-w-[16ch] text-center">
-          Firm foundations for design and code.
+        <h1 className="text-heading-xl md:text-display font-heading text-on-surface m-0 mx-auto max-w-[16ch] text-center">
+          Firm foundations for design &amp; code.
         </h1>
         <p className="text-body-lg text-on-surface-muted mt-5 mb-0 mx-auto max-w-[62ch] text-center">
           Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage. Every decision is written down with its reason, so nothing is lost between sessions, and the work that follows, by hand or with AI, stays on course as the product grows.
@@ -81,7 +81,7 @@ export default function Home() {
       <section className="bg-surface-raised">
         <div className={`${section} py-16 md:py-24 grid md:grid-cols-[1fr_1.4fr] gap-10 md:gap-16`}>
           <div>
-            <h2 className="text-heading-xl font-serif m-0">See every stage before you build on it</h2>
+            <h2 className="text-heading-xl font-heading m-0">See every stage before you build on it</h2>
             <p className="text-body text-on-surface-muted mt-4 max-w-[40ch]">After each stage you see the result in your browser. Nothing moves on until you approve.</p>
           </div>
           <ol className="list-none m-0 p-0 grid gap-6">
@@ -100,7 +100,7 @@ export default function Home() {
 
       <section className={`${section} py-16 md:py-24 grid md:grid-cols-2 gap-12 md:gap-16`}>
         <div>
-          <h2 className="text-heading-lg font-serif m-0 mb-6">Everything lands in your repo</h2>
+          <h2 className="text-heading-lg font-heading m-0 mb-6">Everything lands in your repo</h2>
           <dl className="m-0 grid gap-4">
             {LANDS.map(([t, d]) => (
               <div key={t}>
@@ -111,7 +111,7 @@ export default function Home() {
           </dl>
         </div>
         <div>
-          <h2 className="text-heading-lg font-serif m-0 mb-6">Foundations that grow with you</h2>
+          <h2 className="text-heading-lg font-heading m-0 mb-6">Foundations that grow with you</h2>
           <dl className="m-0 grid gap-4">
             {GROWS.map(([t, d]) => (
               <div key={t}>
@@ -124,7 +124,7 @@ export default function Home() {
       </section>
 
       <section className={`${section} pb-16 md:pb-24`}>
-        <h2 className="text-heading-lg font-serif m-0 mb-2">Fast and consistent</h2>
+        <h2 className="text-heading-lg font-heading m-0 mb-2">Fast and consistent</h2>
         <p className="text-body-lg text-on-surface-muted m-0 mb-10 max-w-[64ch]">
           AI tools let anyone build working screens quickly. Without decided foundations, each screen invents its own colors and spacing, and the product drifts. Settled foundations don’t narrow what you can design. They free your time for it.
         </p>
@@ -136,7 +136,7 @@ export default function Home() {
               <span aria-hidden="true" className={`inline-flex items-center justify-center w-11 h-11 rounded-radius-lg ${wide ? 'bg-surface-raised text-on-surface' : 'bg-primary-container text-on-primary-container'}`}>
                 <Icon size={22} strokeWidth={1.7} />
               </span>
-              <span className={`block font-serif text-heading-md mt-5 ${wide ? '' : 'text-on-surface'}`}>{title}</span>
+              <span className={`block font-heading text-heading-md mt-5 ${wide ? '' : 'text-on-surface'}`}>{title}</span>
               <span className={`block text-body mt-2 max-w-[48ch] ${wide ? '' : 'text-on-surface-muted'}`}>{text}</span>
               <span className={`mt-auto pt-5 flex items-center justify-between text-caption ${wide ? '' : 'text-on-surface-faint'}`}>
                 <span>{count ?? 'Start here'}</span>
@@ -150,7 +150,7 @@ export default function Home() {
       <section className={`${section} pb-8`}>
         <div className="rounded-radius-xl bg-surface-brand text-on-surface-brand px-6 md:px-12 py-12 md:py-16 grid md:grid-cols-[1.3fr_1fr] gap-8 items-center">
           <div>
-            <h2 className="text-heading-xl font-serif m-0">Your product, your look</h2>
+            <h2 className="text-heading-xl font-heading m-0">Your product, your look</h2>
             <p className="text-body-lg m-0 mt-4 opacity-90 max-w-[48ch]">
               Sistema has opinions about process, structure, and craft. What your product looks like is your call, and Sistema writes it down.
             </p>

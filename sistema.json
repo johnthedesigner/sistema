@@ -41,7 +41,7 @@
     "typography.scale": {
       "status": "complete",
       "date": "2026-11-21",
-      "evidence": "Type scale tool: base 16px, major third. 11 roles; caption hand-tuned 10 to 12px. Inter, Fraunces for headings, JetBrains Mono for code."
+      "evidence": "Type scale tool: base 16px, major third. 11 roles; caption hand-tuned 10 to 12px. Inter, Plus Jakarta Sans for headings (Fraunces until 2026-11-28), JetBrains Mono for code."
     },
     "shape.tokens": {
       "status": "complete",

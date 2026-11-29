@@ -46,10 +46,10 @@ const config: Config = {
       },
 
       fontFamily: {
-        // Overrides Tailwind defaults so font-sans/serif/mono resolve to token vars.
+        // Overrides Tailwind defaults so font-sans/heading/mono resolve to token vars.
         // next/font sets these vars on <html> — the class wins over :root in generated.css.
         sans:  ['var(--font-sans)'],
-        serif: ['var(--font-serif)'],
+        heading: ['var(--font-heading)'],
         mono:  ['var(--font-mono)'],
       },
 

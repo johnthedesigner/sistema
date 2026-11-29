@@ -27,7 +27,7 @@ export default function GuidesPage() {
               <section key={topic} id={topic} aria-labelledby={`t-${topic}`} className="scroll-mt-24">
                 <div className="flex items-center gap-3 mb-4">
                   <IconBadge icon={TOPIC_ICONS[topic]} />
-                  <h2 id={`t-${topic}`} className="text-heading-sm font-serif m-0">{TOPIC_LABELS[topic]}</h2>
+                  <h2 id={`t-${topic}`} className="text-heading-sm font-heading m-0">{TOPIC_LABELS[topic]}</h2>
                   <span className="text-caption text-on-surface-faint">{guides.length}</span>
                 </div>
                 <LinkList>

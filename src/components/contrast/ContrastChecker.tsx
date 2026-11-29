@@ -85,7 +85,7 @@ export function ContrastChecker({ table, foregrounds, backgrounds }: { table: Co
         <div className="grid gap-4">
           <div className="rounded-radius-xl overflow-hidden shadow-featured" style={{ background: HEX.test(bg) ? bg : undefined, color: valid ? shown : HEX.test(fg) ? fg : undefined }}>
             <div className="px-6 md:px-10 py-10 md:py-14">
-              <p className="text-heading-lg font-serif m-0">Large text, as a heading</p>
+              <p className="text-heading-lg font-heading m-0">Large text, as a heading</p>
               <p className="text-body m-0 mt-3 max-w-[60ch]">Normal text, as people read it in a paragraph, a label, or a menu. Contrast decides whether it stays readable for people with low vision, and in bright light for everyone.</p>
               <div className="flex items-center gap-3 mt-6" aria-hidden="true">
                 <span className="inline-flex items-center h-control-height px-4 rounded-radius-md text-label" style={{ boxShadow: 'inset 0 0 0 1.5px currentColor' }}>A control edge</span>
@@ -96,7 +96,7 @@ export function ContrastChecker({ table, foregrounds, backgrounds }: { table: Co
 
           <div className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="text-heading-xl font-serif text-on-surface tabular-nums">{ratio !== null ? ratio.toFixed(2) : '—'}<span className="text-heading-sm text-on-surface-muted"> : 1</span></span>
+              <span className="text-heading-xl font-heading text-on-surface tabular-nums">{ratio !== null ? ratio.toFixed(2) : '—'}<span className="text-heading-sm text-on-surface-muted"> : 1</span></span>
               <span className="text-body text-on-surface-muted">{summary ? `${summary} for ${standardName(choice)}` : 'Enter two colors'}</span>
             </div>
             <ul className="list-none m-0 mt-5 p-0 divide-y divide-border">

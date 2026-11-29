@@ -26,7 +26,7 @@ Names concrete things. Cites real values, real token names, real decisions. "Thi
 > Not: "Consider whether your primary color choice is intentional."
 
 **Editorially confident**
-Has opinions. Not aggressive — just willing to say "this is the right call" when it is. The Fraunces body type and the brand color choices signal a product with a point of view. The copy should match.
+Has opinions. Not aggressive — just willing to say "this is the right call" when it is. The brand color choices signal a product with a point of view. The copy should match.
 
 > "Don't use opacity-derived colors for containers. Use a specific token value."
 > Not: "You may want to consider using specific token values rather than opacity-derived colors for container backgrounds."
@@ -205,7 +205,7 @@ If it passes: the reader knows exactly what to do next and why, without any word
 | Decision | Rationale |
 |---|---|
 | Practitioner-grade voice, not tutorial | Audience are designers and developers who already know the domain. Explaining fundamentals is condescending and wastes space. |
-| Editorially confident | The Fraunces body type and strong brand color choices signal a product with opinions. Copy that hedges contradicts the visual identity. |
+| Editorially confident | Strong brand color choices signal a product with opinions. Copy that hedges contradicts the visual identity. |
 | Contractions throughout | Removes formality without removing authority. Matches the direct-but-human tone of the brand. |
 | No exclamation marks in instructional or error copy | They read as performative. Success states may use them sparingly. |
 | "Play" not "step" or "template" | Domain vocabulary that's specific to this product. Distinguishes Sistema from generic no-code tools. |

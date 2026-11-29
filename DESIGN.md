@@ -63,11 +63,11 @@ colors:
   footer-red-line: "#E33238"
   footer-yellow-line: "#D2A82D"
 typography:
-  display: { fontFamily: "Fraunces", fontSize: 61, fontWeight: 600, lineHeight: 1.05 }
-  heading-xl: { fontFamily: "Fraunces", fontSize: 39, fontWeight: 600, lineHeight: 1.15 }
-  heading-lg: { fontFamily: "Fraunces", fontSize: 31, fontWeight: 600, lineHeight: 1.2 }
-  heading-md: { fontFamily: "Fraunces", fontSize: 25, fontWeight: 600, lineHeight: 1.3 }
-  heading-sm: { fontFamily: "Inter", fontSize: 20, fontWeight: 600, lineHeight: 1.35 }
+  display: { fontFamily: "Plus Jakarta Sans", fontSize: 61, fontWeight: 600, lineHeight: 1.05 }
+  heading-xl: { fontFamily: "Plus Jakarta Sans", fontSize: 39, fontWeight: 600, lineHeight: 1.15 }
+  heading-lg: { fontFamily: "Plus Jakarta Sans", fontSize: 31, fontWeight: 600, lineHeight: 1.2 }
+  heading-md: { fontFamily: "Plus Jakarta Sans", fontSize: 25, fontWeight: 600, lineHeight: 1.3 }
+  heading-sm: { fontFamily: "Plus Jakarta Sans", fontSize: 20, fontWeight: 600, lineHeight: 1.35 }
   body-lg: { fontFamily: "Inter", fontSize: 20, fontWeight: 400, lineHeight: 1.6 }
   body: { fontFamily: "Inter", fontSize: 16, fontWeight: 400, lineHeight: 1.6 }
   body-sm: { fontFamily: "Inter", fontSize: 13, fontWeight: 400, lineHeight: 1.5 }
@@ -116,7 +116,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 - Grays: tinted toward the blue, seed #6D727A (proposed: warm).
 - Control radius 8px; chips fully round.
 - Panels separate by tone.
-- Typefaces: Inter for text and interface; Fraunces for headings.
+- Typefaces: Inter for text and interface; Plus Jakarta Sans for headings and the logo lockups (changed from Fraunces, 2026-11-28).
 - Density: comfortable. Theme: light first, with dark.
 - Rendering: https://sistema-git-v2-jtd-604ef502.vercel.app/api/specimen?accent=%230070FF&neutral=tinted&presence=brand&radius=8&chips=pill&separation=tone&density=comfortable&font=Inter&display_font=Fraunces&theme=light&layout=article&format=html
 - Role stops: surface gray 50; surface-raised white; surface-hover gray 100; surface-selected gray 150; surface-inverse gray 850; surface-brand blue 600; on-surface gray 850; on-surface-muted gray 600; border gray 200; border-strong gray 450; border-focus blue 500; primary blue 550; primary-hover blue 650; primary-container blue 150; link blue 600.
@@ -144,9 +144,9 @@ Sistema's site explains a method for building design systems with an AI agent, f
 
 ## Typography
 
-- **Inter** for text and interface; **Fraunces** for headings; **JetBrains Mono** for code, because the site shows prompts, token names, and code throughout.
+- **Inter** for text and interface; **Plus Jakarta Sans** for headings and the logo lockups; **JetBrains Mono** for code, because the site shows prompts, token names, and code throughout.
 - Roles: `display`, `heading-xl`, `heading-lg`, `heading-md`, `heading-sm`, `body-lg`, `body`, `body-sm`, `label`, `caption`, `code`. Sizes come from the type scale tool.
-- Hierarchy by size and the serif for headings; weight for labels and emphasis. Tabular figures in tables.
+- Hierarchy by size and the heading face; weight for labels and emphasis. Tabular figures in tables.
 - Reading text keeps a comfortable line length; guides cap their column width.
 
 ## Layout
@@ -178,7 +178,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 - **Approval cards**: blue (primary container) with the approval check icon.
 - **Status in results**: a colored dot beside a plain label, never colored text.
 - **Landing pages** (How Sistema works): a centered hero; a timeline of the stages, solid through the stages and dotted past the last, running off the edge; alternating rows of text and image in equal columns with generous space; screenshots of real Sistema pages framed with the featured shadow; comparisons in one raised panel with a "vs" divider.
-- **Tool pages**: breadcrumbs; the title and lead beside a raised "How Sistema uses it" panel naming the plays that call the tool; a "Try it" demonstration with the controls in a sticky raised panel on the left and the result on the right, starting from something good (library swatches, Sistema's own tokens); then what the tool assumes and the request agents send. The result is the featured item; when it is an outcome, it leads with a heading-size line in Fraunces (a ratio, "2 advisory to look at"). Short choices are a segmented control (the chosen option raised on a hover-tone track); longer ones a grid of options with the chosen one's reason underneath; standards always through the standard picker.
+- **Tool pages**: breadcrumbs; the title and lead beside a raised "How Sistema uses it" panel naming the plays that call the tool; a "Try it" demonstration with the controls in a sticky raised panel on the left and the result on the right, starting from something good (library swatches, Sistema's own tokens); then what the tool assumes and the request agents send. The result is the featured item; when it is an outcome, it leads with a heading-size line in the heading face (a ratio, "2 advisory to look at"). Short choices are a segmented control (the chosen option raised on a hover-tone track); longer ones a grid of options with the chosen one's reason underneath; standards always through the standard picker.
 - **The command palette**; the "For agents" corner button, whose panel holds the plain-text links.
 - **The footer**: the Sistema lockup across the content width, on a solid logo-color background (blue; red or yellow while that shape is hovered), with the divider and the theme switch track one stop darker than the background.
 
@@ -188,7 +188,7 @@ Sistema's site explains a method for building design systems with an AI agent, f
 - Keep blue for action, focus, links, and where you are.
 - Never use brand red or yellow as a status color.
 - Separate panels by tone; add a border only where it has a job.
-- Set headings in Fraunces and everything else in Inter; code in JetBrains Mono.
+- Set headings in Plus Jakarta Sans and everything else in Inter; code in JetBrains Mono.
 - Keep one featured thing per screen where you can, as the Overview lists.
 - Support reduced motion; keep transitions short.
 - Write interface copy by VOICE_AND_TONE.md.

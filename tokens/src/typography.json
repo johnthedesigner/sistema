@@ -8,12 +8,13 @@
         "sans-serif"
       ]
     },
-    "serif": {
+    "heading": {
       "$type": "fontFamily",
+      "$description": "Headings and the logo lockups (owner, 2026-11-28).",
       "$value": [
-        "Fraunces",
-        "Georgia",
-        "serif"
+        "Plus Jakarta Sans",
+        "system-ui",
+        "sans-serif"
       ]
     },
     "mono": {
@@ -68,7 +69,7 @@
     "display": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.serif}",
+        "fontFamily": "{font.heading}",
         "fontSize": "{size.5xl}",
         "fontWeight": 600,
         "lineHeight": 1.05,
@@ -79,7 +80,7 @@
     "heading-xl": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.serif}",
+        "fontFamily": "{font.heading}",
         "fontSize": "{size.3xl}",
         "fontWeight": 600,
         "lineHeight": 1.15,
@@ -90,7 +91,7 @@
     "heading-lg": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.serif}",
+        "fontFamily": "{font.heading}",
         "fontSize": "{size.2xl}",
         "fontWeight": 600,
         "lineHeight": 1.2,
@@ -101,7 +102,7 @@
     "heading-md": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.serif}",
+        "fontFamily": "{font.heading}",
         "fontSize": "{size.xl}",
         "fontWeight": 600,
         "lineHeight": 1.3,
@@ -112,7 +113,7 @@
     "heading-sm": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "{font.sans}",
+        "fontFamily": "{font.heading}",
         "fontSize": "{size.lg}",
         "fontWeight": 600,
         "lineHeight": 1.35,

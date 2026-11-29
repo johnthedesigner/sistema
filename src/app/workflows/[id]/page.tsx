@@ -37,7 +37,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ id: s
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-8 md:gap-10">
           <div className="min-w-0">
-            <h1 className="font-serif text-heading-xl text-on-surface m-0 mb-3.5">
+            <h1 className="font-heading text-heading-xl text-on-surface m-0 mb-3.5">
               {workflow.title}
             </h1>
             <p className="text-body-lg text-on-surface-muted m-0 mb-7 max-w-[640px]">
@@ -49,7 +49,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ id: s
               If the run stops, say &ldquo;keep going&rdquo; in a new session. The agent finds its place from your repo.
             </p>
 
-            <h2 className="font-serif text-heading-sm mt-12 mb-4">
+            <h2 className="font-heading text-heading-sm mt-12 mb-4">
               {workflow.sequence ? 'What happens, in order' : 'Every session starts by checking where things stand'}
             </h2>
             {workflow.sequence ? <Outline id={workflow.id} /> : <Routes id={workflow.id} />}

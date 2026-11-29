@@ -51,7 +51,7 @@ export function ToolPage({
         <header className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14 items-start">
           <div>
             <p className="text-label text-on-surface-muted m-0 mb-3"><KindLabel kind="tool" label="Tool" /></p>
-            <h1 className="text-heading-xl font-serif text-on-surface m-0">{title}</h1>
+            <h1 className="text-heading-xl font-heading text-on-surface m-0">{title}</h1>
             <p className="text-body-lg text-on-surface-muted mt-4 mb-0 max-w-[62ch]">{lead}</p>
           </div>
           <section aria-labelledby="how" className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
@@ -73,14 +73,14 @@ export function ToolPage({
       </div>
 
       <section aria-labelledby="try" className={`${container} pt-14 md:pt-20`}>
-        <h2 id="try" className="text-heading-md font-serif text-on-surface m-0 mb-2">Try it</h2>
+        <h2 id="try" className="text-heading-md font-heading text-on-surface m-0 mb-2">Try it</h2>
         <p className="text-body text-on-surface-muted m-0 mb-8">A demonstration of what the tool does when a play calls it.</p>
         {children}
       </section>
 
       {more && (
         <section aria-labelledby={more.id} className={`${container} pt-16 md:pt-24`}>
-          <h2 id={more.id} className="text-heading-md font-serif text-on-surface m-0 mb-2">{more.title}</h2>
+          <h2 id={more.id} className="text-heading-md font-heading text-on-surface m-0 mb-2">{more.title}</h2>
           <p className="text-body text-on-surface-muted m-0 mb-8 max-w-[70ch]">{more.lead}</p>
           {more.content}
         </section>
@@ -89,11 +89,11 @@ export function ToolPage({
       <section className={`${container} pt-16 md:pt-24 pb-8`}>
         <div className="grid gap-10 md:grid-cols-2 md:gap-14 border-t border-border pt-12">
           <div>
-            <h2 className="text-heading-sm font-serif text-on-surface m-0 mb-3">What it assumes</h2>
+            <h2 className="text-heading-sm font-heading text-on-surface m-0 mb-3">What it assumes</h2>
             <div className="text-body text-on-surface-muted grid gap-3">{limits}</div>
           </div>
           <div>
-            <h2 className="text-heading-sm font-serif text-on-surface m-0 mb-3">For agents</h2>
+            <h2 className="text-heading-sm font-heading text-on-surface m-0 mb-3">For agents</h2>
             <p className="text-body text-on-surface-muted m-0 mb-3">Plays send this request, and read the JSON it returns. <Link href={`/reference/tools#${tool}`} className="text-link">Full reference</Link>.</p>
             <pre className="font-mono text-code bg-surface-raised rounded-radius-lg p-4 m-0 overflow-x-auto whitespace-pre-wrap break-all text-on-surface">{request}</pre>
           </div>

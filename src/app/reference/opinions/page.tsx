@@ -30,7 +30,7 @@ export default function OpinionsPage() {
           <div className="grid gap-10">
             {items.map(o => (
               <article key={o.id} id={o.id} aria-labelledby={`h-${o.id}`} className="scroll-mt-24 max-w-[760px]">
-                <h3 id={`h-${o.id}`} className="text-heading-sm font-serif text-on-surface m-0">{o.title}</h3>
+                <h3 id={`h-${o.id}`} className="text-heading-sm font-heading text-on-surface m-0">{o.title}</h3>
                 <p className="text-body-lg text-on-surface mt-2 mb-0"><Inline text={o.default} /></p>
                 <Markdown compact>{o.body}</Markdown>
                 {o.rules.length > 0 && (

@@ -53,7 +53,7 @@ interface WordmarkProps {
 export function Wordmark({ size = 22, showSymbol = true }: WordmarkProps) {
   return (
     <div
-      className="font-serif font-semibold text-on-surface flex items-center gap-2.5"
+      className="font-heading font-semibold text-on-surface flex items-center gap-2.5"
       style={{ fontSize: size, letterSpacing: '-0.01em' }}
     >
       {showSymbol && <Logo size={Math.round(size * 1.45)} />}
