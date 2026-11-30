@@ -16,3 +16,8 @@
 ### 2026-11-29 — V7 gate
 
 - Owner approved the V7 gate. `v7` merged to `main`; `sistema.json` `continue` set to the production address. CI passed on `72a0ac6`; production smoke test 22 of 22.
+
+### 2026-11-29 — D50, intent prompts
+
+- Copied prompts state the person's intent ("Use the Sistema MCP server to update my design system."); the `session` workflow is renamed `update`; the MCP server sends instructions at connection (D50). Tested on the `prompts` preview in fresh VS Code Claude sessions: "update" in this repo and "start" in an empty folder both reached `next_step` on the first call. A claude.ai "Sistema Preview" connector serving old names was removed by the owner. Merged to `main`.
+
