@@ -65,7 +65,7 @@ All events are anonymous (`$process_person_profile: false`). Server events use `
 - **No personal data:** no names, emails, or IP addresses. Tool inputs (colors, ratios, role names) are recorded, since they carry no privacy risk and show what people build (owner, 2026-11-18).
 - **IP addresses:** in PostHog, set *Settings > Project > General > IP data capture* to discard. (The browser option `ip: false` no longer has any effect.) PostHog derives location from the IP before discarding it, and all of that location data is kept (owner, 2026-11-18).
 - **Server events** are sent from Vercel's servers, so they carry no visitor IP.
-- **A plain-language note on the site** says what's collected, that nothing identifying is stored on the device (the only stored item is the footer's theme choice, `sistema-theme` in localStorage, owner 2026-11-22), and how the ID travels. The site footer links to it, and the agents page mentions it.
+- **A plain-language note on the site** says what's collected, that nothing identifying is stored on the device (the stored items are the footer's theme choice, `sistema-theme` in localStorage, owner 2026-11-22, and the opt-in `sistema-internal` setting, D51), and how the ID travels. The site footer links to it, and the agents page mentions it.
 - **No opt-out** (owner, 2026-11-18). Projects can't opt out, and there's no browser opt-out. The privacy safeguard is the constraint itself: nothing on the device and no linking across visits. Requests without `c` are counted with a random ID.
 - **Not chosen: PostHog's cookieless mode.** It stores nothing on the device, but it needs a project setting and links visits on PostHog's servers through a hash. That works against "no tracking across visits." Memory-only storage is simpler and clearly within the constraint.
 
@@ -73,7 +73,7 @@ All events are anonymous (`$process_person_profile: false`). Server events use `
 
 - **Preview deployments** tag every event with `env: preview`. Dashboards filter to production.
 - **The V5 harness and the slice runs** use IDs that start with `test-`. **The owner's own runs** use IDs that start with `internal-`. Dashboards exclude both.
-- **The owner's own visits** in a browser can't be excluded without storing something on the device. They're a small share; filtering by `env` covers preview work.
+- **The owner's own visits** in a browser: opening the site once with `?internal` saves `sistema-internal` in localStorage on that device, and every later visit there gets an `internal-` visit ID, which copied prompts carry to the agent. `?internal=off` removes it. The setting holds no ID, so it links no visits; it's written only for someone who asks for it (D51, owner 2026-11-30). It's for the owner's own test use, so the privacy page doesn't mention it. Preview work is separated by `env`.
 
 ## 6. Changes (built in V2.8)
 

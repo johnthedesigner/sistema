@@ -84,7 +84,7 @@ One task per session, or one clearly bounded part of one.
 3. New patterns added to `AGENTS.md` "Patterns established", and its top note updated.
 4. The next phase's task file written.
 5. Gate evidence shown to the owner. The owner's go is logged in `SESSION_LOG.md` and the task file.
-6. The phase branch merged to `main`, and production smoke-tested: `/llms.txt`, `/raw/workflows/<id>` and `/full`, every tool's GET example from `/api`, `/mcp`, and a skill download.
+6. The phase branch merged to `main`, and production smoke-tested with `npm run smoke` (`tools/smoke.sh`): `/llms.txt`, `/raw/workflows/<id>` and `/full`, every tool's GET example from `/api`, `/mcp` with its instructions, and the skill downloads. It sends a `test-` visit ID, so analytics marks the traffic internal; pass a preview URL to check a preview.
 
 ## When things go wrong
 

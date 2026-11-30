@@ -18,7 +18,8 @@
     "tokens": "node style-dictionary.config.mjs && tsx tools/export-figma.ts",
     "favicons": "node tools/generate-favicons.mjs",
     "og": "node tools/screenshot-og.mjs",
-    "build:og": "next build && node tools/screenshot-og.mjs"
+    "build:og": "next build && node tools/screenshot-og.mjs",
+    "smoke": "bash tools/smoke.sh"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
