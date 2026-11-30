@@ -134,7 +134,7 @@ Fix what the run finds in the play or the guide, not in one channel.
 
 ## Task V7.6: Housekeeping and gate check
 
-**Status:** done (2026-11-29). Retro (`docs/v2/retro-phase-7.md`), AGENTS.md patterns (direct setup, `HTTP_ONLY_TOOLS`, the Vercel ignore script, no CI on branch pushes), and the session log archived (`logs/v2-phase-7.md`, with VF's entries in `logs/v2-phase-vf.md`). No next phase is planned yet. Gate approved by the owner (2026-11-29); `v7` merged to `main` with `continue` set to the production address.
+**Status:** done (2026-11-29). Retro (`docs/v2/retro-phase-7.md`), AGENTS.md patterns (direct setup, `HTTP_ONLY_TOOLS`, the Vercel ignore script, no CI on branch pushes), and the session log archived (`logs/v2-phase-7.md`, with VF's entries in `logs/v2-phase-vf.md`). No next phase is planned yet. Gate approved by the owner (2026-11-29); `v7` merged to `main` with `continue` set to the production address. CI passed on `72a0ac6`; production smoke test 22 of 22 (`/llms.txt`, each workflow's raw and full text, every tool's GET example, `/mcp` tools/list, the three skill downloads, and the MCP text of `tokens.figma-setup` sending the export to its API).
 
 Retro (`docs/v2/retro-phase-7.md`), AGENTS.md patterns, the session log archived to `logs/v2-phase-7.md`, and the next phase's task file if one is planned. Then merge `v7` to `main` and smoke-test production. In the same commit, set `sistema.json` `continue` to the production address (`https://sistema.johnthedesigner.com/raw/workflows/session`); until then it stays at the v2 preview address (owner).
 

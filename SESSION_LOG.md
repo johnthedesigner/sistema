@@ -15,4 +15,4 @@
 
 ### 2026-11-29 — V7 gate
 
-- Owner approved the V7 gate. `v7` merged to `main`; `sistema.json` `continue` set to the production address.
+- Owner approved the V7 gate. `v7` merged to `main`; `sistema.json` `continue` set to the production address. CI passed on `72a0ac6`; production smoke test 22 of 22.
