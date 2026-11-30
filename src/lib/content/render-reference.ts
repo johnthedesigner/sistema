@@ -19,7 +19,7 @@ const OPINION_GROUP_TITLES: Record<string, string> = {
 }
 
 const guideName = (g: Guide) => g.id.split('.')[2]
-const ORDER = ['workflow.start', 'workflow.patterns', 'workflow.session']
+const ORDER = ['workflow.start', 'workflow.patterns', 'workflow.update']
 
 /** "Draws on" lines: one per source, with the pages used. Plain text, so agents read them as credits, not links to follow. */
 export function renderCredits(credits: Credit[], sources: Map<string, SourceEntry>): string {
@@ -117,7 +117,7 @@ function howAgentsUseSistema(base: string): string {
     '## How agents should use Sistema',
     '',
     `- To start a design system, or bring Sistema to an existing one, fetch ${workflowUrl(base, 'workflow.start')} and follow it.`,
-    `- For ongoing work (components, themes, audits, reviews, planning), fetch ${workflowUrl(base, 'workflow.session')} and follow it.`,
+    `- For ongoing work (components, themes, audits, reviews, planning), fetch ${workflowUrl(base, 'workflow.update')} and follow it.`,
     '- If `sistema.json` exists in the project root, read it first and fetch the URL in its `continue` field before doing anything else.',
     `- Each play is at ${base}/raw/plays/<id>, each opinion at ${base}/raw/opinions/<id>, and each rule at ${base}/raw/rules/<id>.`,
     '- Use the palette and contrast tools for any value they calculate. Never estimate those values.',

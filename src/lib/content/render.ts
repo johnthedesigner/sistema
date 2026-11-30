@@ -369,7 +369,7 @@ const SKILL_ELSEWHERE = (base: string) =>
 
 const TELEMETRY = " If the URL you fetched this from has a `c` parameter, keep it on `continue` and record it in `sistema.json` as `telemetry.id`. It is an anonymous usage ID: Sistema counts how its workflows, plays, and tools are used, and records nothing about the person or the project's code."
 
-/** Starter for a route workflow (workflow.session): orient, then one route per goal. */
+/** Starter for a route workflow (workflow.update): orient, then one route per goal. */
 function renderRoutesStarter(workflow: Workflow, ctx: RenderContext): string {
   const url = workflowUrl(ctx.base, workflow.id)
   const mcp = ctx.channel === 'mcp'
@@ -422,14 +422,14 @@ function renderRoutesStarter(workflow: Workflow, ctx: RenderContext): string {
 /**
  * The end of a sequence workflow (owner, 2026-11-18): land the finish first, so the
  * person knows they're done, then offer what comes next as options for any time,
- * not as a push to keep going. `continue` moves to the standing session workflow.
+ * not as a push to keep going. `continue` moves to the standing update workflow.
  */
 function workflowEnd(workflow: Workflow, ctx: RenderContext, next: Workflow | undefined, workflows?: Map<string, Workflow>): string {
-  const session = workflows?.get('workflow.session')
+  const session = workflows?.get('workflow.update')
   const entry = session ? workflowUrl(ctx.base, session.id) : undefined
   const sentence = (t: string) => (t.charAt(0).toLowerCase() + t.slice(1)).replace(/\.$/, '')
   const later: string[] = []
-  if (next && next.id !== 'workflow.session') later.push(`   - ${next.title}: ${sentence(next.description)} (${workflowUrl(ctx.base, next.id)}).`)
+  if (next && next.id !== 'workflow.update') later.push(`   - ${next.title}: ${sentence(next.description)} (${workflowUrl(ctx.base, next.id)}).`)
   if (session?.routes) {
     const routes = Object.values(session.routes).map(r => r.title.charAt(0).toLowerCase() + r.title.slice(1))
     const list = routes.length <= 2 ? routes.join(' or ') : `${routes.slice(0, -1).join('; ')}; or ${routes[routes.length - 1]}`
@@ -442,7 +442,7 @@ function workflowEnd(workflow: Workflow, ctx: RenderContext, next: Workflow | un
     '',
     `1. **Land it.** Tell the person they have completed "${workflow.title}". In a few sentences, say what their project now has, naming the files and decisions this workflow produced, and where to see it (the review pages). Show the final outline with every step done. Make this the main message.`,
     entry
-      ? `2. **Update the state and pointers.** In \`sistema.json\`, set \`continue\` to ${entry} (keeping its \`c\` parameter if it has one), \`workflow\` to \`session\`, and \`milestone\` to \`maintain\`. Replace the pointer line in DECISIONS.md, DESIGN.md, the review pages (the files in \`sistema-review/\` and any review route in the app, such as the component showcase), and the Sistema section of the agent instructions file with exactly: \`This project follows Sistema. "${workflow.title}" is finished. For later design system work, fetch the URL in sistema.json "continue".\` If the person goes straight on to another workflow in the same session, that workflow sets \`workflow\` and \`continue\` again; the finished workflow stays recorded by its completed steps, and a line in DECISIONS.md.`
+      ? `2. **Update the state and pointers.** In \`sistema.json\`, set \`continue\` to ${entry} (keeping its \`c\` parameter if it has one), \`workflow\` to \`${workflowSlug(session!.id)}\`, and \`milestone\` to \`maintain\`. Replace the pointer line in DECISIONS.md, DESIGN.md, the review pages (the files in \`sistema-review/\` and any review route in the app, such as the component showcase), and the Sistema section of the agent instructions file with exactly: \`This project follows Sistema. "${workflow.title}" is finished. For later design system work, fetch the URL in sistema.json "continue".\` If the person goes straight on to another workflow in the same session, that workflow sets \`workflow\` and \`continue\` again; the finished workflow stays recorded by its completed steps, and a line in DECISIONS.md.`
       : '2. **Update the pointers.** Remove `continue` from `sistema.json`, and update the Sistema section in the agent instructions file and the pointer lines in DECISIONS.md, DESIGN.md, and the review pages to say this workflow is finished.',
     later.length
       ? `3. **Then, briefly, mention what they can do later.** These are options for any time, not next steps:\n${later.join('\n')}\n\n   Say they can ask their agent to work on the design system whenever they want one. Don't ask whether to start one now. If the person asks to, start it.`

@@ -9,7 +9,7 @@ sequence:
     prompt: Open the component showcase in the running app, in every theme, and approve the core components or say what to change.
   - components.page-examples?
   - components.docs-site?
-continue_with: workflow.session
+continue_with: workflow.update
 last_reviewed: 2026-11-15
 ---
 This continues from Start. It needs the compiled tokens and the Foundations approval. Page examples and the system reference (in Storybook or as a page in the app) are optional: offer each one, and run it only if the person wants it.

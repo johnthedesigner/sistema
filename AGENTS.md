@@ -16,7 +16,7 @@ Behind both sits **internal reference material** (`reference/`): working notes o
 ```
 content/              Sistema's content (the source of truth for the site and agents)
   plays/<topic>/      One play per file. id is <topic>.<name>
-  workflows/          start, patterns, session
+  workflows/          start, audit, patterns, update
   rules/<topic>.yaml  The rules registry
   opinions/           Published defaults, grouped (method, process, structure, quality-floor, boundary)
   guides/<topic>/     Guides with addressable sections; id is guide.<topic>.<name>
@@ -43,7 +43,7 @@ The site follows Sistema itself: `sistema.json`, DECISIONS.md, and DESIGN.md at 
 ## The content model
 
 - **Play:** one task with a contract in its front matter: `requires`, `produces`, `tools`, `knowledge` (guide section anchors), `rules`, `evidence`, `overrides`, `milestone`, `kind`. The body is the procedure. A play cites guides and rules. It never restates them.
-- **Workflow:** an ordered `sequence` of plays and approval gates (`start`, `patterns`), or `routes` behind a starting play (`session`). Numbering and step lists are generated, so never type them by hand.
+- **Workflow:** an ordered `sequence` of plays and approval gates (`start`, `patterns`), or `routes` behind a starting play (`update`). Numbering and step lists are generated, so never type them by hand.
 - **Rule:** one checkable requirement in `content/rules/`. Values that depend on the accessibility standard sit in `parameters`, keyed by standard and level. Prose cites the rule ID instead of repeating the value.
 - **Opinion:** a default Sistema holds, with why, when you'd choose otherwise, and how to override. `method` opinions can't be overridden.
 - **Guide:** Sistema's synthesis on a topic. `sources` are credits (`{ source: <id>, url: <original page> }`) and `related` lists other guides. Sections are addressed as `guide.<topic>.<name>#<heading-slug>`.
@@ -172,7 +172,7 @@ The visual direction page is one file, `public/templates/visual-direction.html`,
 
 ### Channels: paste-in, MCP, skills
 The same content reaches agents three ways (D35). `RenderContext.channel` (`src/lib/content/render.ts`) changes only how the text points to things: paste-in names URLs to fetch, `'mcp'` names the server's `next_step` and `read` tools, and `'skill'` names the skill's `references/` files. Change the run loop once in `renderWorkflowStarter`; never fork it per channel.
-- **MCP server** (`src/app/mcp/route.ts`, D32 to D34): `mcp-handler` 2 with `@modelcontextprotocol/server` 2 and zod 4, stateless. The calculation tools call the API route handlers (`viaApi`), and `route.test.ts` checks they return identical results. Keep the tool list short: nine tools cost about 1,650 tokens per turn. A tool a play can name but the server leaves out goes in `HTTP_ONLY_TOOLS`; `route.test.ts` fails if the two disagree. Tool inputs are strings or plain types (JSON as a string where needed), so every client's schema dialect accepts them. `next_step` leads a first call with the workflow's run loop, and hands over the visit ID from the server URL. The copied MCP prompt calls `next_step`, because clients don't let the model call MCP prompts.
+- **MCP server** (`src/app/mcp/route.ts`, D32 to D34): `mcp-handler` 2 with `@modelcontextprotocol/server` 2 and zod 4, stateless. The calculation tools call the API route handlers (`viaApi`), and `route.test.ts` checks they return identical results. Keep the tool list short: nine tools cost about 1,650 tokens per turn. A tool a play can name but the server leaves out goes in `HTTP_ONLY_TOOLS`; `route.test.ts` fails if the two disagree. Tool inputs are strings or plain types (JSON as a string where needed), so every client's schema dialect accepts them. `next_step` leads a first call with the workflow's run loop, and hands over the visit ID from the server URL. Copied prompts state the person's intent in their words (D50): "Use the Sistema MCP server to update my design system." The server's `instructions` (sent at connection) and `next_step`'s description map that to the workflow of the same name, so the prompt never names a tool. Workflow IDs are those words (`start`, `audit`, `patterns`, `update`); the prompts are built in `src/lib/content/site.ts` (`workflowPrompt`, `workflowMcpPrompt`).
 - **Agent Skills** (`src/lib/content/render-skill.ts`, D36): one per workflow, zipped at build time with fflate; front matter is `name` and `description` only. A skill carries its workflow's plays and any play they name.
 - **Test channels in real clients** (`docs/v2/mcp-client-tests.md`): Claude Code (`claude -p --mcp-config ... --strict-mcp-config`, resumed with `--resume`) and Codex (`codex exec -c 'mcp_servers.sistema.url=...' -c 'mcp_servers.sistema.default_tools_approval_mode="approve"'`), each on a fresh copy of a small made-up project, run against the preview so links resolve. Unit tests passed through every problem these runs found.
 - **Sample data and examples are instructions to an agent.** The template's sample JSON and the tool docs' examples get copied as they are; keep them neutral (no single layout, no limits the person didn't choose).

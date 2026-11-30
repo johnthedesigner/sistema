@@ -12,7 +12,7 @@ last_reviewed: 2026-11-22
 | Field | Holds |
 |---|---|
 | `sistema` | The format version, `"2"` |
-| `workflow` | The workflow in progress: `start`, `patterns`, or `session` |
+| `workflow` | The workflow in progress: `start`, `audit`, `patterns`, or `update` |
 | `continue` | The URL an agent fetches to carry on. The agent instructions file points here |
 | `milestone` | `direction`, `foundations`, `patterns`, or `maintain` |
 | `project` | The project's settings: name, accessibility standard, theme, density, platform, stack, component library, and modes |

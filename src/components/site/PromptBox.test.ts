@@ -11,7 +11,7 @@ describe('changedSpan', () => {
     expect(changed('Fetch https://x/raw/workflows/start and follow it.', 'Fetch https://x/raw/workflows/audit and follow it.')).toBe('audit')
   })
   it('widens a partial match to the whole word', () => {
-    expect(changed('call next_step for the "start" workflow', 'call next_step for the "session" workflow')).toBe('session')
+    expect(changed('Use the Sistema MCP server to start a design system.', 'Use the Sistema MCP server to update my design system.')).toBe('update my')
   })
   it('covers an added line', () => {
     expect(changed('Fetch it.', 'Fetch it.\nAdd dark mode.')).toBe('\nAdd dark mode.')

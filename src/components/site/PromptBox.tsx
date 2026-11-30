@@ -25,7 +25,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { PromptOption } from '@/lib/content/prompts'
 import { promptForCopy, trackPromptSelected } from '@/lib/analytics/browser'
 
-const WORK = 'workflow.session'
+const WORK = 'workflow.update'
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 
 /** The changed part of `next` against `prev`, widened to whole words. Null when nothing changed. */
@@ -40,14 +40,6 @@ export function changedSpan(prev: string, next: string): { start: number; end: n
   while (start > 0 && word.test(next[start - 1])) start--
   while (end < next.length && word.test(next[end])) end++
   return end > start ? { start, end } : null
-}
-
-/** What to ask an agent that has the MCP server connected. */
-function mcpPrompt(o: PromptOption): string {
-  const route = o.prompt.split('\n').slice(1).join('\n')
-  if (o.kind === 'route' || o.id === WORK) return `Use the Sistema MCP server: call next_step for the "session" workflow and follow it.${route ? `\n${route}` : ''}`
-  if (o.id.startsWith('workflow.')) return `Use the Sistema MCP server: call next_step for the "${o.id.replace(/^workflow\./, '')}" workflow and follow it.`
-  return `Use the Sistema MCP server: read "${o.id}" and follow it.`
 }
 
 export function PromptBox({
@@ -77,7 +69,7 @@ export function PromptBox({
   const current = single ?? (showRoutes ? routes.find(r => r.id === route) : undefined) ?? choices.find(o => o.id === top) ?? choices[0]
 
   const [mode, setMode] = useState<'prompt' | 'mcp'>('prompt')
-  const textFor = (o: PromptOption | undefined, m: 'prompt' | 'mcp') => (o ? (m === 'mcp' ? mcpPrompt(o) : o.prompt) : '')
+  const textFor = (o: PromptOption | undefined, m: 'prompt' | 'mcp') => (o ? (m === 'mcp' ? o.mcpPrompt : o.prompt) : '')
   const [text, setText] = useState(textFor(current, 'prompt'))
   const [copied, setCopied] = useState<'' | 'ok' | 'failed'>('')
   const [flash, setFlash] = useState<{ n: number; span: { start: number; end: number } | null }>({ n: 0, span: null })

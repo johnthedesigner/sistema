@@ -44,6 +44,18 @@ async function viaApi(handler: (r: NextRequest) => Promise<Response> | Response,
   return text(JSON.stringify(json, null, 2), res.status >= 400)
 }
 
+/** The workflows an agent can start, in the words a person uses: `start (Start a design system), audit (...), ...`. */
+function workflowList(): string {
+  const c = loadCatalog()
+  return [...c.workflowById.values()].map(w => `${workflowSlug(w.id)} (${w.title})`).join(', ')
+}
+
+/**
+ * Sent to the client at connection and put in the agent's system prompt by clients that support it, so a plain request
+ * ("Use the Sistema MCP server to update my design system") is enough to start the right workflow.
+ */
+const INSTRUCTIONS = `Sistema guides building a design system in the person's own repository, with their approval at each stage. When the person asks to start, audit, update, or build the patterns of a design system, call next_step with that workflow (${workflowList()}) and the text of sistema.json if the project has one, then follow what it returns. Read any play, rule, opinion, or guide it names with read.`
+
 const handler = createMcpHandler(
   server => {
     const catalog = loadCatalog()
@@ -87,9 +99,9 @@ const handler = createMcpHandler(
       'next_step',
       {
         title: 'Next step in a workflow',
-        description: "Given the project's sistema.json, return the approval that is waiting or the next play's full procedure. Pass the file's contents as state.",
+        description: "Start or continue a Sistema workflow: given the workflow the person asked for and the project's sistema.json, return the approval that is waiting or the next play's full procedure. Call it first when the person asks to start, audit, or update a design system. Pass the file's contents as state.",
         inputSchema: z.object({
-          workflow: z.string().min(1).describe('start, patterns, or session'),
+          workflow: z.string().min(1).describe(`The workflow the person asked for: ${workflowList()}`),
           state: z.string().optional().describe("The text of the project's sistema.json, as it is in the file. Leave it out if there is no sistema.json yet"),
         }),
       },
@@ -223,7 +235,7 @@ const handler = createMcpHandler(
       )
     }
   },
-  { serverInfo: { name: 'sistema', version: '2.0.0' } },
+  { serverInfo: { name: 'sistema', version: '2.0.0' }, instructions: INSTRUCTIONS },
 )
 
 async function serve(request: Request) {

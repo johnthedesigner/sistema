@@ -44,4 +44,4 @@ Use this whenever the person wants to change something already approved: a taste
 
 6. **Approve again.** At each withdrawn gate, show the review page and ask the person to approve. When they do, replace that gate's entry with the new date and approval, and remove `withdrawn`.
 
-7. When the last affected play is done, set `continue` back to what it was before the change (the workflow that was running, or the session workflow), and show the evidence.
+7. When the last affected play is done, set `continue` back to what it was before the change (the workflow that was running, or the update workflow), and show the evidence.

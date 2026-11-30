@@ -2,7 +2,7 @@
  * The prompt box's options: start, audit, and update (D42), and update's routes (D43), each with the prompt it puts in the box. Built on the
  * server from workflow and route data, so labels follow the content.
  */
-import { catalog, workflowPrompt } from './site'
+import { catalog, workflowMcpPrompt, workflowPrompt } from './site'
 
 export interface PromptOption {
   id: string
@@ -10,6 +10,8 @@ export interface PromptOption {
   label: string
   description?: string
   prompt: string
+  /** The same request for an agent with Sistema's MCP server connected. */
+  mcpPrompt: string
 }
 
 /** Short labels and fill-in lines for update's routes, in the order they're offered. The first is selected by default (D43). */
@@ -33,19 +35,20 @@ export const DEFAULT_ROUTE = 'route.document-the-system'
 
 export function promptOptions(): { suggestions: PromptOption[]; routes: PromptOption[] } {
   const c = catalog()
-  const sessionPrompt = workflowPrompt('workflow.session')
+  const sessionPrompt = workflowPrompt('workflow.update')
+  const sessionMcp = workflowMcpPrompt('workflow.update')
   const suggestions: PromptOption[] = [
-    { id: 'workflow.start', kind: 'workflow', label: 'Start a design system', description: 'For a new product, or a UI with little to keep.', prompt: workflowPrompt('workflow.start') },
-    { id: 'workflow.audit', kind: 'workflow', label: 'Audit what I have', description: 'See what’s consistent, what fails, and what’s missing, before anything changes.', prompt: workflowPrompt('workflow.audit') },
-    { id: 'workflow.session', kind: 'workflow', label: 'Update my system', description: 'Add, change, or check something in a system Sistema set up.', prompt: sessionPrompt },
+    { id: 'workflow.start', kind: 'workflow', label: 'Start a design system', description: 'For a new product, or a UI with little to keep.', prompt: workflowPrompt('workflow.start'), mcpPrompt: workflowMcpPrompt('workflow.start') },
+    { id: 'workflow.audit', kind: 'workflow', label: 'Audit what I have', description: 'See what’s consistent, what fails, and what’s missing, before anything changes.', prompt: workflowPrompt('workflow.audit'), mcpPrompt: workflowMcpPrompt('workflow.audit') },
+    { id: 'workflow.update', kind: 'workflow', label: 'Update my system', description: 'Add, change, or check something in a system Sistema set up.', prompt: sessionPrompt, mcpPrompt: sessionMcp },
   ]
-  const session = c.workflowById.get('workflow.session')!
+  const session = c.workflowById.get('workflow.update')!
   const ids = Object.keys(session.routes ?? {})
   const order = [...Object.keys(ROUTE_TEXT).filter(id => ids.includes(id)), ...ids.filter(id => !(id in ROUTE_TEXT))]
   const routes: PromptOption[] = order.map(id => {
     const r = session.routes![id]
     const text = ROUTE_TEXT[id] ?? { label: r.title, line: `I want to: ${r.title.toLowerCase()}` }
-    return { id: `route.${id}`, kind: 'route', label: text.label, prompt: `${sessionPrompt}\n${text.line}` }
+    return { id: `route.${id}`, kind: 'route', label: text.label, prompt: `${sessionPrompt}\n${text.line}`, mcpPrompt: `${sessionMcp}\n${text.line}` }
   })
   return { suggestions, routes }
 }

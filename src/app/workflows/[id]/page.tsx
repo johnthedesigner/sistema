@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PromptBox } from '@/components/site/PromptBox'
 import { SequenceOutline as Outline, RoutesOutline as Routes } from '@/components/site/WorkflowOutline'
-import { absolute, catalog, workflowHref, workflowPrompt } from '@/lib/content/site'
+import { absolute, catalog, workflowHref, workflowMcpPrompt, workflowPrompt } from '@/lib/content/site'
 import { AgentNote, Container, GITHUB_BLOB, RailBox, RailLink } from '@/components/site/ui'
 
 export const dynamicParams = false
@@ -44,7 +44,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ id: s
               {workflow.description}
             </p>
 
-            <PromptBox single={{ id: workflow.id, kind: 'workflow', label: workflow.title, prompt: workflowPrompt(workflow.id) }} label={`Prompt for ${workflow.title}`} />
+            <PromptBox single={{ id: workflow.id, kind: 'workflow', label: workflow.title, prompt: workflowPrompt(workflow.id), mcpPrompt: workflowMcpPrompt(workflow.id) }} label={`Prompt for ${workflow.title}`} />
             <p className="text-body-sm text-on-surface-muted mt-3 m-0">
               If the run stops, say &ldquo;keep going&rdquo; in a new session. The agent finds its place from your repo.
             </p>

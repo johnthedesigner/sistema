@@ -11,14 +11,14 @@ export const metadata: Metadata = {
 
 export default function UpdatePage() {
   const { suggestions, routes } = promptOptions()
-  const work = suggestions.find(o => o.id === 'workflow.session')!
+  const work = suggestions.find(o => o.id === 'workflow.update')!
   return (
     <main>
-      <EntryHeader eyebrow="Get started" title="Update my system" raw="/raw/workflows/session"
+      <EntryHeader eyebrow="Get started" title="Update my system" raw="/raw/workflows/update"
         lead="Each session starts by reading where the system stands and confirming what you want to do. Pick what you want, fill in the line, and copy the prompt. If you're not sure, choose that, and your agent will suggest something." />
-      <EntryLead><PromptBox suggestions={[work]} routes={routes} initial="workflow.session" defaultRoute={DEFAULT_ROUTE} /></EntryLead>
+      <EntryLead><PromptBox suggestions={[work]} routes={routes} initial="workflow.update" defaultRoute={DEFAULT_ROUTE} /></EntryLead>
       <Section title="What each one does">
-        <RoutesOutline id="workflow.session" />
+        <RoutesOutline id="workflow.update" />
         <p className="text-body-sm text-on-surface-muted mt-6 mb-0">After you’ve started a design system, the note in your agent instructions file already points your agent here.</p>
       </Section>
     </main>

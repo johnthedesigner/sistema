@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 }
 
 export default function ConnectPage() {
-  const ORDER = ['workflow.start', 'workflow.patterns', 'workflow.session']
+  const ORDER = ['workflow.start', 'workflow.patterns', 'workflow.update']
   const workflows = [...loadCatalog().workflows].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
   return (
     <main>
@@ -21,13 +21,13 @@ export default function ConnectPage() {
       <Section title="Then ask your agent">
         <ul className={listClass}>
           <li>“Start a design system with Sistema.” The agent calls the server’s <code>next_step</code> tool, which walks it through the workflow one step at a time. The prompt box’s “Use the MCP server” option gives you the exact words.</li>
-          <li>Clients that list a server’s prompts show the workflows too. In Claude Code they are commands: <code>/mcp__sistema__start</code>, <code>/mcp__sistema__audit</code>, <code>/mcp__sistema__patterns</code>, and <code>/mcp__sistema__session</code>.</li>
+          <li>Clients that list a server’s prompts show the workflows too. In Claude Code they are commands: <code>/mcp__sistema__start</code>, <code>/mcp__sistema__audit</code>, <code>/mcp__sistema__patterns</code>, and <code>/mcp__sistema__update</code>.</li>
           <li>Ask about anything: “What does Sistema say about dark mode surfaces?” uses the server’s search and read tools.</li>
         </ul>
       </Section>
       <Section title="What it offers">
         <ul className={listClass}>
-          <li><b className="font-medium text-on-surface">Prompts:</b> one per workflow (start, audit, patterns, session).</li>
+          <li><b className="font-medium text-on-surface">Prompts:</b> one per workflow (start, audit, patterns, update).</li>
           <li><b className="font-medium text-on-surface">Content tools:</b> search, read, and next step, which takes your project’s <code>sistema.json</code> and returns what to do next.</li>
           <li><b className="font-medium text-on-surface">Calculation tools:</b> palette, contrast, type scale, specimen, token validator, and dark mode mapping, the same as the APIs.</li>
         </ul>

@@ -7,6 +7,7 @@ import {
   catalog,
   guideHref,
   playHref,
+  playMcpPrompt,
   playPrompt,
   ruleHref,
   TOPIC_LABELS,
@@ -68,7 +69,7 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
             </p>
             <p className="text-caption text-on-surface-faint m-0 mb-7">Last reviewed {play.last_reviewed}</p>
 
-            <PromptBox single={{ id: play.id, kind: 'workflow', label: play.title, prompt: playPrompt(play.id) }} label={`Prompt for ${play.title}`} />
+            <PromptBox single={{ id: play.id, kind: 'workflow', label: play.title, prompt: playPrompt(play.id, play.title), mcpPrompt: playMcpPrompt(play.id, play.title) }} label={`Prompt for ${play.title}`} />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
               <ContractList title="What it needs" items={play.requires.map(describeToken)} empty="Nothing. It can run first." />

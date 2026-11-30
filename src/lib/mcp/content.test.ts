@@ -41,7 +41,7 @@ describe('mcp content tools', () => {
     expect(text).toMatch(/call next_step again/)
     const later = nextStep(c, 'start', { workflow: 'start', steps: { 'project.assess': { status: 'complete' } } })
     expect(later.ok && later.text).not.toMatch(/## How to run it/)
-    const session = nextStep(c, 'session', {})
+    const session = nextStep(c, 'update', {})
     expect(session.ok && session.text).toMatch(/`read` tool/)
   })
   it('read names the MCP tools in plays, and the state section is addressable', () => {

@@ -18,7 +18,13 @@ describe('/mcp', () => {
     const tools = (await rpc('tools/list')).result.tools.map((t: { name: string }) => t.name)
     expect(tools.sort()).toEqual(['contrast', 'dark_mode', 'next_step', 'palette', 'read', 'search', 'specimen', 'type_scale', 'validate'])
     const prompts = (await rpc('prompts/list')).result.prompts.map((p: { name: string }) => p.name)
-    expect(prompts.sort()).toEqual(['audit', 'patterns', 'session', 'start'])
+    expect(prompts.sort()).toEqual(['audit', 'patterns', 'start', 'update'])
+  })
+  it('tells the agent to start the workflow the person asks for', async () => {
+    const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } })
+    const instructions: string = init.result.instructions
+    for (const w of ['start', 'audit', 'patterns', 'update']) expect(instructions).toContain(`${w} (`)
+    expect(instructions).toMatch(/call next_step/)
   })
   it('carries every tool a play can name, except the ones plays call over HTTP', async () => {
     const tools = (await rpc('tools/list')).result.tools.map((t: { name: string }) => t.name)

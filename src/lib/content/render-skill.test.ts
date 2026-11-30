@@ -36,11 +36,11 @@ describe('agent skills', () => {
   })
 
   it('zips the skill inside a folder named for it', () => {
-    const w = c.workflowById.get('workflow.session')!
+    const w = c.workflowById.get('workflow.update')!
     const files = unzipSync(skillZip(w, c, ctx))
     const paths = Object.keys(files)
-    expect(paths).toContain('sistema-session/SKILL.md')
-    expect(paths.every(p => p.startsWith('sistema-session/'))).toBe(true)
-    expect(strFromU8(files['sistema-session/SKILL.md'])).toMatch(/^---\nname: sistema-session\n/)
+    expect(paths).toContain('sistema-update/SKILL.md')
+    expect(paths.every(p => p.startsWith('sistema-update/'))).toBe(true)
+    expect(strFromU8(files['sistema-update/SKILL.md'])).toMatch(/^---\nname: sistema-update\n/)
   })
 })

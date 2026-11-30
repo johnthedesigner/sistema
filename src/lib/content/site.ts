@@ -71,9 +71,25 @@ export const absolute = (path: string) => `${SITE_URL}${path}`
 
 // ─── prompts ────────────────────────────────────────────────────────────────
 
-export const fetchPrompt = (url: string) => `Fetch ${url} and follow it.`
-export const workflowPrompt = (id: string) => fetchPrompt(workflowUrl(SITE_URL, id))
-export const playPrompt = (id: string) => fetchPrompt(playUrl(SITE_URL, id))
+/**
+ * Copied prompts lead with what the person wants, in their words, then say how to get Sistema's instructions. The workflow
+ * names are the same words (start, audit, update), so an agent with the MCP server maps the request to `next_step` from the
+ * server's instructions and the tool's description, without the prompt naming the tool.
+ */
+const WORKFLOW_INTENT: Record<string, string> = {
+  'workflow.start': 'start a design system',
+  'workflow.audit': 'audit my existing design system',
+  'workflow.patterns': 'build the patterns for my design system',
+  'workflow.update': 'update my design system',
+}
+
+const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+export const workflowIntent = (id: string) => WORKFLOW_INTENT[id] ?? lowerFirst(catalog().workflowById.get(id)?.title ?? id.replace(/^workflow\./, ''))
+
+export const workflowPrompt = (id: string) => `Use Sistema to ${workflowIntent(id)}: fetch ${workflowUrl(SITE_URL, id)} and follow it.`
+export const workflowMcpPrompt = (id: string) => `Use the Sistema MCP server to ${workflowIntent(id)}.`
+export const playPrompt = (id: string, title: string) => `Use Sistema to ${lowerFirst(title)}: fetch ${playUrl(SITE_URL, id)} and follow it.`
+export const playMcpPrompt = (id: string, title: string) => `Use the Sistema MCP server to ${lowerFirst(title)}: read the "${id}" play and follow it.`
 
 // ─── lookups ────────────────────────────────────────────────────────────────
 
@@ -99,9 +115,9 @@ export function guidesForTopic(topic: string): Guide[] {
   return catalog().guides.filter(g => g.topic === topic)
 }
 
-/** Workflows in the order a project meets them: start or audit, then patterns, then session. */
+/** Workflows in the order a project meets them: start or audit, then patterns, then update. */
 export function orderedWorkflows(): Workflow[] {
-  const order = ['workflow.start', 'workflow.audit', 'workflow.patterns', 'workflow.session']
+  const order = ['workflow.start', 'workflow.audit', 'workflow.patterns', 'workflow.update']
   return [...catalog().workflows].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
 }
 
