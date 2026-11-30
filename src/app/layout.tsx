@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/layout/Footer'
 import { Analytics } from '@vercel/analytics/next'
 import { PostHogProvider } from '@/components/providers/PostHogProvider'
 import { SITE_URL } from '@/lib/site-url'
+import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/metadata'
 import { THEME_SCRIPT } from '@/lib/theme'
 import '../styles/globals.css'
 
@@ -32,31 +33,19 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Sistema — Design system prompts for Claude Code and Cursor',
+    default: SITE_TITLE,
     template: '%s — Sistema',
   },
-  description:
-    'Ready-to-paste prompts grounded in real design system references. Helps Claude Code and Cursor generate tokens, components, and audits without guessing.',
-  openGraph: {
-    type: 'website',
-    siteName: 'Sistema',
-    title: 'Sistema — Design system prompts for Claude Code and Cursor',
-    description:
-      'Ready-to-paste prompts grounded in real design system references. Helps Claude Code and Cursor generate tokens, components, and audits without guessing.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Sistema' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Sistema — Design system prompts for Claude Code and Cursor',
-    description:
-      'Ready-to-paste prompts grounded in real design system references. Helps Claude Code and Cursor generate tokens, components, and audits without guessing.',
-    images: ['/og-image.png'],
-  },
+  description: SITE_DESCRIPTION,
+  openGraph: { type: 'website', siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, images: [SHARE_IMAGE] },
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [SHARE_IMAGE.url] },
   icons: {
-    apple: '/apple-touch-icon.png',
-    other: [
-      { rel: 'icon', url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
+    apple: '/apple-touch-icon.png',
   },
   robots: {
     index: true,

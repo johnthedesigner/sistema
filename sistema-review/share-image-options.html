@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share image options</title>
+<link rel="stylesheet" href="../src/styles/tokens/generated.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-surface); color: var(--color-on-surface); font-family: var(--font-sans); }
+  main { max-width: 1280px; margin: 0 auto; padding: 48px 40px 96px; }
+  h1 { font-family: var(--font-heading); font-size: var(--size-3xl); margin: 0 0 8px; letter-spacing: -0.02em; }
+  h2 { font-family: var(--font-heading); font-size: var(--size-2xl); margin: 64px 0 4px; }
+  .lead { color: var(--color-on-surface-muted); max-width: 760px; margin: 0 0 8px; line-height: 1.6; }
+  .note { color: var(--color-on-surface-muted); font-size: var(--size-sm); margin: 0 0 20px; max-width: 760px; line-height: 1.5; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; }
+  .cell p { font-size: var(--size-sm); color: var(--color-on-surface-muted); margin: 8px 0 0; }
+  /* Each card is drawn at 1200 by 630, the size platforms show, then shown at half size. */
+  .frame { width: 600px; height: 315px; overflow: hidden; border-radius: 12px; box-shadow: var(--shadow-featured); }
+  .card { width: 1200px; height: 630px; transform: scale(.5); transform-origin: 0 0; position: relative; overflow: hidden; display: flex; }
+  .preview { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; }
+  .chat { width: 360px; background: var(--color-surface-raised); border-radius: 12px; padding: 12px; box-shadow: var(--shadow-raised); }
+  .chat .img { width: 336px; height: 176px; overflow: hidden; border-radius: 8px; }
+  .chat .img .card { transform: scale(.28); }
+  .chat b { display: block; font-size: 13px; margin-top: 8px; } .chat span { font-size: 12px; color: var(--color-on-surface-muted); }
+
+  /* Shared pieces */
+  .logo { display: flex; align-items: center; gap: 14px; font-family: var(--font-heading); font-weight: 700; font-size: 34px; }
+  .lockup { height: 44px; width: auto; align-self: flex-start; }
+  .url { font-size: 22px; color: var(--color-on-surface-muted); }
+  .badge { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; font-size: 22px; font-weight: 500; }
+
+  /* A: Statement */
+  .a { background: var(--color-surface); flex-direction: column; padding: 64px 72px; }
+  .a h3 { font-family: var(--font-heading); font-weight: 800; font-size: 92px; line-height: .98; letter-spacing: -0.03em; margin: auto 0 0; }
+  .a .sub { font-size: 28px; color: var(--color-on-surface-muted); margin: 20px 0 0; line-height: 1.35; max-width: 880px; }
+  .a .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; display: flex; }
+  .a .bar span { flex: 1; }
+  .a .top { display: flex; justify-content: space-between; align-items: center; }
+
+  /* B: Collage */
+  .b { background: var(--color-surface); padding: 64px 0 64px 72px; }
+  .b .text { width: 560px; display: flex; flex-direction: column; z-index: 2; }
+  .b h3 { font-family: var(--font-heading); font-weight: 800; font-size: 76px; line-height: 1; letter-spacing: -0.03em; margin: auto 0 0; }
+  .b .sub { font-size: 24px; color: var(--color-on-surface-muted); margin: 18px 0 0; line-height: 1.4; }
+  .b .stage { position: absolute; right: -40px; top: -20px; width: 640px; height: 680px; }
+  .piece { position: absolute; background: var(--color-surface-raised); border-radius: 20px; box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 24px 48px -12px rgb(0 0 0 / .18); padding: 24px; }
+  .dot { width: 44px; height: 44px; border-radius: 999px; display: inline-block; }
+
+  /* C: Footer */
+  .c { background: var(--color-footer-neutral); color: #fff; padding: 64px 72px; flex-direction: column; }
+  .c h3 { font-family: var(--font-heading); font-weight: 800; font-size: 84px; line-height: 1; letter-spacing: -0.03em; margin: auto 0 0; color: #fff; }
+  .c .sub { font-size: 26px; color: rgb(255 255 255 / .72); margin: 18px 0 0; line-height: 1.4; max-width: 760px; }
+  .c .mark { position: absolute; right: -60px; top: -40px; }
+  .c .url { color: rgb(255 255 255 / .6); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Share image options</h1>
+  <p class="lead">The card platforms show when a Sistema link is shared. Each direction is shown for the home page and for one play; plays, guides, workflows, and tools would get their own card in the same style, generated from their title, description, and kind. Pick one, or combine.</p>
+  <p class="note">Drawn at 1200 by 630 and shown at half size, from the site's tokens. Below each pair, the size most people see: a link preview in a chat or feed.</p>
+
+  <!-- ───────── A ───────── -->
+  <h2>A. Statement</h2>
+  <p class="note">Type first, like the home page hero: the headline large, the logo and address quiet, and the logo colors as a thin band. Reads at any size, and stays calm in a busy feed.</p>
+  <div class="row">
+    <div class="cell"><div class="frame"><div class="card a" id="a-home">
+      <div class="top"><img class="lockup" src="../public/sistema-by-jtd-logo.svg" alt="Sistema by JTD"><div class="url">sistema.johnthedesigner.com</div></div>
+      <h3>Solid foundations for design &amp; code.</h3>
+      <p class="sub">Your coding agent builds a design system in your repository, with your approval at each stage.</p>
+      <div class="bar"><span style="background:var(--color-brand-yellow)"></span><span style="background:var(--color-brand-red)"></span><span style="background:var(--color-brand-blue)"></span></div>
+    </div></div><p>Home</p></div>
+    <div class="cell"><div class="frame"><div class="card a">
+      <div class="top"><img class="lockup" src="../public/sistema-by-jtd-logo.svg" alt="Sistema by JTD"><span class="badge" style="background:var(--color-section-plays);color:var(--color-on-section-plays)">Color play</span></div>
+      <h3>Generate the color scheme</h3>
+      <p class="sub">Palettes from the palette tool, roles for light and dark, and every pair checked for contrast.</p>
+      <div class="bar"><span style="background:var(--color-section-plays)"></span><span style="background:var(--color-brand-red)"></span><span style="background:var(--color-on-section-plays)"></span></div>
+    </div></div><p>A play</p></div>
+  </div>
+
+  <!-- ───────── B ───────── -->
+  <h2>B. Collage</h2>
+  <p class="note">The headline on the left, pieces of Sistema's tools layered on the right, as on the 404 page: swatches, a ramp, type, spacing, and a contrast check. Shows what Sistema makes, not just what it says. Each kind's card tints the pieces with its section color.</p>
+  <div class="row">
+    <div class="cell"><div class="frame"><div class="card b" id="b-home">
+      <div class="text"><img class="lockup" src="../public/sistema-by-jtd-logo.svg" alt="Sistema by JTD"><h3>Solid foundations for design &amp; code.</h3><p class="sub">Your coding agent builds a design system in your repository, with your approval.</p><div class="url" style="margin-top:28px">sistema.johnthedesigner.com</div></div>
+      <div class="stage">
+        <div class="piece" style="left:120px;top:70px;transform:rotate(-4deg);width:300px"><div style="display:flex;gap:12px"><span class="dot" style="background:var(--color-brand-blue);outline:3px solid var(--color-on-surface);outline-offset:3px"></span><span class="dot" style="background:var(--color-brand-red)"></span><span class="dot" style="background:var(--color-brand-yellow)"></span><span class="dot" style="background:var(--color-on-section-guides)"></span></div><div style="display:flex;height:40px;border-radius:10px;overflow:hidden;margin-top:18px"><span style="flex:1;background:var(--color-section-start)"></span><span style="flex:1;background:var(--color-brand-blue)"></span><span style="flex:1;background:var(--color-on-section-start)"></span><span style="flex:1;background:var(--color-on-surface)"></span></div></div>
+        <div class="piece" style="left:330px;top:230px;transform:rotate(3deg);width:260px"><div style="font-size:18px;color:var(--color-on-surface-muted)">heading-xl, 39px</div><div style="font-family:var(--font-heading);font-weight:700;font-size:64px;color:var(--color-on-section-start);line-height:1.05">Aa</div></div>
+        <div class="piece" style="left:90px;top:330px;transform:rotate(-2deg);width:260px;background:var(--color-section-start)"><span class="badge" style="background:var(--color-surface-raised);color:var(--color-on-section-start);height:38px;font-size:18px">Contrast: passes</span><div style="font-size:18px;color:var(--color-on-section-start);margin-top:14px">Checked in light and dark.</div></div>
+        <div class="piece" style="left:300px;top:450px;transform:rotate(-5deg);width:280px"><div style="display:flex;flex-direction:column;gap:12px"><span style="height:14px;width:30%;border-radius:99px;background:var(--color-section-start)"></span><span style="height:14px;width:60%;border-radius:99px;background:var(--color-section-start)"></span><span style="height:14px;width:100%;border-radius:99px;background:var(--color-brand-blue)"></span></div></div>
+      </div>
+    </div></div><p>Home</p></div>
+    <div class="cell"><div class="frame"><div class="card b">
+      <div class="text"><img class="lockup" src="../public/sistema-by-jtd-logo.svg" alt="Sistema by JTD"><span class="badge" style="background:var(--color-section-plays);color:var(--color-on-section-plays);margin-top:auto;align-self:flex-start">Color play</span><h3 style="margin-top:20px">Generate the color scheme</h3><p class="sub">Palettes, roles for light and dark, every pair checked.</p></div>
+      <div class="stage">
+        <div class="piece" style="left:120px;top:70px;transform:rotate(-4deg);width:300px"><div style="display:flex;gap:12px"><span class="dot" style="background:var(--color-brand-red);outline:3px solid var(--color-on-surface);outline-offset:3px"></span><span class="dot" style="background:var(--color-brand-yellow)"></span><span class="dot" style="background:var(--color-brand-blue)"></span></div><div style="display:flex;height:40px;border-radius:10px;overflow:hidden;margin-top:18px"><span style="flex:1;background:var(--color-section-plays)"></span><span style="flex:1;background:var(--color-brand-red)"></span><span style="flex:1;background:var(--color-on-section-plays)"></span><span style="flex:1;background:var(--color-on-surface)"></span></div></div>
+        <div class="piece" style="left:330px;top:230px;transform:rotate(3deg);width:260px"><div style="font-family:var(--font-heading);font-weight:700;font-size:64px;color:var(--color-on-section-plays);line-height:1.05">Aa</div></div>
+        <div class="piece" style="left:90px;top:330px;transform:rotate(-2deg);width:260px;background:var(--color-section-plays)"><span class="badge" style="background:var(--color-surface-raised);color:var(--color-on-section-plays);height:38px;font-size:18px">Contrast: passes</span></div>
+        <div class="piece" style="left:300px;top:450px;transform:rotate(-5deg);width:280px"><div style="display:flex;flex-direction:column;gap:12px"><span style="height:14px;width:30%;border-radius:99px;background:var(--color-section-plays)"></span><span style="height:14px;width:60%;border-radius:99px;background:var(--color-section-plays)"></span><span style="height:14px;width:100%;border-radius:99px;background:var(--color-brand-red)"></span></div></div>
+      </div>
+    </div></div><p>A play</p></div>
+  </div>
+
+  <!-- ───────── C ───────── -->
+  <h2>C. Footer</h2>
+  <p class="note">The site footer's very dark neutral with the logo symbol large and cropped. The boldest in a light feed, and closest to the brand mark; the headline is shorter so it reads on dark.</p>
+  <div class="row">
+    <div class="cell"><div class="frame"><div class="card c" id="c-home">
+      <img class="mark" src="../src/app/icon.svg" width="520" alt="">
+      <img class="lockup" src="../public/sistema-by-jtd-logo.svg" alt="Sistema by JTD" style="filter:brightness(0) invert(1)">
+      <h3>Solid foundations<br>for design &amp; code.</h3>
+      <p class="sub">Your coding agent builds a design system in your repository, with your approval at each stage.</p>
+      <div class="url" style="margin-top:24px">sistema.johnthedesigner.com</div>
+    </div></div><p>Home</p></div>
+    <div class="cell"><div class="frame"><div class="card c">
+      <img class="mark" src="../src/app/icon.svg" width="520" alt="" style="opacity:.35">
+      <span class="badge" style="background:var(--color-section-plays);color:var(--color-on-section-plays);align-self:flex-start">Color play</span>
+      <h3 style="margin-top:auto">Generate the<br>color scheme</h3>
+      <p class="sub">Palettes, roles for light and dark, every pair checked.</p>
+      <div class="url" style="margin-top:24px">sistema.johnthedesigner.com</div>
+    </div></div><p>A play</p></div>
+  </div>
+
+  <h2>As a link preview</h2>
+  <p class="note">The home card at the size most people see it.</p>
+  <div class="preview" id="previews"></div>
+</main>
+<script>
+  // Clone each home card into a small link-preview mock.
+  for (const [id, name] of [['a-home', 'A. Statement'], ['b-home', 'B. Collage'], ['c-home', 'C. Footer']]) {
+    const card = document.getElementById(id).cloneNode(true); card.removeAttribute('id')
+    const box = document.createElement('div'); box.className = 'chat'
+    const img = document.createElement('div'); img.className = 'img'; img.appendChild(card)
+    box.appendChild(img)
+    box.insertAdjacentHTML('beforeend', `<b>Sistema: solid foundations for design and code</b><span>sistema.johnthedesigner.com · ${name}</span>`)
+    document.getElementById('previews').appendChild(box)
+  }
+</script>
+</body>
+</html>

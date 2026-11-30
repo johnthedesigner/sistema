@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { OPINION_GROUPS } from '@/lib/content/schema'
 import { catalog, OPINION_GROUP_LABELS, ruleHref } from '@/lib/content/site'
@@ -7,10 +8,10 @@ import { Inline } from '@/components/site/ui'
 import { DocPage, DocSection } from '@/components/site/DocPage'
 import { CountLabel } from '@/components/site/icons'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/reference/opinions', {
   title: 'Opinions',
-  description: 'The defaults Sistema holds about process, structure, and the quality floor, with reasons and when to choose otherwise.',
-}
+  description: 'The defaults Sistema holds about process, structure, and the quality floor, with reasons and when to choose otherwise.'
+})
 
 export default function OpinionsPage() {
   const { opinions } = catalog()

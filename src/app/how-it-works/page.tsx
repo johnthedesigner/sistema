@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Image from 'next/image'
 import Link from 'next/link'
 import { CtaBand } from '@/components/site/CtaBand'
@@ -7,10 +8,10 @@ import { ArrowRight as Arrow, BadgeCheck, Blocks, Eye, FileText, FolderGit2, Pac
 import { AgentNote, ArrowRight } from '@/components/site/ui'
 import { catalog } from '@/lib/content/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/how-it-works', {
   title: 'How Sistema works',
-  description: 'How Sistema builds a design system in your repository: your agent does the work in stages, you see each result in your browser, and nothing moves on until you approve.',
-}
+  description: 'How Sistema builds a design system in your repository: your agent does the work in stages, you see each result in your browser, and nothing moves on until you approve.'
+})
 
 const section = 'max-w-[1180px] mx-auto px-5 md:px-10'
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'

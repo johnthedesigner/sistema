@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { SpecimenTool } from '@/components/specimen/SpecimenTool'
 import { ToolPage } from '@/components/tools/ToolPage'
 import { swatches } from '@/lib/tools/swatches'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/tools/specimen', {
   title: 'Specimen',
-  description: 'How Sistema shows visual choices on a whole product screen, one choice at a time, with a demonstration you can try.',
-  robots: { index: false, follow: false },
-}
+  description: 'How Sistema shows visual choices on a whole product screen, one choice at a time, with a demonstration you can try.'
+})
 
 export default function SpecimenPage() {
   return (

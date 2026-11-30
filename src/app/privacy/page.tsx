@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { AgentNote, Container, PageHeader, SectionTitle } from '@/components/site/ui'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/privacy', {
   title: 'Privacy',
-  description: 'What Sistema records about how it is used, and what it never stores.',
-}
+  description: 'What Sistema records about how it is used, and what it never stores.'
+})
 
 const P = ({ children }: { children: React.ReactNode }) => <p className="text-body-sm text-on-surface m-0 mb-4">{children}</p>
 

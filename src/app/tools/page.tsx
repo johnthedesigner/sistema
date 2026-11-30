@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { catalog, playHref } from '@/lib/content/site'
 import { TOOL_PAGES as TOOLS } from '@/lib/tools/pages'
 import { AgentNote, Container, PageHeader } from '@/components/site/ui'
 import { CountLabel, IconBadge, TOOL_ICONS } from '@/components/site/icons'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/tools', {
   title: 'Tools',
-  description: 'The tools Sistema\'s plays call so agents calculate instead of guessing: palette, contrast, type scale, specimen, token validator, dark mode mapping, and Figma export.',
-  robots: { index: false, follow: false },
-}
+  description: 'The tools Sistema\'s plays call so agents calculate instead of guessing: palette, contrast, type scale, specimen, token validator, dark mode mapping, and Figma export.'
+})
 
 export default function ToolsPage() {
   const { plays } = catalog()

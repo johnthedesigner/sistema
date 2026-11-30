@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { catalog, opinionHref, playHref, TOPIC_LABELS } from '@/lib/content/site'
 import type { Topic } from '@/lib/content/schema'
@@ -6,10 +7,10 @@ import { Chip, Inline } from '@/components/site/ui'
 import { DocPage, DocSection } from '@/components/site/DocPage'
 import { CountLabel, TOPIC_ICONS } from '@/components/site/icons'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/reference/rules', {
   title: 'Rules',
-  description: 'The checkable requirements Sistema plays apply, with values for each accessibility standard.',
-}
+  description: 'The checkable requirements Sistema plays apply, with values for each accessibility standard.'
+})
 
 export default function RulesPage() {
   const c = catalog()

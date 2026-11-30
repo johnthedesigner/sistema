@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import { notFound } from 'next/navigation'
 import { catalog } from '@/lib/content/site'
 import { Markdown, headingsOf } from '@/components/site/Markdown'
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ name: string }> }): Promise<Metadata> {
   const { name } = await params
   const f = catalog().fileById.get(`file.${name}`)
-  return f ? { title: f.title, description: f.description } : {}
+  return f ? pageMetadata(`/reference/files/${name}`, { title: f.title, description: f.description }) : {}
 }
 
 export default async function FileFormatPage({ params }: { params: Promise<{ name: string }> }) {

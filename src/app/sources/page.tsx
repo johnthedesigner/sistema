@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { catalog, fileHref, guideHref } from '@/lib/content/site'
 import { SOURCE_KIND_LABELS, TIER_LABELS } from '@/lib/content/render-reference'
@@ -6,10 +7,10 @@ import { SOURCE_KINDS } from '@/lib/content/schema'
 import { DocPage, DocSection } from '@/components/site/DocPage'
 import { CountLabel } from '@/components/site/icons'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/sources', {
   title: 'Sources',
-  description: 'The design systems, standards, research, and agent skills Sistema draws on, how each is licensed, and which guides use it.',
-}
+  description: 'The design systems, standards, research, and agent skills Sistema draws on, how each is licensed, and which guides use it.'
+})
 
 export default function SourcesPage() {
   const c = catalog()

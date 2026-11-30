@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { ContrastChecker } from '@/components/contrast/ContrastChecker'
 import { ToolPage } from '@/components/tools/ToolPage'
@@ -6,11 +7,10 @@ import { contrastTable } from '@/lib/tools/contrast'
 import { swatches } from '@/lib/tools/swatches'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata('/tools/contrast', {
   title: 'Contrast checker',
-  description: 'How Sistema checks every color pair against your accessibility standard, with a demonstration you can try.',
-  robots: { index: false, follow: false },
-}
+  description: 'How Sistema checks every color pair against your accessibility standard, with a demonstration you can try.'
+})
 
 export default function ContrastPage() {
   return (

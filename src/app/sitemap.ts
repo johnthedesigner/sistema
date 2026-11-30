@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { catalog, fileHref, playHref, workflowHref } from '@/lib/content/site'
 import { SITE_URL } from '@/lib/site-url'
+import { TOOL_PAGES } from '@/lib/tools/pages'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
@@ -23,7 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry('/reference/rules', 0.6),
     entry('/reference/tools', 0.6),
     entry('/agents', 0.6),
-    entry('/tools', 0.6),
+    entry('/tools', 0.7),
+    ...TOOL_PAGES.map(t => entry(t.href, 0.7)),
+    entry('/connect', 0.6),
+    entry('/start', 0.9),
+    entry('/audit', 0.8),
+    entry('/update', 0.8),
     entry('/sources', 0.5),
     entry('/privacy', 0.3),
     ...c.workflows.map(w => entry(workflowHref(w.id), 0.8)),
