@@ -9,7 +9,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { wcagContrast } from 'culori'
-import { CircleAlert, CircleCheck, Contrast, Moon, X } from 'lucide-react'
+import { Baseline, Blend, CircleAlert, CircleCheck, Component, Contrast, Frame, LayoutGrid, Layers, Moon, Palette, PenTool, Pipette, Ruler, SwatchBook, Type, X } from 'lucide-react'
 import { Segmented } from '@/components/tools/ToolControls'
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
@@ -34,15 +34,23 @@ const TYPE = {
 } as const
 type TypeStep = keyof typeof TYPE
 
-/** `cols` keeps the swatch rows even at every step: six swatches as two rows of three, or three rows of two. */
+/** Spacing steps for inside the pieces. Six swatches sit as two even rows of three at every step. */
 const SPACE = {
-  '1': { px: 4, v: 'var(--space-1)', cols: 3 },
-  '2': { px: 8, v: 'var(--space-2)', cols: 3 },
-  '4': { px: 16, v: 'var(--space-4)', cols: 3 },
-  '6': { px: 24, v: 'var(--space-6)', cols: 3 },
-  '12': { px: 48, v: 'var(--space-12)', cols: 2 },
+  '1': { px: 4, v: 'var(--space-1)' },
+  '2': { px: 8, v: 'var(--space-2)' },
+  '4': { px: 16, v: 'var(--space-4)' },
+  '6': { px: 24, v: 'var(--space-6)' },
 } as const
 type SpaceStep = keyof typeof SPACE
+
+/** The backdrop: shapes, design-tool icons, and letter specimens, each one flat color, all at one scale for an even texture. */
+const BACK_ICONS = [Palette, Type, Ruler, Contrast, Layers, Component, Pipette, SwatchBook, LayoutGrid, PenTool, Baseline, Blend, Frame]
+const BACK_GLYPHS = ['Ab', 'fi', '&', 'Rg', 'fl', 'Qq']
+const BACK_SHAPES = ['var(--radius-none)', 'var(--radius-md)', 'var(--radius-xl)', 'var(--radius-full)']
+/** The cards gather around the message: cost per pixel of distance from it, weighed against overlap in square pixels. */
+const CARD_PULL = 150
+/** Space kept clear around each backdrop item, so they spread evenly. */
+const BACK_AIR = 24
 
 /**
  * The heading face's "4": its ink is 0.745em tall and starts 0.163em below the top of a line-height-1 box (measured
@@ -56,7 +64,8 @@ let topLayer = 40
 
 type ContrastRequired = { text?: number; large_text?: number; ui?: number }
 
-export interface Box { id: string; w: number; h: number; layer: 'front' | 'back' }
+/** `pull` draws a box toward the message (cost per pixel of gap), so the cards gather around it. */
+export interface Box { id: string; w: number; h: number; layer: 'front' | 'back'; pull?: number }
 export interface Rect { x: number; y: number; w: number; h: number }
 
 const overlap = (a: Rect, b: Rect) =>
@@ -64,13 +73,16 @@ const overlap = (a: Rect, b: Rect) =>
 
 /**
  * Places boxes at random in an area, never over `keepOut` (the message and buttons) when there's room, and with as
- * little overlap as it can find among boxes of the same layer: pieces and digits in front, shapes behind. Each box
- * takes the best of a few hundred random spots. The 4, 0, 4 are then given their spots left to right, so they read.
+ * little overlap as it can find: pieces and digits in front, the backdrop (shapes, icons, letters) behind, which also
+ * avoids the front so it shows between the pieces. Boxes with `pull` are drawn toward the message. Each box takes the
+ * best of a few hundred random spots. The 4, 0, 4 are then given their spots left to right, so they read.
  */
 export function scatter(area: { w: number; h: number }, keepOut: Rect, boxes: Box[], rand = Math.random, edge = 24): Record<string, { x: number; y: number }> {
   const out: Record<string, { x: number; y: number }> = {}
   const placed: Array<Rect & { layer: Box['layer'] }> = []
-  const sorted = [...boxes].sort((a, b) => (a.layer === b.layer ? b.w * b.h - a.w * a.h : a.layer === 'front' ? -1 : 1))
+  // Front first, pulled boxes first within it, then by size.
+  const rank = (b: Box) => (b.layer === 'front' ? 0 : 2) + (b.pull ? 0 : 1)
+  const sorted = [...boxes].sort((a, b) => rank(a) - rank(b) || b.w * b.h - a.w * a.h)
   for (const b of sorted) {
     let best: { x: number; y: number; cover: number; cost: number } | null = null
     for (let k = 0; k < 400; k++) {
@@ -83,7 +95,8 @@ export function scatter(area: { w: number; h: number }, keepOut: Rect, boxes: Bo
       const r = { x, y, w: b.w, h: b.h }
       // Covering the message is worse than any overlap between pieces: compare that first.
       const cover = overlap(r, keepOut)
-      const cost = placed.filter(p => p.layer === b.layer).reduce((sum, p) => sum + overlap(r, p), 0)
+      const gap = Math.hypot(Math.max(0, keepOut.x - (x + b.w), x - (keepOut.x + keepOut.w)), Math.max(0, keepOut.y - (y + b.h), y - (keepOut.y + keepOut.h)))
+      const cost = placed.reduce((sum, p) => sum + overlap(r, p) * (p.layer === b.layer ? 1 : 0.5), 0) + gap * (b.pull ?? 0)
       if (!best || cover < best.cover || (cover === best.cover && cost < best.cost)) best = { x, y, cover, cost }
       if (cover === 0 && cost === 0) break
     }
@@ -274,8 +287,14 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
       const c = content.current!
       // The message is centered by a transform, which offsetLeft and offsetTop don't include.
       const keepOut = { x: (W - c.offsetWidth) / 2 - 24, y: (H - c.offsetHeight) / 2 - 24, w: c.offsetWidth + 48, h: c.offsetHeight + 48 }
-      const boxes: Box[] = [...items.current].map(([id, node]) => ({ id, w: node.offsetWidth + 12, h: node.offsetHeight + 12, layer: id.startsWith('shape-') ? 'back' : 'front' }))
-      setSpots(scatter({ w: W, h: H }, keepOut, boxes))
+      const boxes: Box[] = [...items.current].map(([id, node]) => {
+        const back = id.startsWith('bg-')
+        const air = back ? BACK_AIR * 2 : 12
+        return { id, w: node.offsetWidth + air, h: node.offsetHeight + air, layer: back ? 'back' : 'front', pull: back || id.startsWith('digit-') ? undefined : CARD_PULL }
+      })
+      const placed = scatter({ w: W, h: H }, keepOut, boxes)
+      for (const id of Object.keys(placed)) if (id.startsWith('bg-')) placed[id] = { x: placed[id].x + BACK_AIR, y: placed[id].y + BACK_AIR }
+      setSpots(placed)
     }
     document.fonts.ready.then(layout)
     const onResize = () => { clearTimeout(timer); timer = setTimeout(layout, 150) }
@@ -293,16 +312,19 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
     )
   }
 
-  const shapes = ['var(--radius-none)', 'var(--radius-md)', 'var(--radius-xl)', 'var(--radius-full)']
   return (
     <div ref={hero} className="relative isolate overflow-x-clip xl:overflow-hidden xl:h-[calc(100svh-60px)] [--nf-digit:clamp(7.7rem,26.4vw,22rem)] xl:[--nf-digit:min(15vw,16rem)]" style={heroH ? { height: heroH } : undefined}>
-      {/* Shapes, behind everything, sized by the type step. */}
+      {/*
+        The backdrop, behind everything: shapes, icons, and letter specimens, each one flat color from the swatch. All
+        follow the type step at one scale (letters at 1.25 times the size, icons the same height, a matching stroke).
+      */}
       <div aria-hidden className="hidden xl:contents">
-        {shapes.map((r, i) => place(`shape-${i}`, (
-          <span className="block motion-safe:transition-all" style={{
-            width: `calc(${t.size} * ${i % 2 ? 2.5 : 3.5})`, height: `calc(${t.size} * ${i % 2 ? 2.5 : 3.5})`, borderRadius: r,
-            background: i % 2 ? v(h.soft) : v(h.strong), opacity: i % 2 ? 1 : 0.9, transform: `rotate(${(i - 1.5) * 14}deg)`,
-          }} />
+        {[
+          ...BACK_SHAPES.map((r, i) => ({ id: `bg-shape-${i}`, node: <span className="block motion-safe:transition-all" style={{ width: `calc(${t.size} * 1.6)`, height: `calc(${t.size} * 1.6)`, borderRadius: r, background: 'currentColor' }} /> })),
+          ...BACK_ICONS.map((I, i) => ({ id: `bg-icon-${i}`, node: <I size={Math.round(t.px * 1.25)} strokeWidth={2.25} className="block motion-safe:transition-all" /> })),
+          ...BACK_GLYPHS.map((g, i) => ({ id: `bg-glyph-${i}`, node: <span className="block font-heading font-bold leading-none motion-safe:transition-all" style={{ fontSize: `calc(${t.size} * 1.25)` }}>{g}</span> })),
+        ].map(({ id, node }, i) => place(id, (
+          <span className="block" style={{ color: [v(h.strong), v(h.soft), 'var(--color-border-strong)'][i % 3], transform: `rotate(${((i * 37) % 25) - 12}deg)` }}>{node}</span>
         ), 'z-0'))}
       </div>
 
@@ -328,7 +350,7 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
         {place('swatches', (
             <Piece {...piece} label="Swatches" tilt={-2} className="relative z-20 xl:w-[21rem]">
               <Label gap={gap}><span>Swatches</span><span>{h.label}</span></Label>
-              <div role="radiogroup" aria-label="Swatch" className="grid" style={{ gap, gridTemplateColumns: `repeat(${s.cols}, minmax(0, 1fr))` }}>
+              <div role="radiogroup" aria-label="Swatch" className="grid" style={{ gap, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
                 {(Object.keys(HUES) as Hue[]).map(k => (
                   <button key={k} type="button" role="radio" aria-checked={k === hue} aria-label={HUES[k].label} onClick={() => setHue(k)}
                     className={`group text-left rounded-radius-md overflow-hidden bg-surface-raised ring-1 ring-border motion-safe:transition-transform hover:-translate-y-0.5 aria-checked:ring-2 aria-checked:ring-on-surface ${focusRing}`}>

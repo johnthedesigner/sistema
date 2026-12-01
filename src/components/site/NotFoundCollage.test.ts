@@ -10,16 +10,15 @@ const area = { w: 1280, h: 740 }
 // At 1280 by 800: the message block (28rem plus its margin) and the pieces at their wide-screen sizes.
 const keepOut = { x: 392, y: 220, w: 496, h: 300 }
 const boxes: Box[] = [
-  { id: 'swatches', w: 348, h: 310, layer: 'front' },
-  { id: 'type', w: 364, h: 280, layer: 'front' },
-  { id: 'spacing', w: 300, h: 180, layer: 'front' },
-  { id: 'buttons', w: 316, h: 200, layer: 'front' },
-  { id: 'contrast', w: 364, h: 250, layer: 'front' },
+  { pull: 150, id: 'swatches', w: 348, h: 310, layer: 'front' },
+  { pull: 150, id: 'type', w: 364, h: 280, layer: 'front' },
+  { pull: 150, id: 'spacing', w: 300, h: 180, layer: 'front' },
+  { pull: 150, id: 'buttons', w: 316, h: 200, layer: 'front' },
+  { pull: 150, id: 'contrast', w: 364, h: 250, layer: 'front' },
   { id: 'digit-1', w: 140, h: 155, layer: 'front' },
   { id: 'digit-2', w: 146, h: 155, layer: 'front' },
   { id: 'digit-3', w: 140, h: 155, layer: 'front' },
-  { id: 'shape-0', w: 140, h: 140, layer: 'back' },
-  { id: 'shape-1', w: 100, h: 100, layer: 'back' },
+  ...Array.from({ length: 20 }, (_, i): Box => ({ id: `bg-${i}`, w: 96, h: 96, layer: 'back' })),
 ]
 const hits = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
@@ -44,6 +43,18 @@ describe('scatter (the 404 collage)', () => {
       expect(out['digit-1'].x).toBeLessThanOrEqual(out['digit-2'].x)
       expect(out['digit-2'].x).toBeLessThanOrEqual(out['digit-3'].x)
     }
+  })
+
+  it('gathers the cards around the message', () => {
+    const cards = boxes.filter(b => b.pull)
+    const gap = (b: Box, at: { x: number; y: number }) => Math.hypot(Math.max(0, keepOut.x - (at.x + b.w), at.x - (keepOut.x + keepOut.w)), Math.max(0, keepOut.y - (at.y + b.h), at.y - (keepOut.y + keepOut.h)))
+    let pulled = 0, free = 0
+    for (let seed = 1; seed <= 50; seed++) {
+      const a = scatter(area, keepOut, boxes, seeded(seed))
+      const b = scatter(area, keepOut, boxes.map(x => ({ ...x, pull: undefined })), seeded(seed))
+      for (const c of cards) { pulled += gap(c, a[c.id]); free += gap(c, b[c.id]) }
+    }
+    expect(pulled).toBeLessThan(free * 0.6)
   })
 
   it('arranges differently each time', () => {
