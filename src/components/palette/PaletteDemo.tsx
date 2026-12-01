@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * The palette tool's demonstration (D46, D53): a list of ramps, each a compact row of inputs (a seed picker whose
- * popover holds the starter swatches, a name, and a switch to keep the seed exactly) over its 19 stops at full width
+ * The palette tool's demonstration (D46, D53): a list of ramps, each a compact row of inputs (a seed swatch that
+ * opens the color picker with the starter swatches in it, a name, and a switch to keep the seed exactly) over its 19 stops at full width
  * with no gaps, so the steps read as one gradation. One request to /api/palette makes every ramp; they export
  * together, as Tailwind by default.
  */
@@ -42,41 +42,22 @@ function useDismiss(open: boolean, close: () => void) {
 /** A floating panel on the overlay surface, below its trigger. */
 const panel = 'absolute z-30 mt-1 rounded-radius-lg bg-surface-overlay shadow-overlay p-3'
 
-/** The seed: one button showing the color; its popover holds the starter swatches, any color, and the hex. */
-function SeedPicker({ value, onChange, swatches, label }: { value: string; onChange: (hex: string) => void; swatches: Swatch[]; label: string }) {
-  const [open, setOpen] = useState(false)
-  const ref = useDismiss(open, () => setOpen(false))
-  const id = useId()
+/**
+ * The seed: a swatch that opens the browser's color picker directly. The picker offers the starter swatches through
+ * a datalist (Chrome and Edge show them as swatches, Safari as suggested colors; Firefox shows its plain picker).
+ * The hex beside it can be typed.
+ */
+function SeedPicker({ value, onChange, listId, label }: { value: string; onChange: (hex: string) => void; listId: string; label: string }) {
   const valid = HEX.test(value)
   return (
-    <div ref={ref} className="relative">
-      <button type="button" aria-expanded={open} aria-controls={id} aria-label={`${label} seed color, ${value}`} onClick={() => setOpen(o => !o)}
-        className={`${field} inline-flex items-center gap-2 pl-1.5 pr-2`}>
-        <span aria-hidden className="size-6 rounded-radius-sm shadow-control" style={{ background: valid ? value : 'transparent' }} />
-        <span className="font-mono text-code">{value}</span>
-        <ChevronDown size={14} aria-hidden className="text-on-surface-muted" />
-      </button>
-      {open && (
-        <div id={id} className={`${panel} left-0 w-64`}>
-          <p className="text-caption text-on-surface-muted m-0 mb-2">From Sistema’s palettes</p>
-          <div role="group" aria-label="Starter swatches" className="grid grid-cols-8 gap-1.5">
-            {swatches.map(s => (
-              <button key={s.hex + s.name} type="button" title={`${s.name} ${s.hex}`} aria-label={`${s.name}, ${s.hex}`} aria-pressed={s.hex.toLowerCase() === value.toLowerCase()}
-                onClick={() => { onChange(s.hex); setOpen(false) }}
-                className={`aspect-square rounded-radius-sm shadow-control aria-pressed:ring-2 aria-pressed:ring-offset-2 aria-pressed:ring-offset-surface-overlay aria-pressed:ring-on-surface ${focusRing}`} style={{ background: s.hex }} />
-            ))}
-          </div>
-          <div className="flex items-center gap-2 mt-3">
-            <input type="color" value={valid ? value : '#000000'} onChange={e => onChange(e.target.value.toUpperCase())} aria-label="Pick any color"
-              className={`size-control-height-sm shrink-0 rounded-radius-md border border-border bg-surface-raised p-0.5 cursor-pointer ${focusRing}`} />
-            <input type="text" value={value} maxLength={7} spellCheck={false} aria-label="Hex" aria-invalid={!valid}
-              onChange={e => { const t = e.target.value.trim(); onChange(t.startsWith('#') ? t.toUpperCase() : `#${t.toUpperCase()}`) }}
-              className={`${field} flex-1 min-w-0 px-2 font-mono text-code ${valid ? '' : 'border-error'}`} />
-          </div>
-          {!valid && <p className="text-caption text-on-surface-muted m-0 mt-1.5">A six-digit hex, such as #1163D8.</p>}
-        </div>
-      )}
-    </div>
+    <span className="inline-flex items-center gap-1.5">
+      <input type="color" list={listId} value={valid ? value : '#000000'} onChange={e => onChange(e.target.value.toUpperCase())} aria-label={`${label} seed color`}
+        className={`size-control-height-sm shrink-0 cursor-pointer appearance-none rounded-radius-md border-0 bg-transparent p-0 shadow-control [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-radius-md [&::-moz-color-swatch]:border-0 [&::-moz-color-swatch]:rounded-radius-md ${focusRing}`} />
+      <input type="text" value={value} maxLength={7} spellCheck={false} aria-label={`${label} seed hex`} aria-invalid={!valid}
+        title={valid ? undefined : 'A six-digit hex, such as #1163D8.'}
+        onChange={e => { const t = e.target.value.trim(); onChange(t.startsWith('#') ? t.toUpperCase() : `#${t.toUpperCase()}`) }}
+        className={`${field} w-[5.5rem] px-2 font-mono text-code ${valid ? '' : 'border-error'}`} />
+    </span>
   )
 }
 
@@ -151,11 +132,9 @@ function labels(ramps: Ramp[]): string[] {
 
 export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
   const pick = (prefix: string, fallback: string) => seeds.find(s => s.name.startsWith(prefix))?.hex ?? fallback
-  const nextKey = useRef(2)
-  const [ramps, setRamps] = useState<Ramp[]>([
-    { key: 0, seed: pick('blue', '#1163D8'), name: 'primary', exact: false },
-    { key: 1, seed: pick('slate', '#64748B'), name: 'neutral', exact: false },
-  ])
+  const nextKey = useRef(1)
+  const [ramps, setRamps] = useState<Ramp[]>([{ key: 0, seed: pick('blue', '#1163D8'), name: 'primary', exact: false }])
+  const listId = useId()
   const [results, setResults] = useState<Record<string, PaletteResult>>({})
   const [error, setError] = useState('')
   const [format, setFormat] = useState<Format>('tailwind')
@@ -212,6 +191,7 @@ export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
       </div>
       {error && <p role="alert" className="text-body-sm text-on-surface m-0">{error}</p>}
 
+      <datalist id={listId}>{seeds.map(sw => <option key={sw.hex + sw.name} value={sw.hex.toLowerCase()} label={sw.name} />)}</datalist>
       <ol className="grid gap-5 m-0 p-0 list-none" aria-label="Ramps">
         {ramps.map((r, i) => {
           const name = names[i]
@@ -219,7 +199,7 @@ export function PaletteDemo({ seeds }: { seeds: Swatch[] }) {
           return (
             <li key={r.key} className="grid gap-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <SeedPicker value={r.seed} onChange={seed => update(r.key, { seed })} swatches={seeds} label={name} />
+                <SeedPicker value={r.seed} onChange={seed => update(r.key, { seed })} listId={listId} label={name} />
                 <input type="text" value={r.name} onChange={e => update(r.key, { name: e.target.value })} spellCheck={false} maxLength={40} aria-label="Name in your tokens"
                   className={`${field} w-36 px-2 font-mono text-code`} />
                 <span className="inline-flex items-center gap-1.5">
