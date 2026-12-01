@@ -1,15 +1,15 @@
 'use client'
 
 /**
- * The 404 page's collage (D52): a big 404 layered with pieces of Sistema's tools and specimens and a few loose
- * components. Three controls drive the pieces: a swatch set (every color), type sizes (text and icons), and spacing
+ * The 404 page's collage (D52): a big 404 layered with pieces of Sistema's tools and specimens and a few
+ * components. Three controls drive the pieces: a swatch set (every color), type sizes, and spacing
  * steps (the space inside each piece and the ring's stroke, never where the pieces sit). On wide screens the pieces
  * can be dragged. Colors are the site's role tokens, sizes the type tokens, steps the spacing tokens.
  */
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { wcagContrast } from 'culori'
-import { CircleAlert, CircleCheck, Component, Contrast, Info, Layers, Moon, Palette, Ruler, Shapes, Type, TriangleAlert, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Contrast, Moon, X } from 'lucide-react'
 import { Segmented } from '@/components/tools/ToolControls'
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
@@ -27,10 +27,10 @@ type Hue = keyof typeof HUES
 const v = (token: string) => `var(--color-${token})`
 
 const TYPE = {
-  s: { label: 'S', role: 'body', size: 'var(--size-base)', px: 16, icon: 20 },
-  m: { label: 'M', role: 'heading-md', size: 'var(--size-xl)', px: 25, icon: 24 },
-  l: { label: 'L', role: 'heading-xl', size: 'var(--size-3xl)', px: 39, icon: 28 },
-  xl: { label: 'XL', role: 'title', size: 'var(--size-4xl)', px: 49, icon: 32 },
+  s: { label: 'S', role: 'body', size: 'var(--size-base)', px: 16 },
+  m: { label: 'M', role: 'heading-md', size: 'var(--size-xl)', px: 25 },
+  l: { label: 'L', role: 'heading-xl', size: 'var(--size-3xl)', px: 39 },
+  xl: { label: 'XL', role: 'title', size: 'var(--size-4xl)', px: 49 },
 } as const
 type TypeStep = keyof typeof TYPE
 
@@ -48,10 +48,10 @@ type SpaceStep = keyof typeof SPACE
  * The heading face's "4": its ink is 0.745em tall and starts 0.163em below the top of a line-height-1 box (measured
  * from Plus Jakarta Sans 800). Boxing each digit to its ink lets the 4s and the ring line up exactly.
  */
-const DIGIT = { size: 'clamp(7.7rem, 26.4vw, 22rem)', ink: 0.745, top: 0.163 }
+const DIGIT = { size: 'var(--nf-digit)', ink: 0.745, top: 0.163 }
 
-/** Pieces can be dragged where they're layered (the lg collage); below that they stack. */
-const DRAG_QUERY = '(min-width: 1024px)'
+/** Pieces can be dragged where they're layered (the xl collage); below that they sit in a grid. */
+const DRAG_QUERY = '(min-width: 1280px)'
 let topLayer = 40
 
 type ContrastRequired = { text?: number; large_text?: number; ui?: number }
@@ -84,7 +84,7 @@ function Piece({ children, tilt = 0, className = '', style, pad, reset, straight
   const turn = straight ? 0 : tilt
   return (
     <div aria-label={label} role="group" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      className={`rounded-radius-lg bg-surface-raised shadow-featured lg:cursor-grab lg:touch-none lg:select-none ${dragging ? 'lg:cursor-grabbing shadow-overlay' : 'motion-safe:transition-[transform,padding,box-shadow]'} ${className}`}
+      className={`rounded-radius-lg bg-surface-raised shadow-featured xl:cursor-grab xl:touch-none xl:select-none ${dragging ? 'xl:cursor-grabbing shadow-overlay' : 'motion-safe:transition-[transform,padding,box-shadow]'} ${className}`}
       style={{ padding: pad, zIndex: z, transform: `translate(${offset.x}px, ${offset.y}px) rotate(${turn}deg) scale(${dragging ? 1.02 : 1})`, ...style }}>
       {children}
     </div>
@@ -171,7 +171,6 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
   const [straight, setStraight] = useState(false)
   const [reset, setReset] = useState(0)
   const [toast, setToast] = useState(false)
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
   const dialog = useRef<HTMLDialogElement>(null)
   const h = HUES[hue]
   const t = TYPE[type]
@@ -196,135 +195,104 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
 
   return (
     <div className="relative overflow-x-clip">
-      {/* The stage: on wide screens the pieces are layered over and around the 404; narrower, they sit in a grid below it. */}
-      <div className="relative grid gap-6 md:grid-cols-2 lg:block lg:h-[70rem]">
-        {/* Shapes behind the digits, sized by the type step. */}
-        <div aria-hidden className="hidden lg:block">
-          {shapes.map((r, i) => (
-            <span key={r} className="absolute block motion-safe:transition-all" style={{
-              width: `calc(${t.size} * ${i % 2 ? 2.5 : 3.5})`, height: `calc(${t.size} * ${i % 2 ? 2.5 : 3.5})`, borderRadius: r,
-              background: i % 2 ? v(h.soft) : v(h.strong), opacity: i % 2 ? 1 : 0.9,
-              left: ['12%', '74%', '60%', '24%'][i], top: ['50%', '54%', '12%', '10%'][i], transform: `rotate(${(i - 1.5) * 14}deg)`,
-            }} />
-          ))}
+      {/*
+        Three columns on wide screens: pieces down each side, and the 404 with the message in the middle, so the message
+        sits near the fold. Narrower, the 404 and the message come first and the pieces follow in a grid. The side columns
+        use `contents` below xl so their pieces join that grid.
+      */}
+      <div className="relative grid gap-6 md:grid-cols-2 xl:grid-cols-[21rem_minmax(0,1fr)_21rem] xl:gap-x-10 xl:items-start">
+
+        <div className="relative md:col-span-2 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:pt-20 [--nf-digit:clamp(7.7rem,26.4vw,22rem)] xl:[--nf-digit:min(18vw,22rem)]">
+          {/* Shapes behind the digits (anchored to them, so never under the message), sized by the type step. */}
+          <div aria-hidden className="hidden xl:block absolute inset-x-0 top-20" style={{ height: `calc(${DIGIT.ink} * var(--nf-digit))` }}>
+            {shapes.map((r, i) => (
+              <span key={r} className="absolute block motion-safe:transition-all" style={{
+                width: `calc(${t.size} * ${i % 2 ? 2.5 : 3.5})`, height: `calc(${t.size} * ${i % 2 ? 2.5 : 3.5})`, borderRadius: r,
+                background: i % 2 ? v(h.soft) : v(h.strong), opacity: i % 2 ? 1 : 0.9,
+                left: ['-4%', '84%', '66%', '-2%'][i], top: ['-8%', '52%', '-10%', '42%'][i], transform: `rotate(${(i - 1.5) * 14}deg)`,
+              }} />
+            ))}
+          </div>
+          {/* The 404: two 4s and a ring, each boxed to the 4's ink so all three are level. The ring's stroke follows the spacing step. */}
+          <h1 className="m-0 flex items-center justify-center select-none relative z-10" style={{ gap: 'clamp(0.25rem, 1.5vw, 1.25rem)' }} aria-label="404: page not found">
+            {digit(v(h.strong))}
+            <span aria-hidden className="relative block shrink-0 rounded-radius-full motion-safe:transition-all" style={{ fontSize: DIGIT.size, height: `${DIGIT.ink}em`, width: '0.56em', background: v(h.soft), border: `min(calc(${gap} + var(--space-2)), 4vw) solid ${v(h.ink)}` }}>
+              <span className="absolute inset-0 flex items-center justify-center font-heading font-bold" style={{ fontSize: `min(${t.size}, 7vw)`, color: v(h.ink) }}>Aa</span>
+            </span>
+            {digit('var(--color-on-surface)')}
+          </h1>
+
+              <p className="text-heading-md font-heading text-on-surface text-center m-0 mt-8 xl:mt-12">This page isn’t here.</p>
+        <p className="text-body text-on-surface-muted text-center m-0 mt-2 mx-auto max-w-reading-width">The link may be old, or the address mistyped. While you’re here, the pieces on this page are live: pick a swatch, a type size, or a spacing step, and the page follows. On a wide screen, drag them around.</p>
+        <div className="flex flex-wrap justify-center gap-3 mt-6">
+          <Link href="/" className={`inline-flex items-center h-control-height px-4 rounded-radius-md bg-primary text-on-primary text-label shadow-control hover:bg-primary-hover ${focusRing}`}>Go to the home page</Link>
+          <Link href="/start" className={`inline-flex items-center h-control-height px-4 rounded-radius-md text-label text-on-surface border border-border-strong hover:bg-surface-hover ${focusRing}`}>Start a design system</Link>
+        </div>
         </div>
 
-        {/* The 404: two 4s and a ring, each boxed to the 4's ink so all three are level. The ring's stroke follows the spacing step. */}
-        <h1 className="m-0 flex items-center justify-center select-none md:col-span-2 lg:absolute lg:inset-x-0 lg:top-[17.5rem] lg:z-10" style={{ gap: 'clamp(0.25rem, 1.5vw, 1.25rem)' }} aria-label="404: page not found">
-          {digit(v(h.strong))}
-          <span aria-hidden className="relative block shrink-0 rounded-radius-full motion-safe:transition-all" style={{ fontSize: DIGIT.size, height: `${DIGIT.ink}em`, width: '0.56em', background: v(h.soft), border: `min(calc(${gap} + var(--space-2)), 4vw) solid ${v(h.ink)}` }}>
-            <span className="absolute inset-0 flex items-center justify-center font-heading font-bold" style={{ fontSize: `min(${t.size}, 7vw)`, color: v(h.ink) }}>Aa</span>
-          </span>
-          {digit('var(--color-on-surface)')}
-        </h1>
+        <div className="contents xl:flex xl:flex-col xl:gap-4 xl:col-start-1 xl:row-start-1">
+          <Piece {...piece} label="Swatches" tilt={-2} className="xl:z-20">
+            <Label gap={gap}><span>Swatches</span><span>{h.label}</span></Label>
+            <div role="radiogroup" aria-label="Swatch" className="grid" style={{ gap, gridTemplateColumns: `repeat(${s.cols}, minmax(0, 1fr))` }}>
+              {(Object.keys(HUES) as Hue[]).map(k => (
+                <button key={k} type="button" role="radio" aria-checked={k === hue} aria-label={HUES[k].label} onClick={() => setHue(k)}
+                  className={`group text-left rounded-radius-md overflow-hidden bg-surface-raised ring-1 ring-border motion-safe:transition-transform hover:-translate-y-0.5 aria-checked:ring-2 aria-checked:ring-on-surface ${focusRing}`}>
+                  <span className="block aspect-[4/3]" style={{ background: v(HUES[k].strong) }} />
+                  <span className="block px-2 py-1.5">
+                    <span className="block text-label text-on-surface leading-tight">{HUES[k].label}</span>
+                    <span className="block font-mono text-caption text-on-surface-muted">{hex[HUES[k].strong] || ' '}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </Piece>
+          <Piece {...piece} label="Type size" tilt={-1.5} className="xl:z-20 xl:ml-8 xl:-mr-10">
+            <Label gap={gap}><span>Type size</span><span className="font-mono">{t.role} · {t.px}px</span></Label>
+            <Segmented label="Type size" value={type} onChange={setType} options={(Object.keys(TYPE) as TypeStep[]).map(k => ({ value: k, label: TYPE[k].label }))} />
+            <p aria-hidden className="font-heading font-bold m-0 leading-tight motion-safe:transition-all" style={{ fontSize: t.size, color: v(h.ink), marginTop: gap }}>Sphinx of black quartz, judge my vow.</p>
+          </Piece>
+        </div>
 
-        <Piece {...piece} label="Swatches" tilt={-2} className="lg:absolute lg:left-0 lg:top-0 lg:w-[21rem] lg:z-20">
-          <Label gap={gap}><span>Swatches</span><span>{h.label}</span></Label>
-          <div role="radiogroup" aria-label="Swatch" className="grid" style={{ gap, gridTemplateColumns: `repeat(${s.cols}, minmax(0, 1fr))` }}>
-            {(Object.keys(HUES) as Hue[]).map(k => (
-              <button key={k} type="button" role="radio" aria-checked={k === hue} aria-label={HUES[k].label} onClick={() => setHue(k)}
-                className={`group text-left rounded-radius-md overflow-hidden bg-surface-raised ring-1 ring-border motion-safe:transition-transform hover:-translate-y-0.5 aria-checked:ring-2 aria-checked:ring-on-surface ${focusRing}`}>
-                <span className="block aspect-[4/3]" style={{ background: v(HUES[k].strong) }} />
-                <span className="block px-2 py-1.5">
-                  <span className="block text-label text-on-surface leading-tight">{HUES[k].label}</span>
-                  <span className="block font-mono text-caption text-on-surface-muted">{hex[HUES[k].strong] || ' '}</span>
+        <div className="contents xl:flex xl:flex-col xl:gap-4 xl:col-start-3 xl:row-start-1">
+          <Piece {...piece} label="Spacing" tilt={2} className="xl:z-20 xl:ml-4">
+            <Label gap={gap}><span>Spacing</span><span className="font-mono">space-{space} · {s.px}px</span></Label>
+            <Segmented label="Spacing" value={space} onChange={setSpace} options={(Object.keys(SPACE) as SpaceStep[]).map(k => ({ value: k, label: String(SPACE[k].px) }))} />
+            <div aria-hidden className="flex flex-col" style={{ gap, marginTop: gap }}>
+              {[0.35, 0.65, 1].map(f => <span key={f} className="block h-3 rounded-radius-full motion-safe:transition-all" style={{ width: `${f * 100}%`, background: f === 1 ? v(h.strong) : v(h.soft) }} />)}
+            </div>
+          </Piece>
+          <Piece {...piece} label="Buttons" tilt={-2} className="xl:z-20 xl:-ml-6 xl:mr-4">
+            <Label gap={gap}><span>Buttons</span></Label>
+            <div className="flex flex-wrap" style={{ gap }}>
+              <button type="button" onClick={e => burst(e, v(h.strong))}
+                className={`relative inline-flex items-center h-control-height px-4 rounded-radius-md text-label shadow-control motion-safe:transition-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 ${focusRing}`}
+                style={{ background: v(h.ink), color: v(h.soft) }}>Press me</button>
+              <button type="button" onClick={() => dialog.current?.showModal()}
+                className={`inline-flex items-center h-control-height px-4 rounded-radius-md text-label border-2 motion-safe:transition-colors hover:bg-[var(--hover)] active:scale-95 ${focusRing}`}
+                style={{ borderColor: v(h.ink), color: v(h.ink), '--hover': v(h.soft) } as CSSProperties}>Open a modal</button>
+              <button type="button" onClick={() => setToast(true)}
+                className={`inline-flex items-center h-control-height px-3 rounded-radius-md text-label underline decoration-2 underline-offset-4 decoration-transparent hover:decoration-current motion-safe:transition-colors active:scale-95 ${focusRing}`}
+                style={{ color: v(h.ink) }}>Show a toast</button>
+            </div>
+            <div className="flex items-center justify-between border-t border-border" style={{ marginTop: gap, paddingTop: gap, gap }}>
+              <button type="button" role="switch" aria-checked={straight} onClick={() => setStraight(x => !x)} className={`inline-flex items-center gap-2 text-label text-on-surface rounded-radius-md ${focusRing}`}>
+                <span className="relative inline-block w-9 h-5 rounded-radius-full motion-safe:transition-colors" style={{ background: straight ? v(h.ink) : 'var(--color-border-strong)' }}>
+                  <span className="absolute top-0.5 left-0.5 size-4 rounded-radius-full bg-surface-raised shadow-control motion-safe:transition-transform" style={{ transform: straight ? 'translateX(1rem)' : 'none' }} />
                 </span>
+                Straighten
               </button>
-            ))}
-          </div>
-        </Piece>
-
-        <Piece {...piece} label="Spacing" tilt={2} className="lg:absolute lg:right-0 lg:top-8 lg:w-72 lg:z-20">
-          <Label gap={gap}><span>Spacing</span><span className="font-mono">space-{space} · {s.px}px</span></Label>
-          <Segmented label="Spacing" value={space} onChange={setSpace} options={(Object.keys(SPACE) as SpaceStep[]).map(k => ({ value: k, label: String(SPACE[k].px) }))} />
-          <div aria-hidden className="flex flex-col" style={{ gap, marginTop: gap }}>
-            {[0.35, 0.65, 1].map(f => <span key={f} className="block h-3 rounded-radius-full motion-safe:transition-all" style={{ width: `${f * 100}%`, background: f === 1 ? v(h.strong) : v(h.soft) }} />)}
-          </div>
-        </Piece>
-
-        <Piece {...piece} label="Icons" tilt={-3} className="lg:absolute lg:left-[38%] lg:top-4 lg:z-20">
-          <Label gap={gap}><span>Icons</span><span>{t.icon}px</span></Label>
-          <div aria-hidden className="grid grid-cols-4" style={{ gap }}>
-            {[Palette, Type, Ruler, Contrast, Moon, Shapes, Layers, Component].map((I, i) => (
-              <span key={i} className="grid place-items-center rounded-radius-md motion-safe:transition-all" style={{ background: v(h.soft), color: v(h.ink), width: t.icon + 16, height: t.icon + 16 }}>
-                <I size={t.icon} strokeWidth={1.75} />
-              </span>
-            ))}
-          </div>
-        </Piece>
-
-        <Piece {...piece} label="Type size" tilt={-1.5} className="lg:absolute lg:left-[1%] lg:top-[37rem] lg:w-[22rem] lg:z-20">
-          <Label gap={gap}><span>Type size</span><span className="font-mono">{t.role} · {t.px}px</span></Label>
-          <Segmented label="Type size" value={type} onChange={setType} options={(Object.keys(TYPE) as TypeStep[]).map(k => ({ value: k, label: TYPE[k].label }))} />
-          <p aria-hidden className="font-heading font-bold m-0 leading-tight motion-safe:transition-all" style={{ fontSize: t.size, color: v(h.ink), marginTop: gap }}>Sphinx of black quartz, judge my vow.</p>
-        </Piece>
-
-        <Piece {...piece} label="Contrast" tilt={2.5} className="lg:absolute lg:left-[35%] lg:top-[39rem] lg:w-[23rem] lg:z-30">
-          <Label gap={gap}><span>Contrast</span><span>{standard}</span></Label>
-          <div className="grid grid-cols-2 rounded-radius-md overflow-hidden ring-1 ring-border">
-            <ContrastSide mode="light" hue={hue} type={type} required={required} gap={gap} />
-            <ContrastSide mode="dark" hue={hue} type={type} required={required} gap={gap} />
-          </div>
-          <p className="font-mono text-caption text-on-surface-muted m-0 break-words" style={{ marginTop: 'var(--space-2)' }}>{h.ink} on {h.soft}</p>
-        </Piece>
-
-        <Piece {...piece} label="Buttons" tilt={-2} className="lg:absolute lg:right-[1%] lg:top-[35rem] lg:w-[19rem] lg:z-20">
-          <Label gap={gap}><span>Buttons</span></Label>
-          <div className="flex flex-wrap" style={{ gap }}>
-            <button type="button" onClick={e => burst(e, v(h.strong))}
-              className={`relative inline-flex items-center h-control-height px-4 rounded-radius-md text-label shadow-control motion-safe:transition-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 ${focusRing}`}
-              style={{ background: v(h.ink), color: v(h.soft) }}>Press me</button>
-            <button type="button" onClick={() => dialog.current?.showModal()}
-              className={`inline-flex items-center h-control-height px-4 rounded-radius-md text-label border-2 motion-safe:transition-colors hover:bg-[var(--hover)] active:scale-95 ${focusRing}`}
-              style={{ borderColor: v(h.ink), color: v(h.ink), '--hover': v(h.soft) } as CSSProperties}>Open a modal</button>
-            <button type="button" onClick={() => setToast(true)}
-              className={`inline-flex items-center h-control-height px-3 rounded-radius-md text-label underline decoration-2 underline-offset-4 decoration-transparent hover:decoration-current motion-safe:transition-colors active:scale-95 ${focusRing}`}
-              style={{ color: v(h.ink) }}>Show a toast</button>
-          </div>
-          <div className="flex items-center justify-between border-t border-border" style={{ marginTop: gap, paddingTop: gap, gap }}>
-            <button type="button" role="switch" aria-checked={straight} onClick={() => setStraight(x => !x)} className={`inline-flex items-center gap-2 text-label text-on-surface rounded-radius-md ${focusRing}`}>
-              <span className="relative inline-block w-9 h-5 rounded-radius-full motion-safe:transition-colors" style={{ background: straight ? v(h.ink) : 'var(--color-border-strong)' }}>
-                <span className="absolute top-0.5 left-0.5 size-4 rounded-radius-full bg-surface-raised shadow-control motion-safe:transition-transform" style={{ transform: straight ? 'translateX(1rem)' : 'none' }} />
-              </span>
-              Straighten
-            </button>
-            <button type="button" onClick={() => { setReset(n => n + 1); setStraight(false) }} className={`text-label text-on-surface-muted hover:text-on-surface rounded-radius-md px-1 ${focusRing}`}>Tidy up</button>
-          </div>
-        </Piece>
-
-        <Piece {...piece} label="Messages" tilt={1.5} className="lg:absolute lg:left-[8%] lg:top-[57rem] lg:w-[22rem] lg:z-20">
-          <Label gap={gap}><span>Messages</span></Label>
-          <div className="flex flex-col" style={{ gap }}>
-            {[
-              { I: Info, bg: 'info-container', fg: 'on-info-container', text: 'The link may be old, or the address mistyped.' },
-              { I: TriangleAlert, bg: 'warning-container', fg: 'on-warning-container', text: 'There’s no page at this address.' },
-              { I: CircleCheck, bg: 'success-container', fg: 'on-success-container', text: 'You found the 404. That part works.' },
-            ].map(({ I, bg, fg, text }) => (
-              <p key={bg} className="m-0 flex items-start gap-2 rounded-radius-md px-3 py-2 text-body-sm" style={{ background: v(bg), color: v(fg) }}>
-                <I size={16} aria-hidden className="shrink-0 mt-0.5" />{text}
-              </p>
-            ))}
-          </div>
-        </Piece>
-
-        <Piece {...piece} label="Checklist" tilt={-2.5} className="lg:absolute lg:right-[8%] lg:top-[55rem] lg:w-72 lg:z-20">
-          <Label gap={gap}><span>Next steps</span><span>{Object.values(checked).filter(Boolean).length} of 3</span></Label>
-          <div className="flex flex-col" style={{ gap }}>
-            {['Check the address', 'Try the home page', 'Start a design system'].map(item => (
-              <label key={item} className="flex items-center gap-2 text-body text-on-surface cursor-pointer">
-                <input type="checkbox" checked={!!checked[item]} onChange={e => setChecked(c => ({ ...c, [item]: e.target.checked }))} className="size-4" style={{ accentColor: v(h.ink) }} />
-                <span className={checked[item] ? 'line-through text-on-surface-muted' : ''}>{item}</span>
-              </label>
-            ))}
-          </div>
-        </Piece>
-      </div>
-
-      <p className="text-heading-md font-heading text-on-surface text-center m-0 mt-section-gap">This page isn’t here.</p>
-      <p className="text-body text-on-surface-muted text-center m-0 mt-2 mx-auto max-w-reading-width">The link may be old, or the address mistyped. While you’re here, the pieces above are live: pick a swatch, a type size, or a spacing step, and the page follows. On a wide screen, drag them around.</p>
-      <div className="flex flex-wrap justify-center gap-3 mt-6">
-        <Link href="/" className={`inline-flex items-center h-control-height px-4 rounded-radius-md bg-primary text-on-primary text-label shadow-control hover:bg-primary-hover ${focusRing}`}>Go to the home page</Link>
-        <Link href="/start" className={`inline-flex items-center h-control-height px-4 rounded-radius-md text-label text-on-surface border border-border-strong hover:bg-surface-hover ${focusRing}`}>Start a design system</Link>
+              <button type="button" onClick={() => { setReset(n => n + 1); setStraight(false) }} className={`text-label text-on-surface-muted hover:text-on-surface rounded-radius-md px-1 ${focusRing}`}>Tidy up</button>
+            </div>
+          </Piece>
+          <Piece {...piece} label="Contrast" tilt={2.5} className="xl:z-30 xl:-ml-24 xl:w-[23rem]">
+            <Label gap={gap}><span>Contrast</span><span>{standard}</span></Label>
+            <div className="grid grid-cols-2 rounded-radius-md overflow-hidden ring-1 ring-border">
+              <ContrastSide mode="light" hue={hue} type={type} required={required} gap={gap} />
+              <ContrastSide mode="dark" hue={hue} type={type} required={required} gap={gap} />
+            </div>
+            <p className="font-mono text-caption text-on-surface-muted m-0 break-words" style={{ marginTop: 'var(--space-2)' }}>{h.ink} on {h.soft}</p>
+          </Piece>
+        </div>
       </div>
 
       <dialog ref={dialog} aria-labelledby="nf-modal-title" className="rounded-radius-lg bg-surface-overlay text-on-surface shadow-overlay p-panel-padding max-w-sm w-[calc(100%-2.5rem)] backdrop:bg-surface-inverse backdrop:opacity-60">
