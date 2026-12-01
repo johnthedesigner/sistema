@@ -5,10 +5,7 @@ import { TypeScaleCalculator } from '@/components/type-scale/TypeScaleCalculator
 import { ToolPage } from '@/components/tools/ToolPage'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = pageMetadata('/tools/type-scale', {
-  title: 'Type scale calculator',
-  description: 'How Sistema builds a type scale from a base size and a ratio, with roles placed on steps and checked against your standard, with a demonstration you can try.'
-})
+export const metadata: Metadata = pageMetadata('/tools/type-scale')
 
 export default function TypeScalePage() {
   return (

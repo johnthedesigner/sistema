@@ -7,10 +7,7 @@ import { SOURCE_KINDS } from '@/lib/content/schema'
 import { DocPage, DocSection } from '@/components/site/DocPage'
 import { CountLabel } from '@/components/site/icons'
 
-export const metadata: Metadata = pageMetadata('/sources', {
-  title: 'Sources',
-  description: 'The design systems, standards, research, and agent skills Sistema draws on, how each is licensed, and which guides use it.'
-})
+export const metadata: Metadata = pageMetadata('/sources')
 
 export default function SourcesPage() {
   const c = catalog()

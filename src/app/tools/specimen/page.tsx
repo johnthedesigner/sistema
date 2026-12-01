@@ -6,10 +6,7 @@ import { ToolPage } from '@/components/tools/ToolPage'
 import { swatches } from '@/lib/tools/swatches'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = pageMetadata('/tools/specimen', {
-  title: 'Specimen',
-  description: 'How Sistema shows visual choices on a whole product screen, one choice at a time, with a demonstration you can try.'
-})
+export const metadata: Metadata = pageMetadata('/tools/specimen')
 
 export default function SpecimenPage() {
   return (

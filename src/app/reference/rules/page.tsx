@@ -7,10 +7,7 @@ import { Chip, Inline } from '@/components/site/ui'
 import { DocPage, DocSection } from '@/components/site/DocPage'
 import { CountLabel, TOPIC_ICONS } from '@/components/site/icons'
 
-export const metadata: Metadata = pageMetadata('/reference/rules', {
-  title: 'Rules',
-  description: 'The checkable requirements Sistema plays apply, with values for each accessibility standard.'
-})
+export const metadata: Metadata = pageMetadata('/reference/rules')
 
 export default function RulesPage() {
   const c = catalog()

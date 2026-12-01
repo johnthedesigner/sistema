@@ -5,10 +5,7 @@ import { catalog } from '@/lib/content/site'
 import { AgentNote, Container, LinkList, LinkListItem, PageHeader } from '@/components/site/ui'
 import { CountLabel, KindLabel } from '@/components/site/icons'
 
-export const metadata: Metadata = pageMetadata('/reference', {
-  title: 'Reference',
-  description: "Sistema's opinions, rules, workflows, file formats, tools, and sources, for looking things up."
-})
+export const metadata: Metadata = pageMetadata('/reference')
 
 export default function ReferencePage() {
   const c = catalog()

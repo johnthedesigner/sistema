@@ -6,10 +6,7 @@ import { FigmaExporter } from '@/components/tools/FigmaExporter'
 import { siteTokenFiles } from '@/lib/tools/example-tokens'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = pageMetadata('/tools/figma', {
-  title: 'Figma export',
-  description: 'How Sistema sends a project’s tokens to Figma as variables, with roles linked to primitives and each theme as a mode, and a demonstration you can try.'
-})
+export const metadata: Metadata = pageMetadata('/tools/figma')
 
 export default function FigmaPage() {
   return (

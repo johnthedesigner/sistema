@@ -4,10 +4,7 @@ import { PromptBox } from '@/components/site/PromptBox'
 import { EntryHeader, EntryLead, Section, listClass } from '@/components/site/EntryPage'
 import { promptOptions } from '@/lib/content/prompts'
 
-export const metadata: Metadata = pageMetadata('/audit', {
-  title: 'Audit what you have',
-  description: 'For a product that already has a look, a theme, or a design system: see what’s consistent, what fails, and what’s missing, before anything changes.'
-})
+export const metadata: Metadata = pageMetadata('/audit')
 
 export default function AuditPage() {
   const audit = promptOptions().suggestions.find(o => o.id === 'workflow.audit')!

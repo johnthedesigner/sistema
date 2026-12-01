@@ -5,7 +5,7 @@ import { SiteFooter } from '@/components/layout/Footer'
 import { Analytics } from '@vercel/analytics/next'
 import { PostHogProvider } from '@/components/providers/PostHogProvider'
 import { SITE_URL } from '@/lib/site-url'
-import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/metadata'
+import { SHARE_SIZE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareImagePath } from '@/lib/metadata'
 import { THEME_SCRIPT } from '@/lib/theme'
 import '../styles/globals.css'
 
@@ -37,8 +37,8 @@ export const metadata: Metadata = {
     template: '%s — Sistema',
   },
   description: SITE_DESCRIPTION,
-  openGraph: { type: 'website', siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, images: [SHARE_IMAGE] },
-  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [SHARE_IMAGE.url] },
+  openGraph: { type: 'website', siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, images: [{ url: shareImagePath('/'), ...SHARE_SIZE, alt: SITE_TITLE }] },
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [shareImagePath('/')] },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '48x48' },

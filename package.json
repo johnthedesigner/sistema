@@ -17,8 +17,6 @@
     "palettes": "npx tsx tools/generate-palette-library.ts",
     "tokens": "node style-dictionary.config.mjs && tsx tools/export-figma.ts",
     "favicons": "node tools/generate-favicons.mjs",
-    "og": "node tools/screenshot-og.mjs",
-    "build:og": "next build && node tools/screenshot-og.mjs",
     "smoke": "bash tools/smoke.sh"
   },
   "dependencies": {
@@ -40,6 +38,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
     "@types/culori": "^4.0.1",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22",
@@ -48,6 +48,7 @@
     "autoprefixer": "^10",
     "eslint": "^9",
     "eslint-config-next": "^15.3.2",
+    "lucide-static": "^1.16.0",
     "playwright": "^1.60.0",
     "postcss": "^8",
     "sharp": "^0.33.5",

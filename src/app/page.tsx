@@ -8,11 +8,7 @@ import { BookMarked, BookOpen, Compass, Play, Wrench, type LucideIcon } from 'lu
 import { AgentNote, ArrowRight } from '@/components/site/ui'
 import { catalog } from '@/lib/content/site'
 
-export const metadata: Metadata = pageMetadata('/', {
-  title: 'Sistema: solid foundations for design and code',
-  description: 'Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage, grounded in principles from established design systems, standards, and research.',
-  absoluteTitle: true,
-})
+export const metadata: Metadata = pageMetadata('/')
 
 const STAGES = [
   ['It learns your project', 'It reads what’s there and asks only what’s missing.'],

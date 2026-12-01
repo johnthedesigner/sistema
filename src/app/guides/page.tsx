@@ -5,10 +5,7 @@ import { AgentNote, Container, LinkList, LinkListItem, PageHeader } from '@/comp
 import { CountLabel, IconBadge, TOPIC_ICONS } from '@/components/site/icons'
 import { catalog } from '@/lib/content/site'
 
-export const metadata: Metadata = pageMetadata('/guides', {
-  title: 'Guides',
-  description: "Sistema's take on each foundation of a design system, with the reasons behind it."
-})
+export const metadata: Metadata = pageMetadata('/guides')
 
 export default function GuidesPage() {
   const topics = activeTopics('guides')

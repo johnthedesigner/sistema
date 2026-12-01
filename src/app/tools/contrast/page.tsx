@@ -7,10 +7,7 @@ import { contrastTable } from '@/lib/tools/contrast'
 import { swatches } from '@/lib/tools/swatches'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = pageMetadata('/tools/contrast', {
-  title: 'Contrast checker',
-  description: 'How Sistema checks every color pair against your accessibility standard, with a demonstration you can try.'
-})
+export const metadata: Metadata = pageMetadata('/tools/contrast')
 
 export default function ContrastPage() {
   return (

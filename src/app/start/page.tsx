@@ -5,10 +5,7 @@ import { EntryHeader, EntryLead, Section, listClass } from '@/components/site/En
 import { SequenceOutline } from '@/components/site/WorkflowOutline'
 import { promptOptions } from '@/lib/content/prompts'
 
-export const metadata: Metadata = pageMetadata('/start', {
-  title: 'Start a design system',
-  description: 'Your agent reads your project, shows you options, and builds checked foundations, stopping for your approval.'
-})
+export const metadata: Metadata = pageMetadata('/start')
 
 export default function StartPage() {
   const start = promptOptions().suggestions.find(o => o.id === 'workflow.start')!

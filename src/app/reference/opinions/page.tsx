@@ -8,10 +8,7 @@ import { Inline } from '@/components/site/ui'
 import { DocPage, DocSection } from '@/components/site/DocPage'
 import { CountLabel } from '@/components/site/icons'
 
-export const metadata: Metadata = pageMetadata('/reference/opinions', {
-  title: 'Opinions',
-  description: 'The defaults Sistema holds about process, structure, and the quality floor, with reasons and when to choose otherwise.'
-})
+export const metadata: Metadata = pageMetadata('/reference/opinions')
 
 export default function OpinionsPage() {
   const { opinions } = catalog()

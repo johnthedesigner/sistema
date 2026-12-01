@@ -10,10 +10,7 @@ import { swatches } from '@/lib/tools/swatches'
 import type { PaletteResult } from '@/lib/palette-format'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = pageMetadata('/tools/palette', {
-  title: 'Palette generator',
-  description: 'How Sistema turns a seed color into a 19-stop ramp where each stop number means the same contrast in every hue, with a demonstration and a prepared library.'
-})
+export const metadata: Metadata = pageMetadata('/tools/palette')
 
 function loadLibrary(): Record<string, PaletteResult> {
   return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'palettes', 'library.json'), 'utf-8'))

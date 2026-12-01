@@ -5,10 +5,7 @@ import { activeTopics, catalog, playHref, TOPIC_LABELS, orderedWorkflows, workfl
 import { AgentNote, Container, LinkList, LinkListItem, MilestoneChip, PageHeader } from '@/components/site/ui'
 import { CountLabel, IconBadge, KIND_ICONS, TOPIC_ICONS } from '@/components/site/icons'
 
-export const metadata: Metadata = pageMetadata('/plays', {
-  title: 'Plays',
-  description: 'Every step Sistema can run, grouped by topic. Most of the time you run them through a workflow.'
-})
+export const metadata: Metadata = pageMetadata('/plays')
 
 export default function PlaysPage() {
   const { plays } = catalog()

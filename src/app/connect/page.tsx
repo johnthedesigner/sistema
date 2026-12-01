@@ -6,10 +6,7 @@ import { SITE_URL } from '@/lib/site-url'
 import { loadCatalog } from '@/lib/content/load'
 import { skillName } from '@/lib/content/render-skill'
 
-export const metadata: Metadata = pageMetadata('/connect', {
-  title: 'Connect the MCP server',
-  description: 'Use Sistema as an MCP server: the same workflows, guides, and tools as the prompts, in clients that support MCP.'
-})
+export const metadata: Metadata = pageMetadata('/connect')
 
 export default function ConnectPage() {
   const ORDER = ['workflow.start', 'workflow.patterns', 'workflow.update']
