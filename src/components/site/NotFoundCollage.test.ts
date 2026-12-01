@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import { scatter, type Box } from './NotFoundCollage'
+
+/** A repeatable random sequence, so failures can be reproduced. */
+function seeded(seed: number) {
+  return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+}
+
+const area = { w: 1280, h: 740 }
+// At 1280 by 800: the message block (28rem plus its margin) and the pieces at their wide-screen sizes.
+const keepOut = { x: 392, y: 220, w: 496, h: 300 }
+const boxes: Box[] = [
+  { id: 'swatches', w: 348, h: 310, layer: 'front' },
+  { id: 'type', w: 364, h: 280, layer: 'front' },
+  { id: 'spacing', w: 300, h: 180, layer: 'front' },
+  { id: 'buttons', w: 316, h: 200, layer: 'front' },
+  { id: 'contrast', w: 364, h: 250, layer: 'front' },
+  { id: 'digit-1', w: 140, h: 155, layer: 'front' },
+  { id: 'digit-2', w: 146, h: 155, layer: 'front' },
+  { id: 'digit-3', w: 140, h: 155, layer: 'front' },
+  { id: 'shape-0', w: 140, h: 140, layer: 'back' },
+  { id: 'shape-1', w: 100, h: 100, layer: 'back' },
+]
+const hits = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
+describe('scatter (the 404 collage)', () => {
+  it('places every box inside the area and none over the message', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const out = scatter(area, keepOut, boxes, seeded(seed))
+      for (const b of boxes) {
+        const r = { ...out[b.id], w: b.w, h: b.h }
+        expect(r.x).toBeGreaterThanOrEqual(0)
+        expect(r.y).toBeGreaterThanOrEqual(0)
+        expect(r.x + r.w).toBeLessThanOrEqual(area.w)
+        expect(r.y + r.h).toBeLessThanOrEqual(area.h)
+        expect(hits(r, keepOut), `${b.id} with seed ${seed}`).toBe(false)
+      }
+    }
+  })
+
+  it('keeps the digits reading 4, 0, 4 from left to right', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const out = scatter(area, keepOut, boxes, seeded(seed))
+      expect(out['digit-1'].x).toBeLessThanOrEqual(out['digit-2'].x)
+      expect(out['digit-2'].x).toBeLessThanOrEqual(out['digit-3'].x)
+    }
+  })
+
+  it('arranges differently each time', () => {
+    const a = scatter(area, keepOut, boxes, seeded(1))
+    const b = scatter(area, keepOut, boxes, seeded(2))
+    expect(a.swatches).not.toEqual(b.swatches)
+  })
+})
