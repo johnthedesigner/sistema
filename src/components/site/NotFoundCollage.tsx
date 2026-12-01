@@ -484,7 +484,10 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
         ))}
       </div>
 
-      <dialog ref={dialog} aria-labelledby="nf-modal-title" className="rounded-radius-lg bg-surface-overlay text-on-surface shadow-overlay p-panel-padding max-w-sm w-[calc(100%-2.5rem)] backdrop:bg-surface-inverse backdrop:opacity-60">
+      {/* A click on the scrim lands on the dialog itself (the padding is on the inner box), so it closes the modal. */}
+      <dialog ref={dialog} aria-labelledby="nf-modal-title" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close() }}
+        className="rounded-radius-lg bg-surface-overlay text-on-surface shadow-overlay p-0 max-w-sm w-[calc(100%-2.5rem)] backdrop:bg-surface-inverse backdrop:opacity-60">
+        <div className="p-panel-padding">
         <div className="flex items-start justify-between gap-4">
           <h2 id="nf-modal-title" className="font-heading text-heading-sm m-0">A modal, at least</h2>
           <button type="button" aria-label="Close" onClick={() => dialog.current?.close()} className={`rounded-radius-md p-1 text-on-surface-muted hover:bg-surface-hover ${focusRing}`}><X size={18} aria-hidden /></button>
@@ -493,6 +496,7 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
         <div className="flex flex-wrap justify-end gap-2 mt-5">
           <button type="button" onClick={() => dialog.current?.close()} className={`inline-flex items-center h-control-height px-4 rounded-radius-md text-label text-on-surface border border-border-strong hover:bg-surface-hover ${focusRing}`}>Stay here</button>
           <Link href="/" className={`inline-flex items-center h-control-height px-4 rounded-radius-md bg-primary text-on-primary text-label shadow-control hover:bg-primary-hover ${focusRing}`}>Go home</Link>
+        </div>
         </div>
       </dialog>
 
