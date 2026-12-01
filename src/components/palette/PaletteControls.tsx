@@ -12,15 +12,15 @@ export type { Format }
 const GRAY_NAMES = ['slate', 'gray', 'zinc', 'neutral', 'stone']
 const CHROMATIC_NAMES = ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose']
 const FORMATS: Array<{ value: Format; label: string }> = [
-  { value: 'css', label: 'CSS variables' },
   { value: 'tailwind', label: 'Tailwind' },
+  { value: 'css', label: 'CSS variables' },
   { value: 'figma', label: 'Figma variables' },
 ]
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 const ROW = 'grid grid-cols-[88px_repeat(19,minmax(2.25rem,1fr))] gap-1 items-center'
 
 export function PaletteControls({ library }: { library: Record<string, PaletteResult> }) {
-  const [format, setFormat] = useState<Format>('css')
+  const [format, setFormat] = useState<Format>('tailwind')
   const [copied, setCopied] = useState<string | null>(null)
 
   function copy(key: string, text: string) {

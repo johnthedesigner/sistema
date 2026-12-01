@@ -29,6 +29,18 @@ export function toTailwind(name: string, palette: PaletteResult): string {
   return `// tailwind.config.js — extend.colors\n${name}: {\n${lines.join('\n')}\n},`
 }
 
+/** Several ramps as one block of CSS custom properties, in the order given. */
+export function toCssGroup(ramps: Array<[string, PaletteResult]>): string {
+  const blocks = ramps.map(([name, p]) => [`  /* ${name} */`, ...STOPS.map(stop => `  --color-${name}-${stop}: ${p.stops[stop].hex};`)].join('\n'))
+  return `:root {\n${blocks.join('\n\n')}\n}`
+}
+
+/** Several ramps as one Tailwind colors object (for theme.extend.colors), in the order given. */
+export function toTailwindGroup(ramps: Array<[string, PaletteResult]>): string {
+  const blocks = ramps.map(([name, p]) => `  ${/^[A-Za-z_$][\w$]*$/.test(name) ? name : `'${name}'`}: {\n${STOPS.map(stop => `    '${stop}': '${p.stops[stop].hex}',`).join('\n')}\n  },`)
+  return `// tailwind.config.js: theme.extend.colors\n{\n${blocks.join('\n')}\n}`
+}
+
 /**
  * Ramps as Figma's Primitives file (`Value.tokens.json`), through the same export as the
  * token pipeline (src/lib/tools/figma.ts), so a Roles collection exported later links to it.
