@@ -1,15 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { ToolPage } from '@/components/tools/ToolPage'
 import { DarkModeMapper } from '@/components/tools/DarkModeMapper'
 import { siteTokenFiles, standardOptions } from '@/lib/tools/example-tokens'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = {
-  title: 'Dark mode mapping',
-  description: 'How Sistema proposes a dark theme from light color roles, with every pair checked in both themes, and a demonstration you can try.',
-  robots: { index: false, follow: false },
-}
+export const metadata: Metadata = pageMetadata('/tools/dark-mode')
 
 export default function DarkModePage() {
   return (

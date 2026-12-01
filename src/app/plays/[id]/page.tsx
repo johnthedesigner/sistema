@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PromptBox } from '@/components/site/PromptBox'
@@ -25,7 +26,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const play = catalog().playById.get((await params).id)
-  return play ? { title: play.title, description: play.description } : {}
+  return play ? pageMetadata(`/plays/${play.id}`, { title: play.title, description: play.description }) : {}
 }
 
 export default async function PlayPage({ params }: { params: Promise<{ id: string }> }) {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { SITE_URL } from '@/lib/site-url'
 import { stateSchemaUrl, TOOL_DOCS } from '@/lib/content/render'
@@ -6,10 +7,7 @@ import type { ToolName } from '@/lib/content/schema'
 import { DocPage, DocSection } from '@/components/site/DocPage'
 import { CountLabel, KIND_ICONS, TOOL_ICONS } from '@/components/site/icons'
 
-export const metadata: Metadata = {
-  title: 'Tool APIs',
-  description: 'How agents call Sistema’s tools, and where the sistema.json schema lives.',
-}
+export const metadata: Metadata = pageMetadata('/reference/tools')
 
 const PAGES: Partial<Record<ToolName, string>> = { palette: '/tools/palette', contrast: '/tools/contrast', type_scale: '/tools/type-scale', specimen: '/tools/specimen', validate: '/tools/validate', dark_mode: '/tools/dark-mode', figma: '/tools/figma' }
 

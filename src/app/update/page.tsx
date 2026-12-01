@@ -1,13 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import { PromptBox } from '@/components/site/PromptBox'
 import { EntryHeader, EntryLead, Section } from '@/components/site/EntryPage'
 import { RoutesOutline } from '@/components/site/WorkflowOutline'
 import { DEFAULT_ROUTE, promptOptions } from '@/lib/content/prompts'
 
-export const metadata: Metadata = {
-  title: 'Update my system',
-  description: 'Day-to-day work on a design system Sistema set up: document it, add a component, page, or theme, check it, and plan what comes next.',
-}
+export const metadata: Metadata = pageMetadata('/update')
 
 export default function UpdatePage() {
   const { suggestions, routes } = promptOptions()

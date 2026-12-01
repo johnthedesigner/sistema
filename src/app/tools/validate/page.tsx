@@ -1,15 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { ToolPage } from '@/components/tools/ToolPage'
 import { TokenValidator } from '@/components/tools/TokenValidator'
 import { siteTokenFiles, standardOptions } from '@/lib/tools/example-tokens'
 import { SITE_URL } from '@/lib/site-url'
 
-export const metadata: Metadata = {
-  title: 'Token validator',
-  description: 'How Sistema checks token files against its rules before they are compiled, with a demonstration you can try on your own files.',
-  robots: { index: false, follow: false },
-}
+export const metadata: Metadata = pageMetadata('/tools/validate')
 
 export default function ValidatePage() {
   return (

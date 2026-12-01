@@ -1,13 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import { activeTopics, guidesForTopic, TOPIC_LABELS } from '@/lib/content/site'
 import { AgentNote, Container, LinkList, LinkListItem, PageHeader } from '@/components/site/ui'
 import { CountLabel, IconBadge, TOPIC_ICONS } from '@/components/site/icons'
 import { catalog } from '@/lib/content/site'
 
-export const metadata: Metadata = {
-  title: 'Guides',
-  description: "Sistema's take on each foundation of a design system, with the reasons behind it.",
-}
+export const metadata: Metadata = pageMetadata('/guides')
 
 export default function GuidesPage() {
   const topics = activeTopics('guides')

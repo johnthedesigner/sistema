@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { catalog, guideHref, playHref, playsForTopic, ruleHref, TOPIC_LABELS } from '@/lib/content/site'
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ topic: string; name: string }> }): Promise<Metadata> {
   const { topic, name } = await params
   const g = catalog().guideById.get(`guide.${topic}.${name}`)
-  return g ? { title: g.title, description: g.description } : {}
+  return g ? pageMetadata(`/guides/${topic}/${name}`, { title: g.title, description: g.description }) : {}
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ topic: string; name: string }> }) {

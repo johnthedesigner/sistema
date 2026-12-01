@@ -1,12 +1,10 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/metadata'
 import { orderedWorkflows, workflowHref, workflowPlayIds } from '@/lib/content/site'
 import { AgentNote, Container, LinkList, LinkListItem, PageHeader } from '@/components/site/ui'
 import { CountLabel } from '@/components/site/icons'
 
-export const metadata: Metadata = {
-  title: 'Workflows',
-  description: 'Workflows run plays in order, with your approval at each stage.',
-}
+export const metadata: Metadata = pageMetadata('/workflows')
 
 export default function WorkflowsPage() {
   // In the order a project meets them, not alphabetical: each one hands off to the next.
