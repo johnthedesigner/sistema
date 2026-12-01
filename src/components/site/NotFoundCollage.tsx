@@ -3,8 +3,8 @@
 /**
  * The 404 page's collage (D52): a big 404 layered with pieces of Sistema's tools and specimens and a few
  * components. Three controls drive the pieces: a swatch set (every color), type sizes, and spacing
- * steps (the space inside each piece and the ring's stroke, never where the pieces sit). On wide screens the pieces
- * can be dragged. Colors are the site's role tokens, sizes the type tokens, steps the spacing tokens.
+ * steps (the space inside each piece, never where the pieces sit). On wide screens the pieces
+ * and the digits can be dragged. Colors are the site's role tokens, sizes the type tokens, steps the spacing tokens.
  */
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
@@ -46,7 +46,7 @@ type SpaceStep = keyof typeof SPACE
 
 /**
  * The heading face's "4": its ink is 0.745em tall and starts 0.163em below the top of a line-height-1 box (measured
- * from Plus Jakarta Sans 800). Boxing each digit to its ink lets the 4s and the ring line up exactly.
+ * from Plus Jakarta Sans 800). Boxing each digit to that lets all three sit level.
  */
 const DIGIT = { size: 'var(--nf-digit)', ink: 0.745, top: 0.163 }
 
@@ -56,10 +56,8 @@ let topLayer = 40
 
 type ContrastRequired = { text?: number; large_text?: number; ui?: number }
 
-/** A raised piece of the collage, turned slightly, with padding that follows the spacing step. */
-function Piece({ children, tilt = 0, className = '', style, pad, reset, straight, label }: {
-  children: ReactNode; tilt?: number; className?: string; style?: CSSProperties; pad: string; reset: number; straight: boolean; label: string
-}) {
+/** Dragging for the collage's free pieces: an offset that follows the pointer, and the top layer while held. Tidy up resets it. */
+function useDrag(reset: number) {
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [z, setZ] = useState<number | undefined>(undefined)
   const [dragging, setDragging] = useState(false)
@@ -67,7 +65,7 @@ function Piece({ children, tilt = 0, className = '', style, pad, reset, straight
 
   useEffect(() => { setOffset({ x: 0, y: 0 }); setZ(undefined) }, [reset])
 
-  function down(e: ReactPointerEvent<HTMLDivElement>) {
+  function down(e: ReactPointerEvent<HTMLElement>) {
     if (e.button !== 0 || !window.matchMedia(DRAG_QUERY).matches) return
     if ((e.target as HTMLElement).closest('button, a, input, label, [role="radio"], [role="switch"]')) return
     start.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y }
@@ -75,19 +73,45 @@ function Piece({ children, tilt = 0, className = '', style, pad, reset, straight
     setZ(++topLayer)
     setDragging(true)
   }
-  function move(e: ReactPointerEvent<HTMLDivElement>) {
+  function move(e: ReactPointerEvent<HTMLElement>) {
     const s = start.current
     if (s) setOffset({ x: s.ox + e.clientX - s.x, y: s.oy + e.clientY - s.y })
   }
   function up() { start.current = null; setDragging(false) }
 
+  return {
+    offset, z, dragging,
+    handlers: { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up },
+    className: `xl:cursor-grab xl:touch-none xl:select-none ${dragging ? 'xl:cursor-grabbing' : ''}`,
+  }
+}
+
+/** A raised piece of the collage, turned slightly, with padding that follows the spacing step. */
+function Piece({ children, tilt = 0, className = '', style, pad, reset, straight, label }: {
+  children: ReactNode; tilt?: number; className?: string; style?: CSSProperties; pad: string; reset: number; straight: boolean; label: string
+}) {
+  const d = useDrag(reset)
   const turn = straight ? 0 : tilt
   return (
-    <div aria-label={label} role="group" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      className={`rounded-radius-lg bg-surface-raised shadow-featured xl:cursor-grab xl:touch-none xl:select-none ${dragging ? 'xl:cursor-grabbing shadow-overlay' : 'motion-safe:transition-[transform,padding,box-shadow]'} ${className}`}
-      style={{ padding: pad, zIndex: z, transform: `translate(${offset.x}px, ${offset.y}px) rotate(${turn}deg) scale(${dragging ? 1.02 : 1})`, ...style }}>
+    <div aria-label={label} role="group" {...d.handlers}
+      className={`rounded-radius-lg bg-surface-raised shadow-featured ${d.className} ${d.dragging ? 'shadow-overlay' : 'motion-safe:transition-[transform,padding,box-shadow]'} ${className}`}
+      style={{ padding: pad, zIndex: d.z, transform: `translate(${d.offset.x}px, ${d.offset.y}px) rotate(${turn}deg) scale(${d.dragging ? 1.02 : 1})`, ...style }}>
       {children}
     </div>
+  )
+}
+
+/**
+ * One digit of the 404, boxed to the 4's ink so the three sit level on one baseline (the 0's overshoot falls just
+ * outside the box, as it does in type). Each is free: it can be dragged like the pieces.
+ */
+function Digit({ char, color, reset }: { char: string; color: string; reset: number }) {
+  const d = useDrag(reset)
+  return (
+    <span aria-hidden {...d.handlers} className={`relative block shrink-0 ${d.className} ${d.dragging ? '' : 'motion-safe:transition-transform'}`}
+      style={{ fontSize: DIGIT.size, height: `${DIGIT.ink}em`, zIndex: d.z ?? 10, transform: `translate(${d.offset.x}px, ${d.offset.y}px) scale(${d.dragging ? 1.03 : 1})` }}>
+      <span className="block font-heading font-extrabold leading-none motion-safe:transition-colors" style={{ color, marginTop: `-${DIGIT.top}em` }}>{char}</span>
+    </span>
   )
 }
 
@@ -187,12 +211,6 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
   }, [toast])
 
   const shapes = ['var(--radius-none)', 'var(--radius-md)', 'var(--radius-xl)', 'var(--radius-full)']
-  const digit = (color: string) => (
-    <span aria-hidden className="block shrink-0" style={{ fontSize: DIGIT.size, height: `${DIGIT.ink}em` }}>
-      <span className="block font-heading font-extrabold leading-none motion-safe:transition-colors" style={{ color, marginTop: `-${DIGIT.top}em` }}>4</span>
-    </span>
-  )
-
   return (
     <div className="relative overflow-x-clip">
       {/*
@@ -213,13 +231,11 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
               }} />
             ))}
           </div>
-          {/* The 404: two 4s and a ring, each boxed to the 4's ink so all three are level. The ring's stroke follows the spacing step. */}
-          <h1 className="m-0 flex items-center justify-center select-none relative z-10" style={{ gap: 'clamp(0.25rem, 1.5vw, 1.25rem)' }} aria-label="404: page not found">
-            {digit(v(h.strong))}
-            <span aria-hidden className="relative block shrink-0 rounded-radius-full motion-safe:transition-all" style={{ fontSize: DIGIT.size, height: `${DIGIT.ink}em`, width: '0.56em', background: v(h.soft), border: `min(calc(${gap} + var(--space-2)), 4vw) solid ${v(h.ink)}` }}>
-              <span className="absolute inset-0 flex items-center justify-center font-heading font-bold" style={{ fontSize: `min(${t.size}, 7vw)`, color: v(h.ink) }}>Aa</span>
-            </span>
-            {digit('var(--color-on-surface)')}
+          {/* The 404: three free digits in the heading face, level on one baseline, in the text color (black in light mode, white in dark). */}
+          <h1 className="m-0 flex items-center justify-center select-none" style={{ gap: 'clamp(0.25rem, 1.5vw, 1.25rem)' }} aria-label="404: page not found">
+            <Digit char="4" color="var(--color-on-surface)" reset={reset} />
+            <Digit char="0" color="var(--color-on-surface)" reset={reset} />
+            <Digit char="4" color="var(--color-on-surface)" reset={reset} />
           </h1>
 
               <p className="text-heading-md font-heading text-on-surface text-center m-0 mt-8 xl:mt-12">This page isn’t here.</p>
