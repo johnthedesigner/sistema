@@ -49,8 +49,8 @@ const BACK_GLYPHS = ['Ab', 'fi', '&', 'Rg', 'fl', 'Qq']
 const BACK_SHAPES = ['var(--radius-none)', 'var(--radius-md)', 'var(--radius-xl)', 'var(--radius-full)']
 /** The cards gather around the message: cost per pixel of distance from it, weighed against overlap in square pixels. */
 const CARD_PULL = 150
-/** The backdrop's grid: each cell this many times an item's size, never smaller than the minimum (in pixels). */
-const BACK_CELL = 2.6
+/** The backdrop's spacing: no two items closer than this many times an item's size, nor than the minimum (in pixels). */
+const BACK_CELL = 2.2
 const BACK_CELL_MIN = 88
 
 /**
@@ -113,29 +113,54 @@ export function scatter(area: { w: number; h: number }, keepOut: Rect, boxes: Bo
 export interface Mark { x: number; y: number; kind: number; tone: number; turn: number }
 
 /**
- * The backdrop texture: one item per cell of an even grid over the whole area, jittered a little, in a random kind
- * (never the same as the neighbor to its left or above) and tone. It's laid out on its own, under the pieces and
- * digits, so it reads as one continuous texture; only the message (`keepOut`) stays clear. `size` is an item's size.
+ * The backdrop texture: Poisson-disk sampling (Bridson's method), so items are random but evenly spread, no two
+ * closer than the spacing and no grid to see. It runs past the area's edges, so items are cut off there and the
+ * texture reads as continuous. Each item takes a random kind unlike its near neighbors, and a random tone and turn.
+ * It's laid out on its own, under the pieces and digits; only the message (`keepOut`) stays clear. `size` is an item's size.
  */
 export function texture(area: { w: number; h: number }, keepOut: Rect, size: number, kinds: number, rand = Math.random): Mark[] {
-  const cell = Math.max(size * BACK_CELL, BACK_CELL_MIN)
-  const cols = Math.floor(area.w / cell), rows = Math.floor(area.h / cell)
-  const ox = (area.w - cols * cell) / 2, oy = (area.h - rows * cell) / 2
-  const room = (cell - size) * 0.4
-  const marks: Mark[] = []
-  const kindAt = new Map<string, number>()
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = ox + (c + 0.5) * cell + (rand() - 0.5) * room
-      const y = oy + (r + 0.5) * cell + (rand() - 0.5) * room
-      const half = size / 2 + 12
-      if (overlap({ x: x - half, y: y - half, w: half * 2, h: half * 2 }, keepOut) > 0) continue
-      let kind = Math.floor(rand() * kinds)
-      for (let k = 0; k < kinds && (kind === kindAt.get(`${r},${c - 1}`) || kind === kindAt.get(`${r - 1},${c}`)); k++) kind = (kind + 1) % kinds
-      kindAt.set(`${r},${c}`, kind)
-      marks.push({ x, y, kind, tone: Math.floor(rand() * 3), turn: rand() * 24 - 12 })
-    }
+  const r = Math.max(size * BACK_CELL, BACK_CELL_MIN)
+  const x0 = -size / 2, y0 = -size / 2, x1 = area.w + size / 2, y1 = area.h + size / 2
+  const g = r / Math.SQRT2
+  const cols = Math.ceil((x1 - x0) / g), rows = Math.ceil((y1 - y0) / g)
+  const grid = new Array<number>(cols * rows).fill(-1)
+  const pts: Array<{ x: number; y: number }> = []
+  const cellOf = (p: { x: number; y: number }) => [Math.floor((p.x - x0) / g), Math.floor((p.y - y0) / g)]
+  const near = (p: { x: number; y: number }, dist: number) => {
+    const [cx, cy] = cellOf(p), span = Math.ceil(dist / g), found: number[] = []
+    for (let yy = Math.max(0, cy - span); yy <= Math.min(rows - 1, cy + span); yy++)
+      for (let xx = Math.max(0, cx - span); xx <= Math.min(cols - 1, cx + span); xx++) {
+        const k = grid[yy * cols + xx]
+        if (k >= 0 && Math.hypot(pts[k].x - p.x, pts[k].y - p.y) < dist) found.push(k)
+      }
+    return found
   }
+  const add = (p: { x: number; y: number }) => { const [cx, cy] = cellOf(p); grid[cy * cols + cx] = pts.length; pts.push(p); return pts.length - 1 }
+  const active = [add({ x: x0 + rand() * (x1 - x0), y: y0 + rand() * (y1 - y0) })]
+  while (active.length) {
+    const ai = Math.floor(rand() * active.length)
+    const base = pts[active[ai]]
+    let placed = false
+    for (let k = 0; k < 30; k++) {
+      const a = rand() * Math.PI * 2, d = r * (1 + rand())
+      const p = { x: base.x + Math.cos(a) * d, y: base.y + Math.sin(a) * d }
+      if (p.x < x0 || p.x >= x1 || p.y < y0 || p.y >= y1 || near(p, r).length) continue
+      active.push(add(p)); placed = true; break
+    }
+    if (!placed) active.splice(ai, 1)
+  }
+
+  const kindOf = new Map<number, number>()
+  const marks: Mark[] = []
+  const half = size / 2 + 12
+  pts.forEach((p, i) => {
+    if (overlap({ x: p.x - half, y: p.y - half, w: half * 2, h: half * 2 }, keepOut) > 0) return
+    const taken = new Set(near(p, r * 1.6).map(k => kindOf.get(k)))
+    let kind = Math.floor(rand() * kinds)
+    for (let n = 0; n < kinds && taken.has(kind); n++) kind = (kind + 1) % kinds
+    kindOf.set(i, kind)
+    marks.push({ x: p.x, y: p.y, kind, tone: Math.floor(rand() * 3), turn: rand() * 24 - 12 })
+  })
   return marks
 }
 

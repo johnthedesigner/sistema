@@ -65,20 +65,37 @@ describe('scatter (the 404 collage)', () => {
 })
 
 describe('texture (the 404 backdrop)', () => {
-  it('covers the area evenly and keeps the message clear', () => {
-    const size = 62
+  const size = 62
+  const spacing = Math.max(size * 2.2, 88)
+
+  it('keeps the message clear and no two items closer than the spacing', () => {
     const marks = texture(area, keepOut, size, 23, seeded(7))
     const half = size / 2
     for (const m of marks) expect(hits({ x: m.x - half, y: m.y - half, w: size, h: size }, keepOut)).toBe(false)
-    // Every grid cell outside the message has one mark: about the area's cells less the message's.
-    const cell = Math.max(size * 2.6, 88)
-    const cells = Math.floor(area.w / cell) * Math.floor(area.h / cell)
-    expect(marks.length).toBeGreaterThan(cells * 0.6)
-    expect(marks.length).toBeLessThanOrEqual(cells)
+    for (let i = 0; i < marks.length; i++)
+      for (let j = i + 1; j < marks.length; j++) expect(Math.hypot(marks[i].x - marks[j].x, marks[i].y - marks[j].y)).toBeGreaterThanOrEqual(spacing - 1e-9)
   })
 
-  it('never repeats a kind beside itself in a row', () => {
+  it('runs past every edge, so the texture is cut off there rather than framed', () => {
+    const marks = texture(area, { x: 0, y: 0, w: 0, h: 0 }, size, 23, seeded(11))
+    expect(marks.some(m => m.x < size / 2)).toBe(true)
+    expect(marks.some(m => m.x > area.w - size / 2)).toBe(true)
+    expect(marks.some(m => m.y < size / 2)).toBe(true)
+    expect(marks.some(m => m.y > area.h - size / 2)).toBe(true)
+  })
+
+  it('fills the area evenly: about as many items as the spacing allows', () => {
+    const marks = texture(area, { x: 0, y: 0, w: 0, h: 0 }, size, 23, seeded(5))
+    // Poisson-disk sampling packs roughly one item per 1.5 to 2.5 spacing-squares.
+    const per = (area.w + size) * (area.h + size) / marks.length / spacing ** 2
+    expect(per).toBeGreaterThan(1.2)
+    expect(per).toBeLessThan(2.6)
+  })
+
+  it('never gives near neighbors the same kind', () => {
     const marks = texture(area, { x: 0, y: 0, w: 0, h: 0 }, 40, 23, seeded(3))
-    for (let i = 1; i < marks.length; i++) if (Math.abs(marks[i].y - marks[i - 1].y) < 40) expect(marks[i].kind).not.toBe(marks[i - 1].kind)
+    for (let i = 0; i < marks.length; i++)
+      for (let j = i + 1; j < marks.length; j++)
+        if (Math.hypot(marks[i].x - marks[j].x, marks[i].y - marks[j].y) < 88 * 1.6) expect(marks[i].kind).not.toBe(marks[j].kind)
   })
 })
