@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { scatter, type Box } from './NotFoundCollage'
+import { scatter, texture, type Box } from './NotFoundCollage'
 
 /** A repeatable random sequence, so failures can be reproduced. */
 function seeded(seed: number) {
@@ -61,5 +61,24 @@ describe('scatter (the 404 collage)', () => {
     const a = scatter(area, keepOut, boxes, seeded(1))
     const b = scatter(area, keepOut, boxes, seeded(2))
     expect(a.swatches).not.toEqual(b.swatches)
+  })
+})
+
+describe('texture (the 404 backdrop)', () => {
+  it('covers the area evenly and keeps the message clear', () => {
+    const size = 62
+    const marks = texture(area, keepOut, size, 23, seeded(7))
+    const half = size / 2
+    for (const m of marks) expect(hits({ x: m.x - half, y: m.y - half, w: size, h: size }, keepOut)).toBe(false)
+    // Every grid cell outside the message has one mark: about the area's cells less the message's.
+    const cell = Math.max(size * 2.6, 88)
+    const cells = Math.floor(area.w / cell) * Math.floor(area.h / cell)
+    expect(marks.length).toBeGreaterThan(cells * 0.6)
+    expect(marks.length).toBeLessThanOrEqual(cells)
+  })
+
+  it('never repeats a kind beside itself in a row', () => {
+    const marks = texture(area, { x: 0, y: 0, w: 0, h: 0 }, 40, 23, seeded(3))
+    for (let i = 1; i < marks.length; i++) if (Math.abs(marks[i].y - marks[i - 1].y) < 40) expect(marks[i].kind).not.toBe(marks[i - 1].kind)
   })
 })

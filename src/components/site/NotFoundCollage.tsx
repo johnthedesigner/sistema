@@ -49,8 +49,9 @@ const BACK_GLYPHS = ['Ab', 'fi', '&', 'Rg', 'fl', 'Qq']
 const BACK_SHAPES = ['var(--radius-none)', 'var(--radius-md)', 'var(--radius-xl)', 'var(--radius-full)']
 /** The cards gather around the message: cost per pixel of distance from it, weighed against overlap in square pixels. */
 const CARD_PULL = 150
-/** Space kept clear around each backdrop item, so they spread evenly. */
-const BACK_AIR = 24
+/** The backdrop's grid: each cell this many times an item's size, never smaller than the minimum (in pixels). */
+const BACK_CELL = 2.6
+const BACK_CELL_MIN = 88
 
 /**
  * The heading face's "4": its ink is 0.745em tall and starts 0.163em below the top of a line-height-1 box (measured
@@ -107,6 +108,35 @@ export function scatter(area: { w: number; h: number }, keepOut: Rect, boxes: Bo
   const spots = digits.map(id => out[id]).sort((a, b) => a.x - b.x)
   digits.forEach((id, i) => { out[id] = spots[i] })
   return out
+}
+
+export interface Mark { x: number; y: number; kind: number; tone: number; turn: number }
+
+/**
+ * The backdrop texture: one item per cell of an even grid over the whole area, jittered a little, in a random kind
+ * (never the same as the neighbor to its left or above) and tone. It's laid out on its own, under the pieces and
+ * digits, so it reads as one continuous texture; only the message (`keepOut`) stays clear. `size` is an item's size.
+ */
+export function texture(area: { w: number; h: number }, keepOut: Rect, size: number, kinds: number, rand = Math.random): Mark[] {
+  const cell = Math.max(size * BACK_CELL, BACK_CELL_MIN)
+  const cols = Math.floor(area.w / cell), rows = Math.floor(area.h / cell)
+  const ox = (area.w - cols * cell) / 2, oy = (area.h - rows * cell) / 2
+  const room = (cell - size) * 0.4
+  const marks: Mark[] = []
+  const kindAt = new Map<string, number>()
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = ox + (c + 0.5) * cell + (rand() - 0.5) * room
+      const y = oy + (r + 0.5) * cell + (rand() - 0.5) * room
+      const half = size / 2 + 12
+      if (overlap({ x: x - half, y: y - half, w: half * 2, h: half * 2 }, keepOut) > 0) continue
+      let kind = Math.floor(rand() * kinds)
+      for (let k = 0; k < kinds && (kind === kindAt.get(`${r},${c - 1}`) || kind === kindAt.get(`${r - 1},${c}`)); k++) kind = (kind + 1) % kinds
+      kindAt.set(`${r},${c}`, kind)
+      marks.push({ x, y, kind, tone: Math.floor(rand() * 3), turn: rand() * 24 - 12 })
+    }
+  }
+  return marks
 }
 
 /** Dragging for the collage's free pieces: an offset that follows the pointer, and the top layer while held. Tidy up resets it. */
@@ -271,6 +301,8 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
   const [spots, setSpots] = useState<Record<string, { x: number; y: number }> | null>(null)
   const [heroH, setHeroH] = useState<number | null>(null)
   const [shuffle, setShuffle] = useState(0)
+  const [frame, setFrame] = useState<{ w: number; h: number; keepOut: Rect } | null>(null)
+  const [marks, setMarks] = useState<Mark[]>([])
   const register = (id: string) => (el: HTMLElement | null) => { if (el) items.current.set(id, el); else items.current.delete(id) }
 
   useEffect(() => {
@@ -279,7 +311,7 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
     const layout = () => {
       const el = hero.current
       if (cancelled || !el) return
-      if (!window.matchMedia(DRAG_QUERY).matches) { setSpots(null); setHeroH(null); return }
+      if (!window.matchMedia(DRAG_QUERY).matches) { setSpots(null); setHeroH(null); setFrame(null); return }
       const top = el.getBoundingClientRect().top + window.scrollY
       const H = Math.max(window.innerHeight - top, 560)
       setHeroH(H)
@@ -287,20 +319,21 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
       const c = content.current!
       // The message is centered by a transform, which offsetLeft and offsetTop don't include.
       const keepOut = { x: (W - c.offsetWidth) / 2 - 24, y: (H - c.offsetHeight) / 2 - 24, w: c.offsetWidth + 48, h: c.offsetHeight + 48 }
-      const boxes: Box[] = [...items.current].map(([id, node]) => {
-        const back = id.startsWith('bg-')
-        const air = back ? BACK_AIR * 2 : 12
-        return { id, w: node.offsetWidth + air, h: node.offsetHeight + air, layer: back ? 'back' : 'front', pull: back || id.startsWith('digit-') ? undefined : CARD_PULL }
-      })
-      const placed = scatter({ w: W, h: H }, keepOut, boxes)
-      for (const id of Object.keys(placed)) if (id.startsWith('bg-')) placed[id] = { x: placed[id].x + BACK_AIR, y: placed[id].y + BACK_AIR }
-      setSpots(placed)
+      const boxes: Box[] = [...items.current].map(([id, node]) => ({ id, w: node.offsetWidth + 12, h: node.offsetHeight + 12, layer: 'front', pull: id.startsWith('digit-') ? undefined : CARD_PULL }))
+      setSpots(scatter({ w: W, h: H }, keepOut, boxes))
+      setFrame({ w: W, h: H, keepOut })
     }
     document.fonts.ready.then(layout)
     const onResize = () => { clearTimeout(timer); timer = setTimeout(layout, 150) }
     window.addEventListener('resize', onResize)
     return () => { cancelled = true; clearTimeout(timer); window.removeEventListener('resize', onResize) }
   }, [shuffle])
+
+  // The backdrop follows the hero and the type step on its own; the pieces and digits keep their places.
+  const backSize = Math.round(t.px * 1.6)
+  useEffect(() => {
+    setMarks(frame ? texture({ w: frame.w, h: frame.h }, frame.keepOut, backSize, BACK_SHAPES.length + BACK_ICONS.length + BACK_GLYPHS.length) : [])
+  }, [frame, backSize])
 
   /** A scattered item: placed absolutely on wide screens once laid out, in the flow below that. */
   const place = (id: string, child: ReactNode, className = '') => {
@@ -315,17 +348,23 @@ export function NotFoundCollage({ required, standard }: { required: ContrastRequ
   return (
     <div ref={hero} className="relative isolate overflow-x-clip xl:overflow-hidden xl:h-[calc(100svh-60px)] [--nf-digit:clamp(7.7rem,26.4vw,22rem)] xl:[--nf-digit:min(15vw,16rem)]" style={heroH ? { height: heroH } : undefined}>
       {/*
-        The backdrop, behind everything: shapes, icons, and letter specimens, each one flat color from the swatch. All
-        follow the type step at one scale (letters at 1.25 times the size, icons the same height, a matching stroke).
+        The backdrop, behind everything: an even texture of shapes, icons, and letter specimens over the whole hero,
+        each one flat color from the swatch. All follow the type step at one scale (shapes at 1.6 times the size, letters
+        at 1.25, icons the letters' height with a matching stroke).
       */}
-      <div aria-hidden className="hidden xl:contents">
-        {[
-          ...BACK_SHAPES.map((r, i) => ({ id: `bg-shape-${i}`, node: <span className="block motion-safe:transition-all" style={{ width: `calc(${t.size} * 1.6)`, height: `calc(${t.size} * 1.6)`, borderRadius: r, background: 'currentColor' }} /> })),
-          ...BACK_ICONS.map((I, i) => ({ id: `bg-icon-${i}`, node: <I size={Math.round(t.px * 1.25)} strokeWidth={2.25} className="block motion-safe:transition-all" /> })),
-          ...BACK_GLYPHS.map((g, i) => ({ id: `bg-glyph-${i}`, node: <span className="block font-heading font-bold leading-none motion-safe:transition-all" style={{ fontSize: `calc(${t.size} * 1.25)` }}>{g}</span> })),
-        ].map(({ id, node }, i) => place(id, (
-          <span className="block" style={{ color: [v(h.strong), v(h.soft), 'var(--color-border-strong)'][i % 3], transform: `rotate(${((i * 37) % 25) - 12}deg)` }}>{node}</span>
-        ), 'z-0'))}
+      <div aria-hidden className="hidden xl:block absolute inset-0 z-0 pointer-events-none">
+        {marks.map((m, i) => {
+          const tone = [v(h.strong), v(h.soft), 'var(--color-border-strong)'][m.tone]
+          const shapes = BACK_SHAPES.length, icons = BACK_ICONS.length
+          const Icon = BACK_ICONS[m.kind - shapes]
+          return (
+            <span key={i} className="absolute block motion-safe:transition-colors" style={{ left: m.x, top: m.y, color: tone, transform: `translate(-50%, -50%) rotate(${m.turn}deg)` }}>
+              {m.kind < shapes ? <span className="block" style={{ width: `calc(${t.size} * 1.6)`, height: `calc(${t.size} * 1.6)`, borderRadius: BACK_SHAPES[m.kind], background: 'currentColor' }} />
+                : m.kind < shapes + icons ? <Icon size={Math.round(t.px * 1.25)} strokeWidth={2.25} className="block" />
+                : <span className="block font-heading font-bold leading-none" style={{ fontSize: `calc(${t.size} * 1.25)` }}>{BACK_GLYPHS[m.kind - shapes - icons]}</span>}
+            </span>
+          )
+        })}
       </div>
 
       {/* The digits: in a row on narrow screens, scattered (still reading 4, 0, 4 left to right) on wide ones. */}
