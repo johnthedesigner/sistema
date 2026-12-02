@@ -1,8 +1,8 @@
 - id: visual-language.style-tile.sections
   statement: >-
     sistema-review/visual-direction.html is built from Sistema's template and has its four sections: start here
-    (needs, summary, what it won't look like), one screen per taste question with options rendered on the
-    product's content, all together (the choices in every theme, color, type, what stands out, notes), and
+    (needs, summary, what it won't look like), one screen per taste question with options rendered on a
+    sample screen with the product's content, all together (the choices in every theme, color, type, what stands out, notes), and
     sending the answers.
   reason: The person approving the direction needs to see every decision, as it would look, before values are generated from it.
   layer: sistema-default
@@ -11,6 +11,20 @@
   applies_to: sistema-review/visual-direction.html
   checked_by: [gate.direction-approved]
   sources: [guide.visual-language.style-tile-format#2-required-sections]
+
+- id: visual-language.specimen.presented-as-sample
+  statement: >-
+    Specimen renders are presented as a sample screen: a generic page layout, the same for every project, filled
+    with words for the product. The agent and the review page never call it the person's screen or design, or say
+    it comes from their code.
+  reason: >-
+    The person may be working in their own repository and will take the agent at its word. A sample presented as
+    their product misleads them about what Sistema read and what it built.
+  layer: sistema-default
+  severity: blocking
+  applies_to: sistema-review/visual-direction.html
+  checked_by: [gate.direction-approved]
+  sources: [guide.visual-language.overview#the-taste-questions]
 
 - id: visual-language.style-tile.self-contained
   statement: >-

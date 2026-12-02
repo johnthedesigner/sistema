@@ -40,7 +40,7 @@ export const TOOL_PAGES: ToolPageEntry[] = [
     name: 'specimen',
     href: '/tools/specimen',
     title: 'Specimen',
-    description: 'Renders a whole product screen from a few visual choices, so you can flip between the options of one. The visual direction play shows the person their choices with it.',
+    description: 'Renders a sample product screen from a few visual choices, so you can flip between the options of one. The visual direction play shows the person their choices on it.',
   },
   {
     slug: 'validate',

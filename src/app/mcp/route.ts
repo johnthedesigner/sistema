@@ -175,7 +175,7 @@ const handler = createMcpHandler(
       'specimen',
       {
         title: 'Render a specimen',
-        description: "Render a product screen from visual choices (accent, grays, color presence, radius, chips, separation, density, typefaces, theme, layout) with the product's own content. Returns every role with its ramp stop, the type and spacing values, and a render URL.",
+        description: "Render a sample screen from visual choices (accent, grays, color presence, radius, chips, separation, density, typefaces, theme, layout), filled with words for the product. The layouts are generic and the same for every project: present the render as a sample that shows what each choice does, never as the person's own design or screen. Returns every role with its ramp stop, the type and spacing values, and a render URL.",
         inputSchema: z.object({
           accent: z.string().optional(),
           neutral: z.string().optional().describe('cool, warm, neutral, tinted, or a color'),
@@ -188,7 +188,7 @@ const handler = createMcpHandler(
           display_font: z.string().optional(),
           theme: z.enum(['light', 'dark']).optional(),
           layout: z.enum(['operations', 'dashboard', 'record', 'marketing', 'article', 'shop', 'phone']).optional(),
-          content: z.string().optional().describe("The product's own words, as a JSON object in a string, using the fields the response lists in content_fields"),
+          content: z.string().optional().describe("Words for the product (its name, navigation, items), as a JSON object in a string, using the fields the response lists in content_fields"),
         }),
       },
       async args => viaApi(specimenPost, '/api/specimen', args),
