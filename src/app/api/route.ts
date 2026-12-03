@@ -48,7 +48,7 @@ export function GET(request: Request) {
       },
       {
         name: 'specimen',
-        does: 'Renders a product screen from a few visual choices (accent, warmth, color presence, radius, separation, density, typeface, theme) with Sistema\'s craft baseline applied, so options can be compared side by side. Returns the roles with the ramp stop each comes from, and a render URL.',
+        does: 'Renders a sample screen (a generic page layout, the same for every project) from a few visual choices (accent, warmth, color presence, radius, separation, density, typeface, theme) with Sistema\'s craft baseline applied, so options can be compared side by side. Present it as a sample, not the person\'s own design. Returns the roles with the ramp stop each comes from, and a render URL.',
         get: u('/api/specimen?accent=<color>&neutral=<cool|neutral|warm>&presence=<quiet|brand|tinted>&radius=<px>&separation=<tone|line|shadow>&density=<compact|comfortable|spacious>&font=<family>&theme=<light|dark>&format=<json|html>'),
         example: u('/api/specimen?accent=%231E6B5C&neutral=warm&presence=brand&radius=10&separation=tone&font=Figtree'),
         post: { url: u('/api/specimen'), body: '{"accent": "#1E6B5C", "presence": "brand", "radius": 10, "content": {"product": "Relay"}}' },

@@ -13,11 +13,11 @@ export default function SpecimenPage() {
     <ToolPage
       tool="specimen"
       title="Specimen"
-      lead="A choice like “how round” or “how panels separate” is hard to judge from a description. The specimen renders a whole product screen from a few visual choices, so you can flip between the options of one choice and see what changes."
-      how="The visual direction play renders each question’s options on the page type closest to the product, with the product’s own words, and builds a review page where the person picks. The ramps and contrast checks behind each rendering come from the palette and contrast tools, so what the person approves is what gets built."
+      lead="A choice like “how round” or “how panels separate” is hard to judge from a description. The specimen renders a sample product screen from a few visual choices, so you can flip between the options of one choice and see what changes."
+      how="The visual direction play renders each question’s options on the page type closest to the product, filled with words for the product, and builds a review page where the person picks. It presents the screen as a sample, not as the person’s own design. The ramps and contrast checks behind each rendering come from the palette and contrast tools, so what the person approves is what gets built."
       limits={
         <>
-          <p className="m-0">It’s a stand-in for your screens, not a preview of them: seven page types, drawn with Sistema’s craft baseline (quiet panels, one featured item, borders only on things you can click or type in). A product with its own UI should also see the choices there.</p>
+          <p className="m-0">It’s a sample, not your design or a preview of your screens: seven generic page types, the same for every product, drawn with Sistema’s craft baseline (quiet panels, one featured item, borders only on things you can click or type in). A product with its own UI should also see the choices there.</p>
           <p className="m-0">Each choice has a few set options, and the typefaces are six open fonts. A product with its own typeface or an in-between radius gets it from the play, not the specimen.</p>
           <p className="m-0">Desktop pages are drawn at 1280 wide and the phone app at 390, each a single fixed screen: how a desktop page reflows on a phone isn’t shown. The <Link href="/guides/visual-language/overview" className="text-link">visual language guide</Link> covers the choices themselves.</p>
         </>

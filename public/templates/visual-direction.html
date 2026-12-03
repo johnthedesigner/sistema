@@ -171,7 +171,7 @@ pre.answers{background:var(--panel);border-radius:8px;padding:14px;white-space:p
   function intro() {
     return '<div class="read"><h1>Choose the look for ' + esc(D.project) + '</h1>' +
       '<h3 style="margin-top:0">How this works</h3><ol class="how">' +
-      '<li>Answer ' + Q.length + ' questions. Each shows a few options on ' + esc(D.project) + '’s own screen. Click an option to see it and select it. The recommended option is selected to start with.</li>' +
+      '<li>Answer ' + Q.length + ' questions. Each shows a few options on a sample screen. It isn’t ' + esc(D.project) + '’s design or code: it’s one of a few generic page layouts Sistema uses for every product, filled with words for ' + esc(D.project) + ' where the agent has them, so you can see what each choice does. Click an option to see it and select it. The recommended option is selected to start with.</li>' +
       '<li>See all your choices together, in light and dark.</li>' +
       '<li>Copy your answers and give them to your agent, which builds the design system from them.</li></ol>' +
       navButtons() +
@@ -196,7 +196,7 @@ pre.answers{background:var(--panel);border-radius:8px;padding:14px;white-space:p
       '<div class="opts" role="group" aria-label="Options; the selected one is outlined">' + optionButtons(q) + '</div>' +
       '<div class="reccard"><b>Recommended: ' + esc(opt(q, q.proposed).label) + '.</b> ' + esc(q.why) + '</div>' +
       navButtons() + '</div>' +
-      '<div class="preview"><div class="pbar"><span class="small mut" id="pname">' + letter(idx) + '. ' + esc(opt(q, viewing[q.id]).label) + '</span>' + layoutPicker() + '<a class="small" id="pfull" target="_blank" rel="noopener" href="' + esc(optUrl(q, viewing[q.id])) + '">Open full size</a></div>' + frames + '</div></div>'
+      '<div class="preview"><div class="pbar"><span class="small mut" id="pname">' + letter(idx) + '. ' + esc(opt(q, viewing[q.id]).label) + '</span>' + layoutPicker() + '<a class="small" id="pfull" target="_blank" rel="noopener" href="' + esc(optUrl(q, viewing[q.id])) + '">Open full size</a></div>' + frames + '<p class="small faint" style="margin:6px 0 0">A sample screen, the same for every product, to show what this choice does. It isn’t ' + esc(D.project) + '’s design.</p></div></div>'
   }
   // Clicking an option selects it; the outline shows the selection.
   function flipTo(q, i) {
@@ -213,7 +213,7 @@ pre.answers{background:var(--panel);border-radius:8px;padding:14px;white-space:p
     var frames = (D.themes || ['light']).map(function (t) { return '<div><p class="small mut" style="margin:0 0 6px">' + (t === 'dark' ? 'Dark' : 'Light') + '</p>' + frame(renderUrl(params({ theme: t })), 'All together, ' + t) + '</div>' }).join('')
     var chosen = Q.map(function (q) { var c = same(answers[q.id], q.proposed); return '<tr><td>' + esc(q.title) + '</td><td><b>' + esc(opt(q, answers[q.id]).label) + '</b>' + (c ? ' <span class="small faint">(recommended)</span>' : ' <span class="small faint">(recommended: ' + esc(opt(q, q.proposed).label) + ')</span>') + '</td></tr>' }).join('')
     var stands = (D.stands || []).map(function (s) { return '<tr><td>' + esc(s.screen) + '</td><td>' + esc(s.featured) + '</td><td>' + esc(s.quiet) + '</td><td>' + esc(s.block) + '</td></tr>' }).join('')
-    return '<div class="pbar" style="padding:0 0 12px"><h2 style="margin:0">All together</h2>' + layoutPicker() + '</div><p class="mut" style="margin-top:0">Your choices at once. The content is arranged by role; real hierarchy is settled once there are real screens.</p>' +
+    return '<div class="pbar" style="padding:0 0 12px"><h2 style="margin:0">All together</h2>' + layoutPicker() + '</div><p class="mut" style="margin-top:0">Your choices at once, on the same sample screen. It isn’t ' + esc(D.project) + '’s design; real hierarchy is settled on ' + esc(D.project) + '’s own screens.</p>' +
       '<div class="grid2">' + frames + '</div>' +
       '<h3>Your choices</h3><table>' + chosen + '</table>' +
       '<h3>Color</h3><div id="ramps" class="mut small">Loading ramps from the palette tool…</div>' +

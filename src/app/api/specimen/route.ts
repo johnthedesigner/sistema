@@ -50,9 +50,14 @@ function respond(request: Request, raw: SpecimenInput, content: SpecimenContent 
   )
   // Fields the content left out render the placeholder product's words: name them, so a render never mixes two products unnoticed.
   const placeholder = Object.keys(CONTENT_DEFAULTS[layout] ?? {}).filter(k => !content || !(k in content))
-  const notes = placeholder.length
-    ? [...result.specimen.notes, `${content ? 'These content fields still show placeholder content from another product' : 'This render shows placeholder content from another product'}: ${placeholder.join(', ')}. Fill them with the product's own words before showing it to the person.`]
-    : result.specimen.notes
+  // Every response says what the render is, so an agent never presents it as the person's own design (rule
+  // visual-language.specimen.presented-as-sample).
+  const SAMPLE = 'This is a sample screen: a generic layout, the same for every project, with the words you passed. It is not the person\'s design and nothing in it comes from their code. Present it as a sample that shows what each choice does.'
+  const notes = [
+    SAMPLE,
+    ...result.specimen.notes,
+    ...(placeholder.length ? [`${content ? 'These content fields still show placeholder content from another product' : 'This render shows placeholder content from another product'}: ${placeholder.join(', ')}. Fill them with words for the product before showing it to the person.`] : []),
+  ]
   return json({ ...result.specimen, notes, token_roles: roles, content_fields: CONTENT_DEFAULTS[layout], placeholder_fields: placeholder, render: renderUrl(result.specimen.input, content, c) })
 }
 

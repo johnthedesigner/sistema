@@ -1,6 +1,6 @@
 ---
 title: "Visual language"
-description: "How Sistema sets a product's look: a baseline of good practice, questions about the look answered by seeing options on a screen like the product's, and emphasis that follows importance."
+description: "How Sistema sets a product's look: a baseline of good practice, questions about the look answered by seeing options on a sample screen, and emphasis that follows importance."
 topic: visual-language
 sources:
   - { source: linear, url: "https://linear.app/now/how-we-redesigned-the-linear-ui" }
@@ -37,7 +37,7 @@ last_reviewed: 2026-11-20
 A product's look comes from two kinds of decision:
 
 - **Craft:** how well things are made. Sistema starts every project from a baseline, and the project can override any part of it.
-- **Taste:** where products should differ, such as how much color, how round, which typeface. The person decides, by choosing between options shown on a screen like theirs.
+- **Taste:** where products should differ, such as how much color, how round, which typeface. The person decides, by choosing between options shown on a sample screen.
 
 "Functional" means nothing purely decorative. It doesn't mean bare. Color, depth, a distinctive typeface, or a block of brand color can all do a job.
 
@@ -86,7 +86,7 @@ Each taste question is then answered by the option that best serves these needs.
 
 ## The taste questions
 
-Each question is shown, not described. The specimen tool draws the options on a layout like the product's, with the product's own words, so only the decision differs. It stands in for the product's screens; it doesn't render them. The agent proposes one option per question, with the need it serves. The person picks.
+Each question is shown, not described. The specimen tool draws the options on a sample screen: one of a few generic page layouts, the same for every product, with words for the product filled in, so only the decision differs. It isn't the product's design and doesn't come from its code; it shows what each choice does. Present it that way. A product with screens of its own should also see the choices there. The agent proposes one option per question, with the need it serves. The person picks.
 
 ### How much color
 
@@ -200,7 +200,7 @@ Relay is a dispatch board for a field-service company, used all day on desktop.
 
 - Squint at the screen. The main action and the featured item read first, the chrome last.
 - Every border has a job you can name.
-- Each taste question was shown as options on a screen like the product's, and the person chose.
+- Each taste question was shown as options on a sample screen, presented as a sample, and the person chose.
 - Each proposal names the need it serves.
 
 ## Plays

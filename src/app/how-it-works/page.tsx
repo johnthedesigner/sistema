@@ -15,7 +15,7 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 const BEATS = [
   { icon: Search, title: 'It learns your project', short: 'Reads your repository and asks only what’s missing.', text: 'Your agent reads what’s already in your repository, then asks only what your files don’t answer: what the product is, who uses it, and the accessibility standard it has to meet.' },
-  { icon: Eye, title: 'It shows you options', short: 'Each choice drawn on a screen like yours.', text: 'How much color, which grays, how round, which typeface. Each question is answered by looking: the options are drawn on a screen like yours, with your words, side by side.' },
+  { icon: Eye, title: 'It shows you options', short: 'Each choice drawn on a sample screen.', text: 'How much color, which grays, how round, which typeface. Each question is answered by looking: the options are drawn side by side on a sample screen, a generic layout with your product’s name and words, so you see what each choice does.' },
   { icon: Blocks, title: 'It builds the foundations', short: 'Tokens from Sistema’s tools, checked in every theme.', text: 'Color, type, shape, and spacing, as tokens. Ramps and contrast come from Sistema’s tools, checked against your standard in every theme, then compiled into CSS your app uses.' },
   { icon: BadgeCheck, title: 'You approve', short: 'You see each stage before it moves on.', text: 'At each stage your agent builds a page you open in your browser. You see the result itself, not a description of it. Nothing moves on until you say so.' },
 ]
