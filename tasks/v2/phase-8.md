@@ -1,0 +1,120 @@
+# v2 Phase 8 Task File: Start, Upgrade, Maintain
+
+**Status:** active (2026-12-11). The owner answered the review's questions: D55 (headline), D56 (names and URLs), D57 (SVG first), D58 (two tracks).
+**Phase goal:** The site is organized around what the person wants to do (Start, Upgrade, Maintain, with the technical material in a Library), the hero leads with the MCP server, and one journey experience, a timeline built from the real play contracts beside a procedural model of the system, shows what each goal does, produces, checks, and asks the person to approve.
+**Plan references:** `docs/v2/v8-brief/handoff.md` (the owner's brief), amended by `docs/v2/v8-brief/review.md`; D42, D43 (the prompt box), D46 (tool pages), D50 (intent prompts), D54 (sample screens); `DESIGN.md`; `VOICE_AND_TONE.md`.
+**Branch:** `v8`, from `main` at `84c92e0`. Merges to `main` at the gate (`docs/META-PLAN.md`).
+
+**Starting point:**
+- Nav: Get started (menu), Plays, Guides, Reference, Tools. Home: prompt-first `PromptBox` with Start, Audit, Update cards and Update's 13 routes.
+- Four workflows (`start`, `audit`, `patterns`, `update`), 27 plays with contracts, gates in Start (2), Patterns (1), Audit (1).
+- No 3D or canvas dependency.
+
+**Two tracks** (D58). Track A (V8.1 to V8.4) is settled direction and ships at the gate. Track B (V8.5 to V8.8) is exploration; its production work (V8.8) ships only if the visual system spec (V8.7) is approved in time, otherwise it opens V9.
+
+**Out of scope:** new workflows (including an `upgrade` workflow), scheduled audits, CI checks, drift monitoring, team approvals; competitor comparisons; changing what any play does.
+
+**Testing:** build, tests, lint, and the browser at 1280 and 390 px for every page; the journey also with reduced motion, keyboard only, and a screen reader pass on the timeline. No paid agent runs (D38).
+
+## Task V8.0: Brief intake and decisions
+
+**Status:** done (2026-12-11). D55 to D58.
+
+Store the owner's brief, check it against the repository, and settle what conflicts.
+
+- [x] Brief, reference board, and kickoff in `docs/v2/v8-brief/`
+- [x] Review with the repository audit, conflicts, mapping, and proposals (`review.md`)
+- [x] Owner's answers to review section 10, recorded as decisions (D55 to D58) and in `review.md`
+- [x] This task file updated to match the answers
+
+## Task V8.1: The journey model
+
+**Status:** not started.
+
+`src/lib/journey/` builds, for each goal, its phases, tasks, artifacts, checks, gates, and dependencies from the catalog, with state from an optional `sistema.json`. Nothing in it is typed by hand that the content already says. Renderer-neutral: the timeline and the scene both read it.
+
+- [ ] Start (with Patterns as its optional continuation), Upgrade (Audit and its three hand-offs), and Maintain (orient, the routes, review and plan) built from content
+- [ ] Each task carries `produces`, `tools`, blocking and advisory rules, `evidence`, optional or not, and the gate it leads to
+- [ ] State read from `sistema.json`: complete, skipped, next, waiting at a gate
+- [ ] Tests: a play added to a workflow appears; an optional step is marked; Sistema's own `sistema.json` yields its real state
+
+## Task V8.2: Navigation and goal URLs
+
+**Status:** not started. D56.
+
+- [ ] Nav: Start, Upgrade, Maintain, Library (a menu or page for Plays, Guides, Reference, Tools), with search and GitHub kept; How Sistema works and Connect reachable
+- [ ] `/start`, `/upgrade`, `/maintain` (the last two from today's `/audit` and `/update`); internal links, sitemap, search, `/llms.txt`, and share cards follow
+- [ ] `npm run uses` and the output checks show no stale links
+- [ ] DESIGN.md Components and DECISIONS.md updated
+
+## Task V8.3: MCP-first starter
+
+**Status:** not started.
+
+The prompt box opens on the MCP server, as two visible steps: connect (an agent picker showing that agent's command, from the list `/connect` uses) and ask (the goal's request). "Paste a prompt instead" stays one click away. Used on the home page and the three goal pages with the goal preselected.
+
+- [ ] `prompt_copied` records the mode, shipped before the default changes
+- [ ] The agent list has one source, shared by `/connect` and the starter
+- [ ] Keyboard and screen reader order follows the two steps; the visit ID still reaches the server URL
+- [ ] Comparison page of the starter's layout, owner's choice recorded
+
+## Task V8.4: Goal pages and the timeline
+
+**Status:** not started. D55 (headline from a comparison page).
+
+Each goal page: the situation, the starter, the journey timeline, what you have at the end, and the Library items it uses. The timeline is accessible HTML from the journey model: a task shows what it does, the files it writes, the checks it runs, and where approval happens. Works with no script beyond the selection.
+
+- [ ] Start, Upgrade, Maintain pages; foundations shown as a complete stopping point
+- [ ] Timeline marks optional steps, gates, and hand-offs (Upgrade's three choices; Start to Patterns)
+- [ ] Every claim on the pages traces to a play contract or is labeled as an example
+- [ ] Headline comparison page (D55), owner's choice recorded
+- [ ] Home page: hero (the chosen headline), the journey for the chosen goal, a short Maintain close, the brand band; the stages, "lands in your repo", and "grows" sections removed
+- [ ] How Sistema works trimmed where it now repeats the home page
+
+## Task V8.5: Concept comparison for the world
+
+**Status:** not started. D57 (the three stills are SVG).
+
+Three grammars for the same slice (Start, from assess to the foundations gate, Sistema's own run), each a still rendering in Sistema's tokens, light and dark, on one comparison page: an architectural progression, a dependency landscape, and an exploded layer model (`review.md` section 6; the brief's appendix A.7). Each shows how a task maps to structures, how a produced file, a passed check, and a gate look different, and how Upgrade and Maintain would start.
+
+- [ ] Comparison page with the three, strengths and risks for each, and a recommendation
+- [ ] Colors follow `review.md` 3.2 (no yellow or red as status)
+- [ ] Owner's choice recorded; if none reaches the bar, the request for a designed key frame (`review.md` 6.4)
+
+## Task V8.6: Interactive prototype at `/lab`
+
+**Status:** not started.
+
+The chosen grammar, live, beside the V8.4 timeline, on a `noindex` route outside the nav, sitemap, and search. The color task slice: palette and roles written, contrast and validator checks, a failing pair moved to another stop and rechecked, the foundations gate waiting, then approved, and the next task opening. Selecting a task focuses its structures; selecting a structure opens its task.
+
+- [ ] Both directions of selection work, by pointer and keyboard
+- [ ] A non-success state shown truthfully (a failing check fixed in the play, or "changes requested" at a gate)
+- [ ] Reduced motion: same states, no movement; scene off-screen does no work
+- [ ] Desktop and phone layouts checked; owner's critique recorded and one revision made
+
+## Task V8.7: Visual system specification
+
+**Status:** not started.
+
+`docs/v2/world-spec.md`: grid and coordinates, camera, primitives and their meanings, assembly rules, token mapping, states and transitions, composition at each width, reduced motion and fallback, and how a scene is generated from the journey model.
+
+- [ ] Complete enough that a new primitive or play needs no new design decisions
+- [ ] Owner's approval, recorded as a decision
+
+## Task V8.8: The world in production
+
+**Status:** not started. Only if V8.7 is approved before the gate; otherwise V9 (D58).
+
+- [ ] The journey on the home page and goal pages renders the world from the model
+- [ ] Bundle size, render cost, and phone behavior measured and recorded
+- [ ] `/lab` removed or hidden
+
+## Task V8.9: Gate
+
+**Status:** not started.
+
+- [ ] Every page checked at 1280 and 390 px, light and dark, keyboard and reduced motion
+- [ ] Claims audit: every capability shown on the new pages traces to content
+- [ ] Build, tests, lint passing; preview smoke test
+- [ ] Retro, log archive, AGENTS.md patterns, next task file
+- [ ] Owner's go; merge to `main`; production smoke test
