@@ -4,14 +4,19 @@
 
 **Phase:** V8, Start / Upgrade / Maintain (`tasks/v2/phase-8.md`, draft). V7 finished and merged.
 **Branch:** `v8`, from `main` at `84c92e0`. `main` is production.
-**Last completed task:** V8.0, brief intake and decisions (D55 to D58), 2026-12-11.
-**Next task:** V8.1, the journey model (`src/lib/journey/`). Track B (V8.5 onward) can start in parallel.
+**Last completed task:** V8.1, the journey model (`src/lib/journey/`), 2026-12-11. V8.5 (world concept comparison) in progress in parallel.
+**Next task:** V8.2, navigation and goal URLs; V8.5 to review when its comparison page is ready.
 **Blockers:** none.
 **Notes:** Preview https://sistema-git-v7-jtd-604ef502.vercel.app; production https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push; CI runs only on `main` and `v2` pushes, so run lint and tests locally before merging a phase branch. Push only when a preview or production is needed; `tools/vercel-ignore.sh` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses. Sistema's Figma file: https://www.figma.com/design/dhau1CmDAwpfTnPc7iv3RZ/Untitled. Phase VF and 7 entries are archived in `logs/`.
 
 ---
 
 ## Session log
+
+### 2026-12-11 — V8.1, the journey model
+
+- `src/lib/journey/` (`buildJourney`): phases, tasks, gates, files written, tools, rules by severity, evidence, dependencies and what each step unlocks, Upgrade's three hand-offs, Maintain's routes, and state from `sistema.json` (steps, gates, routing) following the run loop. 13 tests; 328 in all.
+- Sistema's own `sistema.json` gains `routing: {"project.assess": "project.migrate-brief"}`, recording what its run did.
 
 ### 2026-12-11 — V8.0, brief intake
 

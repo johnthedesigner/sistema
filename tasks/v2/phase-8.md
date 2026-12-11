@@ -29,14 +29,16 @@ Store the owner's brief, check it against the repository, and settle what confli
 
 ## Task V8.1: The journey model
 
-**Status:** not started.
+**Status:** done (2026-12-11).
 
 `src/lib/journey/` builds, for each goal, its phases, tasks, artifacts, checks, gates, and dependencies from the catalog, with state from an optional `sistema.json`. Nothing in it is typed by hand that the content already says. Renderer-neutral: the timeline and the scene both read it.
 
-- [ ] Start (with Patterns as its optional continuation), Upgrade (Audit and its three hand-offs), and Maintain (orient, the routes, review and plan) built from content
-- [ ] Each task carries `produces`, `tools`, blocking and advisory rules, `evidence`, optional or not, and the gate it leads to
-- [ ] State read from `sistema.json`: complete, skipped, next, waiting at a gate
-- [ ] Tests: a play added to a workflow appears; an optional step is marked; Sistema's own `sistema.json` yields its real state
+- [x] Start (with Patterns as its optional continuation), Upgrade (Audit and its three hand-offs), and Maintain (orient, the routes, review and plan) built from content
+- [x] Each task carries `produces`, `tools`, blocking and advisory rules, `evidence`, optional or not, and the gate it leads to
+- [x] State read from `sistema.json`: complete, skipped, next, waiting at a gate
+- [x] Tests: a play added to a workflow appears; an optional step is marked; Sistema's own `sistema.json` yields its real state
+
+Notes: phases follow the milestone each play declares, so a gate can sit inside a phase (DESIGN.md is Direction work after the direction approval). Upgrade's two plays both declare `direction`, so its phase is titled Direction; V8.4 names it for the page. Sistema's own `sistema.json` now records `routing: {"project.assess": "project.migrate-brief"}`, which is what happened in its run; without it, assessment read as not done. Its Patterns step shows as next, which is accurate (the site never ran Patterns).
 
 ## Task V8.2: Navigation and goal URLs
 

@@ -82,5 +82,7 @@
       "by": "owner"
     }
   },
-  "routing": {}
+  "routing": {
+    "project.assess": "project.migrate-brief"
+  }
 }
