@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, arrival, fork, and a longer ramp
+
+- Owner: the color stairway runs dark to light in 12 steps; the direction step is a three-way fork, one path per option, whose side paths sink into the fog when the middle is chosen; assess is an armillary whose rings turn into place (the grid is gone); the run starts partway down a long stair rising out of the fog; a full 5-cell stretch between assess and the fork. The orb waits three cells before a gate, clear of the wall.
+
 ### 2026-12-12 — V8.5, distinct milestones and dark mode
 
 - Owner: the orb is hidden properly behind walls and arches again (it waits two cells before a gate, where the wall doesn't hide it); each milestone has its own mechanism and color (blue survey grid, lit lookout, purple DESIGN.md stele, gold bell for voice, ink type slabs, clay shape blocks that turn, sage spacing columns, a channel that fills in the build, a pool that fills); the walkway runs right, then back left, to a final platform with nothing beyond; a softer, lighter orb. Dark mode: stone with low contrast against the page, a bloom that gives colored pieces a subtle glow, and a much quieter orb. The fog uses a linear background color under the bloom.
