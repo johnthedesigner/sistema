@@ -13,6 +13,11 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, triggers, scroll mode, motion
+
+- Owner: the view holds on the first platform while the orb comes down the stair and follows only after it leaves; no zoom-out at the end; the orb moves by distance, easing in, at constant speed through bends, and easing out; the gate shapes and the mark rise without scaling and wind down from five turns. One trigger plate per action: the orb rolls onto it, it lights in the step's color, and the mechanism runs; gates and the finale trigger under their symbol. A dot only where a check left findings (the token build).
+- Scroll mode (`?mode=scroll`): text sections beside a sticky scene; the section at the middle of the screen sets the target step, and the run plays forwards or back one step at a time, faster when it's more than a step behind.
+
 ### 2026-12-12 — V8.5, arrival, fork, and a longer ramp
 
 - Owner: the color stairway runs dark to light in 12 steps; the direction step is a three-way fork, one path per option, whose side paths sink into the fog when the middle is chosen; assess is an armillary whose rings turn into place (the grid is gone); the run starts partway down a long stair rising out of the fog; a full 5-cell stretch between assess and the fork. The orb waits three cells before a gate, clear of the wall.
