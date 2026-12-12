@@ -499,8 +499,8 @@ function build() {
     own(fin, dais, dais2)
     const a1 = at(1); wp(a1.x, cur.y, a1.z); wp(c.x, cur.y + 0.45, c.z)
     fin.end = waypoints.length - 1; fin.trigger = fin.end
-    // Full size from the start (no scaling): it appears just clear of the dais and rises.
-    const mark = logoMark(), top = cur.y + 0.45, y0 = top + 0.95, y1 = top + 2.35
+    // Full size from the start (no scaling).
+    const mark = logoMark(), top = cur.y + 0.45, y0 = top + 2.0, y1 = top + 2.35 // a short rise: it appears nearly at its height
     mark.scale.setScalar(0.8)
     mark.position.set(c.x, y0, c.z); mark.rotation.y = Math.PI / 4; mark.visible = false; scene.add(mark)
     const mats = []; mark.traverse(o => o.material && mats.push(o.material))
