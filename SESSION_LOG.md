@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, path kit tightened
+
+- Owner's notes: longer stretches between stations; arches laid out per stretch so none starts at an edge (odd lengths end on full piers, even lengths on half piers centered on the edge); Sistema's mark at half size; gate symbols smaller; every symbol rising to three times its earlier clearance. The final overview now fits the walkway at any width.
+
 ### 2026-12-12 — V8.5, study 1 revised
 
 - Owner's review of the path kit: understructure on a 1-unit grid (solid piers alternating with 1-unit arches), gates as 3-unit walls with a matching doorway arch, no moving piece passing through a solid, fog centered on the orb with a falloff both ways (unbuilt work extra hazy), a fixed view that eases after the orb, a floating orb that lights the stone near it, warm light with cool blue shadow sides, the walkway descending, and a finale where Sistema's mark rises from a dais before the view pulls back over the whole run. All in `world-studies/path-kit.html`; checked at 1280 and 390, light and dark.

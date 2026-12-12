@@ -86,7 +86,7 @@ const LOGO = `<svg viewBox="0 0 172 192"><path fill-rule="evenodd" d="M69.1123 1
 let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const DROP = 1.5          // each approval and the color stairway step the walkway down this far
-const VIEW = 12           // world units shown vertically while following
+const VIEW = 14           // world units shown vertically while following
 const UNBUILT = 0.62      // extra fog on work not yet done
 const BASE = -12          // where piers end, inside the mist
 
@@ -116,7 +116,6 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, uBg, clamp(max(haze, mist), 0.0, 1.0));
 
 // ─── the unit grid: cells, arches, walls ─────────────────────────────────────
 let scene, camera, items, orb, waypoints, sceneBox
-const mod2 = n => ((Math.round(n) % 2) + 2) % 2
 /** A mesh from a profile drawn in (u, y), u along `axis`, extruded across it. */
 function profile(shape, axis, color, x, z, depth = 1) {
   const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 })
@@ -137,10 +136,19 @@ function archShape(top) {
   s.moveTo(-0.5, top); s.lineTo(-0.5, spring); s.absarc(0, spring, 0.5, Math.PI, 0, true); s.lineTo(0.5, top); s.lineTo(-0.5, top)
   return s
 }
-/** One cell of walkway. Along a run, cells alternate: a solid pier, then an arch 1 unit wide. */
-function cell(x, z, top, axis, color) {
-  if (!mod2(axis === 'x' ? x : z)) return box(1, top - BASE, 1, color, x, (top + BASE) / 2, z)
-  return profile(archShape(top), axis, color, x, z)
+/**
+ * One straight stretch of n cells as a single profile, its arches laid out from its own length:
+ * odd n ends on full piers (the last arch stops 1 unit in from the edge); even n ends on half
+ * piers (the edge sits at the middle of a leg). Arches and piers are 1 unit wide.
+ */
+function spanShape(n, top) {
+  const s = new THREE.Shape(), spring = top - 1.2, half = n / 2, arches = []
+  if (n % 2) for (let c = 1; c < n - 1; c += 2) arches.push(-half + c + 0.5)
+  else for (let k = 0; k < n / 2; k++) arches.push(-half + 1 + 2 * k)
+  s.moveTo(-half, BASE)
+  for (const a of arches) { s.lineTo(a - 0.5, BASE); s.lineTo(a - 0.5, spring); s.absarc(a, spring, 0.5, Math.PI, 0, true); s.lineTo(a + 0.5, BASE) }
+  s.lineTo(half, BASE); s.lineTo(half, top); s.lineTo(-half, top); s.lineTo(-half, BASE)
+  return s
 }
 /** A stair cell: two treads stepping down along the run, solid to the ground. */
 function stairCell(x, z, top, step, axis, color) {
@@ -170,6 +178,7 @@ function emblem(kind) {
   }
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 40 })
   g.center()
+  g.scale(0.8, 0.8, 0.8)
   if (kind === 'square') g.rotateZ(-0.39)
   const color = { circle: BRAND.yellow, square: BRAND.blue, triangle: BRAND.red }[kind]
   return new THREE.Mesh(g, mat(color, { emissive: color, ei: 0.22, transparent: true }))
@@ -205,9 +214,11 @@ function build() {
   const own = (item, ...meshes) => meshes.forEach(m => { m.userData.owner = item; item.parts.push(m); scene.add(m) })
   const wp = (x, y, z) => waypoints.push({ x, y: y + 0.55, z })
   function add(item) { item.parts = []; item.wp = waypoints.length; item.anim = () => {}; items.push(item); return item }
-  function walk(n, item) { for (let i = 0; i < n; i++) { const p = at(1); cur.x = p.x; cur.z = p.z; own(item, cell(cur.x, cur.z, cur.y, axis(), T.stone)); wp(cur.x, cur.y, cur.z) } }
-  /** A deck beside the walkway, so an item's structure stands on something. */
-  function ledge(item, along, side = 1) { const p = at(along, side); own(item, cell(p.x, p.z, cur.y, axis(), T.stone)); return p }
+  /** A straight stretch from `from` to `to` cells along the walkway, `side` cells off it. */
+  function span(item, from, to, side, top, depth = 1) { const c = at((from + to) / 2, side); own(item, profile(spanShape(to - from + 1, top), axis(), T.stone, c.x, c.z, depth)) }
+  function walk(n, item) { span(item, 1, n, 0, cur.y); for (let i = 0; i < n; i++) { const p = at(1); cur.x = p.x; cur.z = p.z; wp(cur.x, cur.y, cur.z) } }
+  /** Decks beside the walkway, so an item's structure stands on something. */
+  function ledges(item, from, to, side = 1) { span(item, from, to, side, cur.y) }
   function stairs(n, drop, item) {
     const step = drop / (n * 2)
     for (let k = 1; k <= n; k++) {
@@ -231,13 +242,15 @@ function build() {
     const p = at(1); cur.x = p.x; cur.z = p.z
     const { mesh, height } = gateWall(cur.x, cur.z, cur.y, axis(), T.stone)
     own(g, mesh); wp(cur.x, cur.y, cur.z)
-    const e = emblem(shape), y0 = height + 0.75
+    // The symbol rises from the wall's top to hang a full unit clear of it.
+    const e = emblem(shape), y0 = height + 0.3, y1 = height + 1.35
     e.rotation.y = Math.PI / 4; e.position.set(cur.x, y0, cur.z); e.visible = false; scene.add(e)
     stairs(2, DROP, g)
+    walk(1, g)
     g.anim = k => {
       const ease = 1 - (1 - k) ** 3
       e.visible = k > 0; e.material.opacity = Math.min(1, k * 2.5)
-      e.position.y = y0 - 0.45 + 0.45 * ease
+      e.position.y = y0 + (y1 - y0) * ease
       e.rotation.y = Math.PI / 4 - (1 - ease) * Math.PI * 2
     }
     return g
@@ -245,7 +258,7 @@ function build() {
 
   // 1. Assess: a 3 by 3 plaza with a surveyor's grid.
   const assess = add({ id: 'assess', title: 'Assess the project', sub: 'sistema.json, DECISIONS.md, AGENTS.md' })
-  for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) own(assess, cell(x, z, 0, 'x', T.stone))
+  own(assess, profile(spanShape(3, 0), 'x', T.stone, 0, 0, 3))
   wp(0, 0, 0)
   const grid = []
   for (let i = -1; i <= 2; i++) grid.push(box(3, 0.015, 0.035, T.line, 0, 0.008, i - 0.5), box(0.035, 0.015, 3, T.line, i - 0.5, 0.008, 0))
@@ -255,23 +268,25 @@ function build() {
 
   // 2. Visual direction: a lookout with three windows; the chosen one stays lit.
   const dir = add({ id: 'direction', title: 'Explore the visual direction', sub: 'visual-direction.html, specimen' })
-  walk(3, dir)
-  { const p = ledge(dir, -1)
+  walk(5, dir)
+  { ledges(dir, -3, -1)
+    const p = at(-2, 1)
     const look = box(0.8, 1.3, 0.8, T.stone, p.x, cur.y + 0.65, p.z)
     const panes = [-0.24, 0, 0.24].map(o => box(0.15, 0.4, 0.04, T.pane, p.x + o, cur.y + 0.85, p.z + 0.42))
     own(dir, look, ...panes)
     dir.anim = k => panes.forEach((pn, i) => pn.material.color.set(k <= 0.02 ? T.pane : k < 0.55 ? T.lit : i === 1 ? T.lit : T.pane)) }
   plate(dir, 'success')
+  walk(2, dir)
 
   gate('direction-approved', 'Direction approved', 'circle')
   d = 1
 
   // 3. DESIGN.md: tablets lying on a ledge hinge up, one per section.
   const dmd = add({ id: 'design-md', title: 'Write DESIGN.md', sub: 'DESIGN.md: overview, colors, type, layout…' })
-  walk(2, dmd)
-  { ledge(dmd, -1); ledge(dmd, 0)
+  walk(5, dmd)
+  { ledges(dmd, -3, -1)
     const tabs = [0, 1, 2].map(i => {
-      const p = at(-1.3 + i * 0.6, 1)
+      const p = at(-2.6 + i * 0.6, 1)
       const g = new THREE.BoxGeometry(0.1, 0.72, 0.42); g.translate(0, 0.36, 0)
       const t = new THREE.Mesh(g, mat(T.stone)); t.position.set(p.x + 0.25, cur.y, p.z); own(dmd, t); return t
     })
@@ -279,11 +294,12 @@ function build() {
 
   // 4. Voice and tone (optional): a spur on the open side, a step lower.
   const voice = add({ id: 'voice', title: 'Voice and tone', sub: 'Optional · VOICE_AND_TONE.md', optional: true })
-  { const a = at(0, -1), b = at(0, -2)
-    own(voice, cell(a.x, a.z, cur.y - 0.25, axis(), T.stone), cell(b.x, b.z, cur.y - 0.25, axis(), T.stone))
+  { const c = at(0, -1.5), b = at(0, -2)
+    own(voice, profile(spanShape(2, cur.y - 0.25), axis() === 'x' ? 'z' : 'x', T.stone, c.x, c.z))
     const g = new THREE.BoxGeometry(0.42, 0.45, 0.1); g.translate(0, 0.225, 0.2)
     const t = new THREE.Mesh(g, mat(T.stone)); t.position.set(b.x, cur.y - 0.25, b.z); own(voice, t)
     voice.anim = k => { t.rotation.x = -((1 - k) ** 3) * Math.PI / 2 } }
+  walk(2, voice)
 
   // 5. Color: raised neutral columns slide down, one after another, taking the ramp's stops (D61).
   const color = add({ id: 'color', title: 'Generate the color scheme', sub: 'palette.json, color.json, color.dark.json' })
@@ -301,20 +317,21 @@ function build() {
       m.material.color.copy(stone).lerp(new THREE.Color(RAMP[i]), e)
     }) }
   plate(color, 'success')
+  walk(3, color)
   d = 0
 
   // 6. Type scale: slabs on a ledge rise, each taller by the scale's ratio.
   const type = add({ id: 'type', title: 'Build the type scale', sub: 'typography.json' })
-  walk(3, type)
-  { ledge(type, -2); ledge(type, -1); ledge(type, 0)
+  walk(5, type)
+  { ledges(type, -3, -1)
     const y = cur.y
-    const slabs = [0, 1, 2, 3, 4].map(i => { const p = at(-2.2 + i * 0.55, 1); const h = 0.22 * 1.25 ** (i * 1.7); const s = box(0.4, h, 0.6, T.stone, p.x, y + h / 2, p.z); s.userData.h = h; own(type, s); return s })
+    const slabs = [0, 1, 2, 3, 4].map(i => { const p = at(-3.2 + i * 0.55, 1); const h = 0.22 * 1.25 ** (i * 1.7); const s = box(0.4, h, 0.6, T.stone, p.x, y + h / 2, p.z); s.userData.h = h; own(type, s); return s })
     type.anim = k => slabs.forEach((s, i) => { const kk = Math.min(1, Math.max(0, k * 1.6 - i * 0.12)), e = 1 - (1 - kk) ** 3; s.scale.y = Math.max(e, 0.001); s.position.y = y + (s.userData.h * e) / 2 }) }
   plate(type, 'success')
 
   // 7. Shape: inlays set down onto the deck, each corner rounder.
   const shape = add({ id: 'shape', title: 'Set shape and elevation', sub: 'shape.json' })
-  walk(2, shape)
+  walk(3, shape)
   { const y = cur.y
     const inlays = [0, 0.05, 0.1, 0.17].map((r, i) => {
       const s = new THREE.Shape(), w = 0.17
@@ -324,17 +341,19 @@ function build() {
       m.position.set(p.x, y, p.z); own(shape, m); return m
     })
     shape.anim = k => inlays.forEach((m, i) => { const kk = Math.min(1, Math.max(0, k * 1.7 - i * 0.18)), e = 1 - (1 - kk) ** 3; m.position.y = y + 1.4 * (1 - e); m.visible = kk > 0 }) }
+  walk(2, shape)
   d = 1
 
   // 8. Spacing: columns that start side by side slide apart to the spacing scale.
   const spacing = add({ id: 'spacing', title: 'Set the spacing scale', sub: 'spacing.json' })
-  walk(3, spacing)
-  { ledge(spacing, -2); ledge(spacing, -1); ledge(spacing, 0)
-    const y = cur.y, f = fwd().slice(), start = at(-2.45, 1), gaps = [0, 0.12, 0.3, 0.6, 1.08]
+  walk(5, spacing)
+  { ledges(spacing, -3, -1)
+    const y = cur.y, f = fwd().slice(), start = at(-3.45, 1), gaps = [0, 0.12, 0.3, 0.6, 1.08]
     const pillars = gaps.map((g, i) => { const m = box(0.14, 1.1, 0.14, T.stone, start.x, y + 0.55, start.z); own(spacing, m); m.userData.a = i * 0.14; m.userData.b = i * 0.14 + g * 1.5; return m })
     spacing.anim = k => pillars.forEach(m => { const e = 1 - (1 - k) ** 3, o = m.userData.a + (m.userData.b - m.userData.a) * e; m.position.x = start.x + f[0] * o; m.position.z = start.z + f[1] * o }) }
+  walk(1, spacing)
 
-  // 9. Token build: a gap in the walkway until the bridge slides in from the open side.
+  // 9. Token build: a gap in the walkway until the bridge (one arch) slides in from the open side.
   const tok = add({ id: 'pipeline', title: 'Compile the tokens', sub: 'style-dictionary.config.mjs, compiled CSS' })
   walk(1, tok)
   { const mid = at(1), side = [-back()[0], -back()[1]]
@@ -346,31 +365,35 @@ function build() {
 
   // 10. Figma (optional): a pool on a ledge fills.
   const figma = add({ id: 'figma', title: 'Set up Figma', sub: 'Optional · Figma variables', optional: true })
-  { const p = ledge(figma, 0)
+  { ledges(figma, 0, 0)
+    const p = at(0, 1)
     const rim = box(0.86, 0.14, 0.86, T.stone, p.x, cur.y + 0.07, p.z)
     const water = box(0.7, 0.03, 0.7, T.water, p.x, cur.y + 0.13, p.z)
     own(figma, rim, water)
     figma.anim = k => { water.scale.set(Math.max(k, 0.001), 1, Math.max(k, 0.001)) } }
+  walk(2, figma)
 
   gate('foundations-approved', 'Foundations approved', 'square')
   d = 0
 
   // 11. The end of the run: a platform where the system's mark rises.
   const fin = add({ id: 'finale', title: 'The system in your app', sub: 'token-check.html', finale: true })
-  walk(1, fin)
+  walk(3, fin)
   { const c = at(2)
-    for (let i = 0; i < 3; i++) for (let j = -1; j <= 1; j++) { const p = at(1 + i, j); own(fin, cell(p.x, p.z, cur.y, 'x', T.stone)) }
+    own(fin, profile(spanShape(3, cur.y), axis(), T.stone, c.x, c.z, 3))
     const dais = box(1.4, 0.25, 1.4, T.stone, c.x, cur.y + 0.125, c.z), dais2 = box(0.9, 0.2, 0.9, T.stone, c.x, cur.y + 0.35, c.z)
     own(fin, dais, dais2)
     const a1 = at(1); wp(a1.x, cur.y, a1.z); wp(c.x, cur.y + 0.45, c.z)
-    const mark = logoMark(), y0 = cur.y + 0.75
+    fin.end = waypoints.length - 1
+    // Half the earlier size; it rises from the dais to hang well clear of it.
+    const mark = logoMark(), top = cur.y + 0.45, y0 = top + 0.35, y1 = top + 2.35
     mark.position.set(c.x, y0, c.z); mark.rotation.y = Math.PI / 4; mark.visible = false; scene.add(mark)
     const mats = []; mark.traverse(o => o.material && mats.push(o.material))
     fin.anim = k => {
       const e = 1 - (1 - k) ** 3
       mark.visible = k > 0; mats.forEach(m => (m.opacity = Math.min(1, k * 2)))
-      mark.scale.setScalar(0.5 + 1.1 * e)
-      mark.position.y = y0 + 1.9 * e
+      mark.scale.setScalar(0.3 + 0.5 * e)
+      mark.position.y = y0 + (y1 - y0) * e
       mark.rotation.y = Math.PI / 4 - (1 - e) * Math.PI * 2
     }
     const end = at(3); cur.x = end.x; cur.z = end.z }
@@ -404,10 +427,11 @@ function build() {
   for (const w of waypoints) sceneBox.expandByPoint(new THREE.Vector3(w.x, w.y, w.z))
   sceneBox.max.y += 2.5; sceneBox.min.y -= 1
   resize()
+  view.fitZoom = overviewZoom()
 }
 
 // ─── camera: a fixed view that eases after the orb, and pulls back at the end ─
-const view = { target: new THREE.Vector3(), overview: 0 }
+const view = { target: new THREE.Vector3(), overview: 0, fitZoom: 0.5 }
 const OFFSET = new THREE.Vector3(40, 34, 40)
 function resize() {
   const w = canvas.parentElement.clientWidth, h = Math.round(Math.min(innerWidth < 760 ? 520 : 760, innerHeight * 0.86))
@@ -417,11 +441,22 @@ function resize() {
   camera.left = (-VIEW * aspect) / 2; camera.right = (VIEW * aspect) / 2; camera.top = VIEW / 2; camera.bottom = -VIEW / 2
   camera.near = 0.1; camera.far = 500
   camera.updateProjectionMatrix()
+  if (sceneBox) view.fitZoom = overviewZoom()
+}
+/** The zoom at which the whole walkway fits the view, with a margin. */
+function overviewZoom() {
+  const c = sceneBox.getCenter(new THREE.Vector3()), cam = camera.clone()
+  cam.position.copy(c).add(OFFSET); cam.lookAt(c); cam.updateMatrixWorld()
+  const xs = [], ys = []
+  for (const w of waypoints) for (const dy of [-1.2, 2.8]) {
+    const v = new THREE.Vector3(w.x, w.y + dy, w.z).applyMatrix4(cam.matrixWorldInverse); xs.push(v.x); ys.push(v.y)
+  }
+  return Math.min((camera.right - camera.left) / (Math.max(...xs) - Math.min(...xs)), (camera.top - camera.bottom) / (Math.max(...ys) - Math.min(...ys))) * 0.9
 }
 function placeCamera() {
   const ov = view.overview, t = view.target.clone().lerp(sceneBox.getCenter(new THREE.Vector3()), ov)
   camera.position.copy(t).add(OFFSET); camera.lookAt(t)
-  camera.zoom = 1 + (0.5 - 1) * ov
+  camera.zoom = 1 + (view.fitZoom - 1) * ov
   camera.updateProjectionMatrix()
 }
 
@@ -456,7 +491,7 @@ function walkOrb(from, to) {
 let progress = 0, selected = -1, busy = false
 const LAST = () => items.findIndex(i => i.finale)
 /** Where the orb waits before step p: the end of the stretch before it; after the last step, the dais. */
-const stopFor = p => (p > LAST() ? items[LAST()].wp + 2 : Math.max(0, items[p].wp - 1))
+const stopFor = p => (p > LAST() ? items[LAST()].end : Math.max(0, items[p].wp - 1))
 function setBuilt(item, k) { const extra = item.beyond ? UNBUILT + 0.15 : UNBUILT * (1 - k); for (const m of item.parts) m.material.userData.extra.value = extra }
 function setOverview(k) { view.overview = k; U.uR0.value = 3.2 + 60 * k; U.uR1.value = 9.5 + 80 * k }
 function drawState(p) {
