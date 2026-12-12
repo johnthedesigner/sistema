@@ -13,6 +13,11 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, a continuous run and full-bleed scroll
+
+- The run is now one number, T (step i spans i to i + 1: the walk to its trigger, then its mechanism), and every frame is drawn from it. T moves toward a goal set by the step buttons or the scroll position, a little faster when more than a step away (up to about twice), and can turn around in the middle of a step.
+- Scroll mode: the scene fills the screen under the text with its focus to the right and a fade behind the copy; each section has Previous and Next. The final platform has an arch through each visible face, crossing under the dais.
+
 ### 2026-12-12 — V8.5, fog on the view
 
 - Owner: the fog is centered on the view rather than the orb, so the arrival stair fades out above the first platform; the stair is 14 cells and the orb starts at its top, outside the view.

@@ -46,19 +46,31 @@ label.toggle { font-size: 13px; display: inline-flex; gap: 6px; align-items: cen
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .stage { order: -1; position: static; } }
 .modes { font-size: 13px; margin: -12px 0 24px; color: var(--on-surface-faint); }
 .modes a { color: var(--primary); } .modes a[aria-current="page"] { color: var(--on-surface); text-decoration: none; font-weight: 500; }
-/* Scroll mode: text sections beside a sticky scene; where you've read to decides where the run is. */
-.scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; }
+/* Scroll mode: the scene fills the screen under the text; where you've read to decides where the run is. */
+body.scroll { overflow-x: clip; }
+.scrolly { display: grid; width: 100vw; margin-left: calc(50% - 50vw); }
+.scrolly > * { grid-area: 1 / 1; }
 .scrolly[hidden] { display: none; }
-.scrolly .text section { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; max-width: 42ch; }
+.scrolly .text { position: relative; z-index: 1; padding: 0 max(20px, calc(50vw - 570px)); pointer-events: none; }
+.scrolly .text section { pointer-events: auto; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; max-width: 40ch; }
+.scrolly .nav { display: flex; gap: 8px; margin-top: 20px; }
 .scrolly .text section:first-child { min-height: 60vh; }
 .scrolly .text section:last-child { min-height: 100vh; }
 .scrolly h2 { font: 600 25px/1.3 "Plus Jakarta Sans", sans-serif; margin: 0 0 8px; }
 .scrolly p { color: var(--on-surface-muted); margin: 0; }
 .scrolly .kind { font: 500 13px/1.35 Inter, sans-serif; color: var(--primary); margin: 0 0 6px; }
 .scrolly .files { font: 400 13px/1.5 "JetBrains Mono", ui-monospace, monospace; color: var(--on-surface-faint); margin-top: 10px; }
-#stage2 { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
-#stage2 .stage { position: static; width: 100%; }
-@media (max-width: 760px) { .scrolly { grid-template-columns: 1fr; gap: 0; } #stage2 { order: -1; height: 56vh; z-index: 1; background: var(--surface); } .scrolly .text section { min-height: 70vh; } }
+#stage2 { position: sticky; top: 0; height: 100vh; align-self: start; z-index: 0; }
+#stage2 .stage { position: static; width: 100%; border-radius: 0; }
+#stage2::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to right, var(--surface) 0, color-mix(in srgb, var(--surface) 82%, transparent) max(300px, 26%), transparent max(560px, 48%)); }
+@media (max-width: 760px) {
+  .scrolly { width: auto; margin-left: 0; }
+  .scrolly > * { grid-area: auto; }
+  #stage2 { height: 56vh; z-index: 1; background: var(--surface); }
+  #stage2::after { display: none; }
+  .scrolly .text { padding: 0; }
+  .scrolly .text section { min-height: 70vh; }
+}
 </style>
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -494,7 +506,14 @@ function build() {
   d = 1
   walk(3, fin)
   { const c = at(2)
-    own(fin, profile(spanShape(3, cur.y), axis(), T.stone, c.x, c.z, 3))
+    // An arch through each face of the platform: corner piers, an arch cell on each side, and the
+    // crown of the crossing at the center.
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+      const x = c.x + i, z = c.z + j, top = cur.y
+      if (i && j) own(fin, box(1, top - BASE, 1, T.stone, x, (top + BASE) / 2, z))
+      else if (!i && !j) own(fin, box(1, 0.7, 1, T.stone, x, top - 0.35, z))
+      else own(fin, profile(archShape(top), i ? 'z' : 'x', T.stone, x, z))
+    }
     const dais = box(1.4, 0.25, 1.4, T.stone, c.x, cur.y + 0.125, c.z), dais2 = box(0.9, 0.2, 0.9, T.stone, c.x, cur.y + 0.35, c.z)
     own(fin, dais, dais2)
     const a1 = at(1); wp(a1.x, cur.y, a1.z); wp(c.x, cur.y + 0.45, c.z)
@@ -549,54 +568,80 @@ function build() {
     composer.addPass(new OutputPass())
     composer.setSize(canvas.clientWidth, canvas.clientHeight)
   }
-  view.fitZoom = overviewZoom()
 }
 
-// ─── camera: a fixed view that eases after the orb, and pulls back at the end ─
-const view = { target: new THREE.Vector3(), overview: 0, fitZoom: 0.5 }
+// ─── camera: a fixed view that eases after the orb ──────────────────────────
+const view = { target: new THREE.Vector3() }
 const OFFSET = new THREE.Vector3(40, 34, 40)
+const FULL = () => SCROLL && innerWidth >= 760
 function resize() {
-  const w = canvas.parentElement.clientWidth, h = SCROLL ? Math.round(innerHeight * (innerWidth < 760 ? 0.54 : 0.86)) : Math.round(Math.min(innerWidth < 760 ? 520 : 760, innerHeight * 0.86))
+  const full = FULL()
+  const w = full ? document.documentElement.clientWidth : canvas.parentElement.clientWidth
+  const h = SCROLL ? Math.round(innerHeight * (full ? 1 : 0.54)) : Math.round(Math.min(innerWidth < 760 ? 520 : 760, innerHeight * 0.86))
   renderer.setSize(w, h)
   composer?.setSize(w, h)
-  const aspect = w / h
+  // In scroll mode the scene fills the screen under the text; its focus sits right of center, clear of the text.
+  const hw = (VIEW * w / h) / 2, off = full ? hw * 0.36 : 0
   camera = camera || new THREE.OrthographicCamera()
-  camera.left = (-VIEW * aspect) / 2; camera.right = (VIEW * aspect) / 2; camera.top = VIEW / 2; camera.bottom = -VIEW / 2
+  camera.left = -hw - off; camera.right = hw - off; camera.top = VIEW / 2; camera.bottom = -VIEW / 2
   camera.near = 0.1; camera.far = 500
   camera.updateProjectionMatrix()
-  if (sceneBox) view.fitZoom = overviewZoom()
 }
-/** The zoom at which the whole walkway fits the view, with a margin. */
-function overviewZoom() {
-  const c = sceneBox.getCenter(new THREE.Vector3()), cam = camera.clone()
-  cam.position.copy(c).add(OFFSET); cam.lookAt(c); cam.updateMatrixWorld()
-  const xs = [], ys = []
-  for (const w of waypoints) for (const [dx, dy, dz] of [[0, -1.6, 0], [0, 2.8, 0], [1.5, -0.6, 1.5], [-1.5, -0.6, -1.5], [1.5, -0.6, -1.5], [-1.5, -0.6, 1.5]]) {
-    const v = new THREE.Vector3(w.x + dx, w.y + dy, w.z + dz).applyMatrix4(cam.matrixWorldInverse); xs.push(v.x); ys.push(v.y)
-  }
-  // Center on the walkway as seen, not on its bounding box.
-  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion)
-  view.ovCenter = c.clone().addScaledVector(right, (Math.max(...xs) + Math.min(...xs)) / 2).addScaledVector(up, (Math.max(...ys) + Math.min(...ys)) / 2)
-  return Math.min((camera.right - camera.left) / (Math.max(...xs) - Math.min(...xs)), (camera.top - camera.bottom) / (Math.max(...ys) - Math.min(...ys))) * 0.92
-}
-function placeCamera() {
-  const ov = view.overview, t = view.target.clone().lerp(view.ovCenter ?? sceneBox.getCenter(new THREE.Vector3()), ov)
-  camera.position.copy(t).add(OFFSET); camera.lookAt(t)
-  camera.zoom = 1 + (view.fitZoom - 1) * ov
-  camera.updateProjectionMatrix()
-}
+function placeCamera() { camera.position.copy(view.target).add(OFFSET); camera.lookAt(view.target) }
 
-// ─── animation ───────────────────────────────────────────────────────────────
-let tweens = [], last = performance.now(), clock = 0, visible = true, rush = 1
+// ─── the run as one number ──────────────────────────────────────────────────
+// T runs from 0 to the number of steps. Step i takes up [i, i + 1]: first the orb rolls to the step's
+// trigger, then its mechanism runs. Everything on screen is drawn from T, so T can move toward any
+// goal, speed up when it's far behind, and turn around in the middle of a step.
+let T = 0, goal = 0, vel = 0, last = performance.now(), clock = 0, visible = true
 const orbBase = new THREE.Vector3()
 let orbF = 0 // the orb's place along the waypoints
-function tween(dur, fn) {
-  return new Promise(res => { if (reduce) { fn(1); res(); return } tweens.push({ t0: performance.now(), dur: dur * rush, fn, res }) })
+const N = () => LAST() + 1
+const ANIM_MS = it => (it.finale ? 4200 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' ? 2600 : 1300)
+function pathPoint(f) { const i = Math.min(Math.floor(f), waypoints.length - 1), t = f - i, a = waypoints[i], b = waypoints[Math.min(i + 1, waypoints.length - 1)]; return new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t) }
+/** Each step's walk (by distance) and how long its walk and mechanism take. */
+function prepare() {
+  items.forEach((it, i) => {
+    if (it.beyond) return
+    const from = stopFor(i), steps = [], acc = [0]
+    for (let f = from; f < it.trigger; f++) steps.push(f)
+    steps.forEach(f => acc.push(acc[acc.length - 1] + pathPoint(f).distanceTo(pathPoint(f + 1))))
+    const L = acc[acc.length - 1], walkMs = L ? 350 + L * 330 : 0
+    it.walk = { from, steps, acc, L }; it.ms = walkMs + ANIM_MS(it); it.wf = walkMs / it.ms
+  })
 }
-const easeIO = k => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2)
+/** Where the orb is t of the way through a step's walk: easing in, a constant speed through bends, easing out. */
+function walkAt(it, t) {
+  const { from, steps, acc, L } = it.walk
+  if (!L) return from
+  const ramp = Math.min(0.9, L / 2), ta = ramp / (L + ramp), v = L / (1 - ta)
+  const d = t < ta ? 0.5 * v * t * t / ta : t > 1 - ta ? L - 0.5 * v * (1 - t) ** 2 / ta : v * (t - ta / 2)
+  let i = 1; while (i < acc.length - 1 && acc[i] < d) i++
+  return steps[i - 1] + Math.min(1, (d - acc[i - 1]) / (acc[i] - acc[i - 1] || 1))
+}
+function applyT() {
+  const n = N()
+  items.forEach((it, i) => { if (!it.beyond) { const l = Math.min(1, Math.max(0, T - i)); it.anim(l <= it.wf ? 0 : (l - it.wf) / (1 - it.wf)) } })
+  const i = Math.min(Math.floor(T), n - 1), l = Math.min(1, T - i), it = items[i]
+  orbF = it.wf > 0 ? walkAt(it, Math.min(1, l / it.wf)) : it.trigger
+  orbBase.copy(pathPoint(orbF))
+  const p = Math.min(n, Math.floor(T + 1e-6))
+  if (p !== progress) { progress = p; render() }
+}
+function setGoal(g) { goal = Math.max(0, Math.min(N(), g)) }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt
-  tweens = tweens.filter(t => { const k = Math.min(1, Math.max(0, (now - t.t0) / t.dur)); t.fn(k); if (k >= 1) { t.res(); return false } return true })
+  const dist = goal - T
+  if (reduce) { T = goal; vel = 0 }
+  else if (Math.abs(dist) > 1e-5) {
+    const it = items[Math.max(0, Math.min(N() - 1, dist > 0 ? Math.floor(T) : Math.ceil(T) - 1))]
+    // A little faster when the reader is more than a step ahead (or behind); never more than about twice.
+    const behind = Math.abs(dist), boost = behind > 3 ? 1.9 : behind > 2 ? 1.6 : behind > 1 ? 1.3 : 1
+    vel += (Math.sign(dist) * boost * 1000 / it.ms - vel) * (1 - Math.exp(-dt * 6)) // eases into speed and turns around smoothly
+    const next = T + vel * dt
+    if ((goal - next) * Math.sign(dist) <= 0) { T = goal; vel = 0 } else T = next
+  } else vel = 0
+  applyT()
   // The view eases after the orb (holding on the first platform until the orb leaves it).
   view.target.lerp(cameraGoal(), reduce ? 1 : 1 - Math.exp(-dt * 2.6))
   U.uFocus.value.copy(view.target) // the fog is centered on the view, not the orb
@@ -607,65 +652,15 @@ function frame(now) {
   if (visible) requestAnimationFrame(frame)
 }
 new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { last = performance.now(); requestAnimationFrame(frame) } }).observe(canvas)
-
 /** The view holds on the first platform until the orb walks off it. */
 function cameraGoal() { const a = items[0].arrive; return orbF <= a ? pathPoint(a) : orbBase }
-function pathPoint(f) { const i = Math.min(Math.floor(f), waypoints.length - 1), t = f - i, a = waypoints[i], b = waypoints[Math.min(i + 1, waypoints.length - 1)]; return new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t) }
-/**
- * Walk the orb along the waypoints, forwards or back, by distance: it eases in, holds a constant
- * speed through every bend, and eases out (a trapezoid speed profile).
- */
-function walkOrb(from, to) {
-  const place = f => { orbF = f; orbBase.copy(pathPoint(f)) }
-  if (to === from) { place(to); return Promise.resolve() }
-  const dir = Math.sign(to - from), steps = [], acc = [0]
-  for (let f = from; f !== to; f += dir) steps.push(f)
-  steps.forEach(f => acc.push(acc[acc.length - 1] + pathPoint(f).distanceTo(pathPoint(f + dir))))
-  const L = acc[acc.length - 1], ramp = Math.min(0.9, L / 2), dur = 350 + L * 330
-  const sAt = t => { // distance covered at time t (0..1), with ramps of `ramp` units at each end
-    const ta = ramp / (L + ramp), v = L / (1 - ta)
-    if (t < ta) return 0.5 * v * t * t / ta
-    if (t > 1 - ta) return L - 0.5 * v * (1 - t) ** 2 / ta
-    return v * (t - ta / 2)
-  }
-  return tween(dur, k => {
-    const d = sAt(k)
-    let i = 1; while (i < acc.length - 1 && acc[i] < d) i++
-    const seg = acc[i] - acc[i - 1] || 1
-    place(steps[i - 1] + dir * Math.min(1, (d - acc[i - 1]) / seg))
-  })
-}
 
 // ─── state ───────────────────────────────────────────────────────────────────
-let progress = 0, selected = -1, busy = false
+let progress = 0, selected = -1
 const LAST = () => items.findIndex(i => i.finale)
-/** Where the orb waits before step p: the end of the stretch before it; after the last step, the dais. */
+/** Where the orb waits before step p: on the last trigger it reached; at first, the top of the stair. */
 const stopFor = p => (p === 0 ? items[0].start : items[Math.min(p, LAST() + 1) - 1].trigger)
-function setOverview(k) { view.overview = k; U.uR0.value = 3.2 + 60 * k; U.uR1.value = 9.5 + 80 * k }
-function drawState(p) {
-  items.forEach((it, i) => it.anim(i < p ? 1 : 0))
-  orbF = stopFor(p); orbBase.copy(pathPoint(orbF)); view.target.copy(cameraGoal()); U.uFocus.value.copy(view.target)
-}
-async function complete() {
-  if (progress > LAST()) return
-  const it = items[progress], from = stopFor(progress)
-  progress++
-  render()
-  // Roll to the step's trigger (a plate, or the spot under a symbol); the mechanism runs when it arrives.
-  await walkOrb(from, it.trigger)
-  await tween(it.finale ? 4200 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' ? 2600 : 1300, k => it.anim(k))
-}
-
-/** Undo the last step: its mechanism runs backwards and the orb walks back. */
-async function uncomplete() {
-  if (progress <= 0) return
-  const from = stopFor(progress)
-  progress--
-  const it = items[progress]
-  render()
-  await tween(it.gate || it.finale ? 1200 : 900, k => it.anim(1 - k))
-  await walkOrb(from, stopFor(progress))
-}
+function jumpTo(p) { T = goal = p; vel = 0; applyT(); view.target.copy(cameraGoal()); U.uFocus.value.copy(view.target) }
 
 // ─── the step list (the timeline's stand-in) ─────────────────────────────────
 const list = document.getElementById('steps')
@@ -676,7 +671,7 @@ function render() {
     li.className = `${i < progress ? 'done' : i === progress ? 'next' : ''} ${it.gate ? 'gate' : ''}`
     const status = it.beyond ? it.sub : i < progress ? (it.gate ? 'Approved' : 'Done') : i === progress ? (it.gate ? 'Waiting for your approval' : 'Next') : it.sub
     li.innerHTML = `<button aria-current="${i === selected}" ${it.beyond ? 'disabled' : ''}><span class="dot"></span><span><span class="t">${it.title}</span><span class="s">${status}</span></span></button>`
-    if (!it.beyond) li.querySelector('button').onclick = () => { select(i); jump(i) }
+    if (!it.beyond) li.querySelector('button').onclick = () => { select(i); setGoal(i) }
     list.append(li)
   })
 }
@@ -684,10 +679,6 @@ function select(i) {
   selected = i
   items.forEach((it, j) => it.parts.forEach(p => { p.userData.selected = j === i; applyEmissive(p) }))
   render()
-}
-async function run(fn) { if (busy) return; busy = true; try { await fn() } finally { busy = false } }
-function jump(i) {
-  return run(async () => { if (i < progress) { progress = i; drawState(progress); render() } else while (progress < i) { drawState(progress); await complete() } })
 }
 
 const ray = new THREE.Raycaster()
@@ -697,12 +688,12 @@ canvas.addEventListener('click', e => {
   const hit = ray.intersectObjects(scene.children, true).find(h => h.object.userData.owner && !h.object.userData.owner.beyond)
   if (hit) select(items.indexOf(hit.object.userData.owner))
 })
-document.getElementById('next').onclick = () => run(complete)
-document.getElementById('all').onclick = () => run(async () => { while (progress <= LAST()) await complete() })
-document.getElementById('reset').onclick = () => { if (busy) return; progress = 0; drawState(0); select(-1) }
+document.getElementById('next').onclick = () => setGoal(Math.floor(goal + 1e-6) + 1)
+document.getElementById('all').onclick = () => setGoal(N())
+document.getElementById('reset').onclick = () => { jumpTo(0); select(-1) }
 const rm = document.getElementById('rm'); rm.checked = reduce; rm.onchange = () => { reduce = rm.checked }
 const themeBtn = document.getElementById('theme')
-function applyTheme() { document.documentElement.dataset.theme = theme; themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; build(); drawState(progress); select(selected) }
+function applyTheme() { document.documentElement.dataset.theme = theme; themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; build(); prepare(); jumpTo(T); select(selected) }
 themeBtn.onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme() }
 addEventListener('resize', resize)
 
@@ -723,15 +714,11 @@ const TEXT = {
   'foundations-approved': ['Foundations approved', 'You check the compiled tokens against what you approved.'],
   finale: ['The system is in your app', 'You can stop here: the foundations are a complete result. Components and pages are a later choice.'],
 }
-let target = 0, syncing = false
-/** Play steps forwards or back, one at a time and in order, until the run matches where the reader is. */
-async function sync() {
-  if (syncing) return
-  syncing = true
-  while (progress !== target) { rush = Math.abs(target - progress) > 1 ? 0.4 : 1; if (progress < target) await complete(); else await uncomplete() }
-  rush = 1; syncing = false
-}
+/** The line a section's middle crosses to become current: the middle of the screen, or on phones the text below the scene. */
+const LINE = () => (innerWidth < 760 ? 0.77 : 0.5)
+function scrollToSection(sec) { if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + scrollY + sec.offsetHeight / 2 - innerHeight * LINE(), behavior: reduce ? 'auto' : 'smooth' }) }
 function setupScroll() {
+  document.body.classList.add('scroll')
   document.querySelector('.layout').hidden = true
   const box = document.querySelector('.scrolly'); box.hidden = false
   document.getElementById('stage2').append(document.querySelector('.stage'))
@@ -739,8 +726,16 @@ function setupScroll() {
   const add = (key, t, kind) => { const [h, body] = TEXT[key]; const sec = document.createElement('section'); sec.dataset.t = t; sec.innerHTML = `${kind ? `<p class="kind">${kind}</p>` : ''}<h2>${h}</h2><p>${body}</p>`; text.append(sec); return sec }
   add('intro', 0)
   items.forEach((it, i) => { if (!it.beyond) { const sec = add(it.id, i + 1, it.gate ? 'Your approval' : it.optional ? 'Optional' : ''); if (!it.gate && it.sub) sec.insertAdjacentHTML('beforeend', `<p class="files">${it.sub.replace('Optional · ', '')}</p>`) } })
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { target = +e.target.dataset.t; sync() } }), { rootMargin: innerWidth < 760 ? '-76% 0px -22% 0px' : '-48% 0px -48% 0px' }) // on phones, the line sits in the text below the scene
-  text.querySelectorAll('section').forEach(sec => io.observe(sec))
+  const secs = [...text.querySelectorAll('section')]
+  secs.forEach((sec, i) => {
+    const nav = document.createElement('div'); nav.className = 'nav'
+    if (i > 0) { const b = document.createElement('button'); b.textContent = 'Previous'; b.onclick = () => scrollToSection(secs[i - 1]); nav.append(b) }
+    if (i < secs.length - 1) { const b = document.createElement('button'); b.className = 'primary'; b.textContent = 'Next'; b.onclick = () => scrollToSection(secs[i + 1]); nav.append(b) }
+    sec.append(nav)
+  })
+  // On phones, the line sits in the text below the scene.
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setGoal(+e.target.dataset.t) }), { rootMargin: innerWidth < 760 ? '-76% 0px -22% 0px' : '-48% 0px -48% 0px' })
+  secs.forEach(sec => io.observe(sec))
   resize()
 }
 
@@ -750,7 +745,7 @@ document.getElementById(SCROLL ? 'm-scroll' : 'm-step').setAttribute('aria-curre
 if (q.get('theme')) theme = q.get('theme')
 applyTheme()
 if (SCROLL) setupScroll()
-if (q.get('step')) { progress = Math.min(+q.get('step'), LAST() + 1); drawState(progress); render() }
+if (q.get('step')) jumpTo(Math.min(+q.get('step'), N()))
 requestAnimationFrame(frame)
 window.__ready = true
 </script>
