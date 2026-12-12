@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, fog on the view
+
+- Owner: the fog is centered on the view rather than the orb, so the arrival stair fades out above the first platform; the stair is 14 cells and the orb starts at its top, outside the view.
+
 ### 2026-12-12 — V8.5, the build and Figma
 
 - Owner: the token build's strip and Figma's square read as nothing, and crowded the gate. The build is now a column of five bands (DESIGN.md, color, type, shape, spacing) that light bottom-up before the bridge slides in; Figma is an optional spur toward the viewer ending in a smaller twin column whose bands spin into the same colors. Each has its own stretch and plate, and the gate is three cells further on.

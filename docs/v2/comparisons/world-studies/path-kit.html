@@ -308,9 +308,9 @@ function build() {
   // 1. Assess. The run arrives down a long stair out of the fog, onto a plaza where an
   // armillary (rings for measuring) turns its rings into place and takes on blue.
   const assess = add({ id: 'assess', title: 'Assess the project', sub: 'sistema.json, DECISIONS.md, AGENTS.md' })
-  cur = { x: -11, z: 0, y: 4.5 }; d = 0
-  stairs(9, 4.5, assess)
-  assess.start = assess.wp + 9
+  cur = { x: -16, z: 0, y: 7 }; d = 0
+  stairs(14, 7, assess)
+  assess.start = assess.wp // the top of the stair, outside the view and deep in the fog
   own(assess, profile(spanShape(3, 0), 'x', T.stone, 0, 0, 3))
   wp(0, 0, 0); assess.arrive = waypoints.length - 1
   { const px = 0.55, pz = -0.75
@@ -597,9 +597,9 @@ const easeIO = k => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2)
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt
   tweens = tweens.filter(t => { const k = Math.min(1, Math.max(0, (now - t.t0) / t.dur)); t.fn(k); if (k >= 1) { t.res(); return false } return true })
-  // The view eases after the orb, and the fog is centered on it.
+  // The view eases after the orb (holding on the first platform until the orb leaves it).
   view.target.lerp(cameraGoal(), reduce ? 1 : 1 - Math.exp(-dt * 2.6))
-  U.uFocus.value.lerp(orbBase, reduce ? 1 : 1 - Math.exp(-dt * 3.2))
+  U.uFocus.value.copy(view.target) // the fog is centered on the view, not the orb
   orb.position.copy(orbBase)
   if (!reduce) orb.position.y += Math.sin(clock * 1.7) * 0.07 + Math.sin(clock * 0.9) * 0.03
   placeCamera()
@@ -644,7 +644,7 @@ const stopFor = p => (p === 0 ? items[0].start : items[Math.min(p, LAST() + 1) -
 function setOverview(k) { view.overview = k; U.uR0.value = 3.2 + 60 * k; U.uR1.value = 9.5 + 80 * k }
 function drawState(p) {
   items.forEach((it, i) => it.anim(i < p ? 1 : 0))
-  orbF = stopFor(p); orbBase.copy(pathPoint(orbF)); view.target.copy(cameraGoal()); U.uFocus.value.copy(orbBase)
+  orbF = stopFor(p); orbBase.copy(pathPoint(orbF)); view.target.copy(cameraGoal()); U.uFocus.value.copy(view.target)
 }
 async function complete() {
   if (progress > LAST()) return
