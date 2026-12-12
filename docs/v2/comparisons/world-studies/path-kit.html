@@ -54,6 +54,9 @@ body.scroll { overflow-x: clip; }
 .scrolly .text { position: relative; z-index: 1; padding: 0 max(20px, calc(50vw - 570px)); pointer-events: none; }
 .scrolly .text section { pointer-events: auto; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; max-width: 40ch; }
 .scrolly .nav { display: flex; gap: 8px; margin-top: 20px; }
+/* A floating theme switch for scroll mode, where the step panel is hidden. */
+.corner { position: fixed; right: 16px; bottom: 16px; z-index: 5; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); }
+.corner[hidden] { display: none; }
 .scrolly .text section:first-child { min-height: 60vh; }
 .scrolly .text section:last-child { min-height: 100vh; }
 .scrolly h2 { font: 600 25px/1.3 "Plus Jakarta Sans", sans-serif; margin: 0 0 8px; }
@@ -82,6 +85,7 @@ body.scroll { overflow-x: clip; }
   <h1>Path kit</h1>
   <p class="lead">Study 1, revised (D59 to D61). Start, from assessing the project to the system in your app, as one walkway on a 1-unit grid that steps down at each approval. Each piece of work completes with its own mechanism; approvals raise their logo shape over the gate; the orb marks where you are and the view follows it. The run ends on a platform where the system's mark rises. Patterns, beyond it, is optional.</p>
   <p class="modes"><a id="m-step" href="?">Step through</a> · <a id="m-scroll" href="?mode=scroll">Scroll through</a></p>
+  <button class="corner" id="theme2" hidden>Dark</button>
   <div class="scrolly" hidden><div class="text" id="text"></div><div id="stage2"></div></div>
   <div class="layout">
     <div class="panel">
@@ -708,8 +712,9 @@ document.getElementById('all').onclick = () => setGoal(N())
 document.getElementById('reset').onclick = () => { jumpTo(0); select(-1) }
 const rm = document.getElementById('rm'); rm.checked = reduce; rm.onchange = () => { reduce = rm.checked }
 const themeBtn = document.getElementById('theme')
-function applyTheme() { document.documentElement.dataset.theme = theme; themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; build(); prepare(); jumpTo(goal); select(selected) }
-themeBtn.onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme() }
+const themeBtn2 = document.getElementById('theme2')
+function applyTheme() { document.documentElement.dataset.theme = theme; themeBtn.textContent = themeBtn2.textContent = theme === 'dark' ? 'Light' : 'Dark'; build(); prepare(); jumpTo(goal); select(selected) }
+themeBtn.onclick = themeBtn2.onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme() }
 addEventListener('resize', resize)
 
 // ─── scroll mode ─────────────────────────────────────────────────────────────
@@ -734,6 +739,7 @@ const LINE = () => (innerWidth < 760 ? 0.77 : 0.5)
 function scrollToSection(sec) { if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + scrollY + sec.offsetHeight / 2 - innerHeight * LINE(), behavior: reduce ? 'auto' : 'smooth' }) }
 function setupScroll() {
   document.body.classList.add('scroll')
+  themeBtn2.hidden = false
   document.querySelector('.layout').hidden = true
   const box = document.querySelector('.scrolly'); box.hidden = false
   document.getElementById('stage2').append(document.querySelector('.stage'))
