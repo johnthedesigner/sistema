@@ -449,35 +449,40 @@ function build() {
   trigger(spacing, spacingT, DONE.sage[2])
   walk(1, spacing)
 
-  // 9. Token build: a gap until the bridge (one arch) slides in from the open side; then its channel fills.
+  // 9. Token build: a column of five bands on a ledge lights from the bottom up, one band in the color of
+  // each foundation it compiles. Then the bridge slides into the gap, joining the foundations to what follows.
   const tok = add({ id: 'pipeline', title: 'Compile the tokens', sub: 'style-dictionary.config.mjs, compiled CSS' })
-  walk(1, tok)
-  const tokT = last()
-  { const mid = at(1), side = [-back()[0], -back()[1]], y = cur.y
+  const BANDS = [DONE.page[3], RAMP[7], DONE.ink[2], DONE.clay[2], DONE.sage[2]] // DESIGN.md, color, type, shape, spacing
+  const column = (cx, cz, y, sc) => BANDS.map((c, i) => box(0.56 * sc, 0.23 * sc, 0.56 * sc, T.stone, cx, y + (0.115 + i * 0.25) * sc, cz))
+  walk(3, tok)
+  const tokT = last() - 1
+  { ledges(tok, -2, 0)
+    const p = at(-1, 1), y = cur.y
+    const bands = column(p.x, p.z, y, 1), cap = box(0.66, 0.1, 0.66, T.stone, p.x, y + 1.3, p.z)
+    own(tok, ...bands, cap)
+    const mid = at(1), side = [-back()[0], -back()[1]]
     const bridge = profile(archShape(y), axis(), T.stone, mid.x, mid.z); own(tok, bridge)
-    const ch = box(axis() === 'x' ? 2 : 0.26, 0.03, axis() === 'z' ? 2 : 0.26, T.stone, at(1.5).x, y + 0.016, at(1.5).z)
-    own(tok, ch)
     tok.anim = k => {
-      const e = stagger(k, 0, 1, 0), slide = Math.min(1, e * 1.6), fill = Math.max(0, e * 2 - 1)
-      bridge.position.x = mid.x + side[0] * 2.2 * (1 - slide); bridge.position.z = mid.z + side[1] * 2.2 * (1 - slide)
-      tint(ch, DONE.flow, fill)
+      bands.forEach((b, i) => tint(b, BANDS[i], stagger(Math.min(1, k * 1.6), i, bands.length, 0.6)))
+      const e = 1 - (1 - Math.max(0, Math.min(1, (k - 0.55) / 0.45))) ** 3
+      bridge.position.x = mid.x + side[0] * 2.2 * (1 - e); bridge.position.z = mid.z + side[1] * 2.2 * (1 - e)
     }
-    cur.x = mid.x; cur.z = mid.z; wp(mid.x, cur.y, mid.z) }
-  walk(1, tok)
-  const figT = last()
-  trigger(tok, tokT, DONE.flow, 'warning')
+    cur.x = mid.x; cur.z = mid.z; wp(mid.x, y, mid.z) }
+  trigger(tok, tokT, BANDS[1], 'warning')
+  walk(2, tok)
 
-  // 10. Figma (optional): a pool on a ledge fills with blue.
+  // 10. Figma (optional): a spur on the open side to a smaller twin of the build's column, the same tokens
+  // in the design tool. Its bands spin in turn and take on the same colors.
   const figma = add({ id: 'figma', title: 'Set up Figma', sub: 'Optional · Figma variables', optional: true })
-  { ledges(figma, 0, 0)
-    const p = at(0, 1)
-    const rim = box(0.86, 0.22, 0.86, T.stone, p.x, cur.y + 0.11, p.z)
-    const water = box(0.7, 0.2, 0.7, T.water, p.x, cur.y + 0.12, p.z)
-    own(figma, rim, water); glow(water)
-    const y = cur.y
-    figma.anim = k => { const e = stagger(k, 0, 1, 0); water.visible = e > 0; water.scale.y = Math.max(e, 0.001); water.position.y = y + 0.02 + 0.1 * e + 0.12 * e } }
-  trigger(figma, figT, T.water)
   walk(2, figma)
+  const figT = last()
+  { const lat = axis() === 'x' ? 'z' : 'x', top = cur.y - 0.25, c = at(0, -1.5), end = at(0, -2)
+    own(figma, profile(spanShape(2, top), lat, T.stone, c.x, c.z))
+    const bands = column(end.x, end.z, top, 0.72), cap = box(0.5, 0.08, 0.5, T.stone, end.x, top + 0.94, end.z)
+    own(figma, ...bands, cap)
+    figma.anim = k => bands.forEach((b, i) => { const e = stagger(k, i, bands.length, 0.6); b.rotation.y = e * Math.PI * 2; tint(b, BANDS[i], e) }) }
+  trigger(figma, figT, BANDS[1])
+  walk(3, figma)
 
   gate('foundations-approved', 'Foundations approved', 'square')
 

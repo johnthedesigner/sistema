@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, the build and Figma
+
+- Owner: the token build's strip and Figma's square read as nothing, and crowded the gate. The build is now a column of five bands (DESIGN.md, color, type, shape, spacing) that light bottom-up before the bridge slides in; Figma is an optional spur toward the viewer ending in a smaller twin column whose bands spin into the same colors. Each has its own stretch and plate, and the gate is three cells further on.
+
 ### 2026-12-12 — V8.5, triggers, scroll mode, motion
 
 - Owner: the view holds on the first platform while the orb comes down the stair and follows only after it leaves; no zoom-out at the end; the orb moves by distance, easing in, at constant speed through bends, and easing out; the gate shapes and the mark rise without scaling and wind down from five turns. One trigger plate per action: the orb rolls onto it, it lights in the step's color, and the mechanism runs; gates and the finale trigger under their symbol. A dot only where a check left findings (the token build).
