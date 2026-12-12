@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, distinct milestones and dark mode
+
+- Owner: the orb is hidden properly behind walls and arches again (it waits two cells before a gate, where the wall doesn't hide it); each milestone has its own mechanism and color (blue survey grid, lit lookout, purple DESIGN.md stele, gold bell for voice, ink type slabs, clay shape blocks that turn, sage spacing columns, a channel that fills in the build, a pool that fills); the walkway runs right, then back left, to a final platform with nothing beyond; a softer, lighter orb. Dark mode: stone with low contrast against the page, a bloom that gives colored pieces a subtle glow, and a much quieter orb. The fog uses a linear background color under the bloom.
+
 ### 2026-12-12 — V8.5, white stone
 
 - Owner: no fade on work not yet reached beyond the distance fog (removed), and white stone with low contrast against the page (light theme relit: strong ambient light, a soft warm sun, cool blue shade).

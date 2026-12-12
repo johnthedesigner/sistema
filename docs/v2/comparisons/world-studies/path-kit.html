@@ -71,15 +71,29 @@ label.toggle { font-size: 13px; display: inline-flex; gap: 6px; align-items: cen
 <script type="module">
 import * as THREE from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 // ─── tokens ──────────────────────────────────────────────────────────────────
 const RAMP = ['#C8DDFF', '#99C0FE', '#5F9BFC', '#2073F0', '#0654BE', '#003B90'] // accent 200..700
 const BRAND = { yellow: '#FFCC33', blue: '#0070FF', red: '#E60026' }
+/** What each kind of work turns when it completes, from Sistema's ramps (palette.json). Status colors stay on the check lamps. */
+const DONE = {
+  survey: '#4087F8',                                   // accent 450
+  page: ['#e5d5ff', '#d0b0fe', '#b782fc', '#9d4fef', '#7d28c9'], // purple 200..600: DESIGN.md's sections
+  bell: '#e5b93b',                                     // yellow 300: voice
+  ink: ['#646971', '#555A61', '#484C54', '#3C4148', '#31363D'],  // neutral 550..750: type is ink
+  clay: ['#ffbeb6', '#fe8e82', '#fa7064', '#f25249'],  // red 250..450: shape
+  sage: ['#abebb6', '#85e298', '#60d57d', '#4fc36d', '#3eb05e'], // green 200..400: spacing
+  flow: '#99C0FE',                                     // accent 300: what flows through the build
+}
 const THEMES = {
   light: { bg: '#FBFBFC', stone: '#FFFFFF', line: '#979CA4', pane: '#3C4148', lit: '#f6c948', water: '#99C0FE', primary: '#1163D8', success: '#1e8a41', warning: '#c97526',
     sky: '#ffffff', ground: '#9fb3df', hemi: 3.1, sun: '#ffe6c8', sunI: 1.4 },
-  dark: { bg: '#0E1014', stone: '#979CA4', line: '#484C54', pane: '#171B20', lit: '#f6c948', water: '#2073F0', primary: '#4087F8', success: '#4fc36d', warning: '#f49748',
-    sky: '#d5e0f5', ground: '#2f4d9c', hemi: 1.7, sun: '#ffd7a3', sunI: 2.1 },
+  dark: { bg: '#0E1014', stone: '#3C4148', line: '#31363D', pane: '#0E1014', lit: '#f6c948', water: '#2073F0', primary: '#4087F8', success: '#4fc36d', warning: '#f49748',
+    sky: '#c9d6f0', ground: '#3b5bb0', hemi: 2.3, sun: '#ffd7a3', sunI: 1.0 },
 }
 const LOGO = `<svg viewBox="0 0 172 192"><path fill-rule="evenodd" d="M69.1123 121.945L42.307 142.588C35.605 147.75 36.994 158.229 44.8092 161.466L115.922 190.922C123.738 194.159 132.13 187.732 131.04 179.343L125.626 137.647L93.1029 151.119C87.4902 153.443 81.0555 150.778 78.7307 145.165L69.1123 121.945Z" fill="#E60026"/><path fill-rule="evenodd" d="M99.08 40.4036L54.8345 58.7307C49.2218 61.0555 46.5565 67.4902 48.8814 73.1029L59.6381 99.0719C56.5194 99.6809 53.297 100 50 100C22.3858 100 0 77.6142 0 50C0 22.3858 22.3858 0 50 0C74.332 0 94.6045 17.3804 99.08 40.4036Z" fill="#FFCC33"/><path d="M69.1123 121.945L103.478 95.4787C110.2 90.3014 120.005 94.3628 121.098 102.777L125.626 137.647L93.1029 151.119C87.4902 153.443 81.0555 150.778 78.7307 145.165L69.1123 121.945Z" fill="#790083"/><path fill-rule="evenodd" d="M69.1123 121.945L59.6381 99.0719C82.6406 94.58 100 74.3173 100 50C100 46.7177 99.6837 43.5093 99.08 40.4036L126.897 28.8814C132.51 26.5565 138.944 29.2218 141.269 34.8345L171.119 106.897C173.443 112.51 170.778 118.944 165.165 121.269L125.626 137.647L121.098 102.777C120.005 94.3628 110.2 90.3014 103.478 95.4787L69.1123 121.945Z" fill="#0070FF"/><path d="M54.8345 58.7307L99.08 40.4036C99.6837 43.5093 100 46.7177 100 50C100 74.3173 82.6406 94.58 59.6381 99.0719L48.8814 73.1029C46.5565 67.4902 49.2218 61.0555 54.8345 58.7307Z" fill="#2C7900"/></svg>`
 
@@ -114,7 +128,13 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, uBg, clamp(max(haze, mist), 0.0, 1.0));
 }
 
 // ─── the unit grid: cells, arches, walls ─────────────────────────────────────
-let scene, camera, items, orb, waypoints, sceneBox
+let scene, camera, items, orb, waypoints, sceneBox, composer
+/** In dark, a colored piece emits its own color, so the bloom gives it a soft glow. Selection overrides it. */
+function glow(m, e = 1) { m.userData.glow = theme === 'dark' ? 0.28 * e : 0; applyEmissive(m) }
+function applyEmissive(m) {
+  if (m.userData.selected) { m.material.emissive.set(THEMES[theme].primary); m.material.emissiveIntensity = 0.28; return }
+  m.material.emissive.copy(m.material.color); m.material.emissiveIntensity = m.userData.glow ?? 0
+}
 /** A mesh from a profile drawn in (u, y), u along `axis`, extruded across it. */
 function profile(shape, axis, color, x, z, depth = 1) {
   const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 })
@@ -180,14 +200,14 @@ function emblem(kind) {
   g.scale(0.8, 0.8, 0.8)
   if (kind === 'square') g.rotateZ(-0.39)
   const color = { circle: BRAND.yellow, square: BRAND.blue, triangle: BRAND.red }[kind]
-  return new THREE.Mesh(g, mat(color, { emissive: color, ei: 0.22, transparent: true }))
+  return new THREE.Mesh(g, mat(color, { emissive: color, ei: theme === 'dark' ? 0.5 : 0.22, transparent: true }))
 }
 /** Sistema's mark, from the logo's own paths, extruded. */
 function logoMark() {
   const group = new THREE.Group(), inner = new THREE.Group()
   for (const p of new SVGLoader().parse(LOGO).paths) {
     const color = p.userData.style.fill
-    for (const sh of SVGLoader.createShapes(p)) inner.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 10, bevelEnabled: false, curveSegments: 24 }), mat(color, { emissive: color, ei: 0.2, transparent: true, side: THREE.DoubleSide })))
+    for (const sh of SVGLoader.createShapes(p)) inner.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 10, bevelEnabled: false, curveSegments: 24 }), mat(color, { emissive: color, ei: theme === 'dark' ? 0.45 : 0.2, transparent: true, side: THREE.DoubleSide })))
   }
   const k = 0.011
   inner.scale.set(k, -k, k)
@@ -199,7 +219,9 @@ function logoMark() {
 // ─── the walkway ─────────────────────────────────────────────────────────────
 function build() {
   const T = THEMES[theme]
-  U.uBg.value.copy(hex3(T.bg))
+  // With the bloom (dark), the scene renders to a linear target and color is converted at the end,
+  // so the fog's background must be linear there; drawn straight to the canvas, it's sRGB.
+  if (theme === 'dark') { const c = new THREE.Color(T.bg); U.uBg.value.set(c.r, c.g, c.b) } else U.uBg.value.copy(hex3(T.bg))
   scene = new THREE.Scene()
   scene.background = new THREE.Color(T.bg)
   scene.add(new THREE.HemisphereLight(T.sky, T.ground, T.hemi))
@@ -255,49 +277,59 @@ function build() {
     return g
   }
 
-  // 1. Assess: a 3 by 3 plaza with a surveyor's grid.
+  const tint = (m, to, e) => { m.material.color.copy(m.userData.from ?? (m.userData.from = m.material.color.clone())).lerp(new THREE.Color(to), e); glow(m, e) }
+  const stagger = (k, i, n, spread = 0.5) => { const kk = Math.min(1, Math.max(0, (k - (i / n) * spread) / (1 - spread))); return 1 - (1 - kk) ** 3 }
+
+  // 1. Assess: a 3 by 3 plaza; a surveyor's grid draws itself across it in blue.
   const assess = add({ id: 'assess', title: 'Assess the project', sub: 'sistema.json, DECISIONS.md, AGENTS.md' })
   own(assess, profile(spanShape(3, 0), 'x', T.stone, 0, 0, 3))
   wp(0, 0, 0)
   const grid = []
-  for (let i = -1; i <= 2; i++) grid.push(box(3, 0.015, 0.035, T.line, 0, 0.008, i - 0.5), box(0.035, 0.015, 3, T.line, i - 0.5, 0.008, 0))
-  grid.forEach(g => scene.add(g))
-  assess.anim = k => grid.forEach((g, i) => (g.visible = k > 0) && g.scale.set(i % 2 ? 1 : Math.max(k, 0.001), 1, i % 2 ? Math.max(k, 0.001) : 1))
+  for (let i = -1; i <= 2; i++) grid.push(box(3, 0.02, 0.05, DONE.survey, 0, 0.01, i - 0.5), box(0.05, 0.02, 3, DONE.survey, i - 0.5, 0.01, 0))
+  grid.forEach(g => { scene.add(g); glow(g) })
+  assess.anim = k => grid.forEach((g, i) => { const e = stagger(k, i, grid.length, 0.6); g.visible = e > 0; g.scale.set(i % 2 ? 1 : Math.max(e, 0.001), 1, i % 2 ? Math.max(e, 0.001) : 1) })
   cur = { x: 1, z: 0, y: 0 }
 
-  // 2. Visual direction: a lookout with three windows; the chosen one stays lit.
+  // 2. Visual direction: a lookout whose three windows light, then settle on the chosen one.
   const dir = add({ id: 'direction', title: 'Explore the visual direction', sub: 'visual-direction.html, specimen' })
   walk(5, dir)
   { ledges(dir, -3, -1)
     const p = at(-2, 1)
     const look = box(0.8, 1.3, 0.8, T.stone, p.x, cur.y + 0.65, p.z)
-    const panes = [-0.24, 0, 0.24].map(o => box(0.15, 0.4, 0.04, T.pane, p.x + o, cur.y + 0.85, p.z + 0.42))
-    own(dir, look, ...panes)
-    dir.anim = k => panes.forEach((pn, i) => pn.material.color.set(k <= 0.02 ? T.pane : k < 0.55 ? T.lit : i === 1 ? T.lit : T.pane)) }
+    const panes = [-0.24, 0, 0.24].map(o => box(0.15, 0.42, 0.04, T.pane, p.x + o, cur.y + 0.85, p.z + 0.42))
+    const cap = box(0.96, 0.14, 0.96, T.stone, p.x, cur.y + 1.37, p.z)
+    own(dir, look, ...panes, cap)
+    dir.anim = k => {
+      panes.forEach((pn, i) => { const lit = k > 0.02 && (k < 0.55 || i === 1); pn.material.color.set(lit ? T.lit : T.pane); glow(pn, lit ? 1 : 0) })
+      const e = stagger(k, 0, 1); cap.position.y = cur0 + 1.37 + 0.25 * Math.sin(Math.PI * e); tint(cap, T.lit, e)
+    }
+    const cur0 = cur.y }
   plate(dir, 'success')
   walk(2, dir)
 
   gate('direction-approved', 'Direction approved', 'circle')
   d = 1
 
-  // 3. DESIGN.md: tablets lying on a ledge hinge up, one per section.
+  // 3. DESIGN.md: the document's sections stack into a stele, each slab set down from above, in purple.
   const dmd = add({ id: 'design-md', title: 'Write DESIGN.md', sub: 'DESIGN.md: overview, colors, type, layout…' })
   walk(5, dmd)
   { ledges(dmd, -3, -1)
-    const tabs = [0, 1, 2].map(i => {
-      const p = at(-2.6 + i * 0.6, 1)
-      const g = new THREE.BoxGeometry(0.1, 0.72, 0.42); g.translate(0, 0.36, 0)
-      const t = new THREE.Mesh(g, mat(T.stone)); t.position.set(p.x + 0.25, cur.y, p.z); own(dmd, t); return t
-    })
-    dmd.anim = k => tabs.forEach((t, i) => { const kk = Math.min(1, Math.max(0, k * 1.7 - i * 0.3)), e = 1 - (1 - kk) ** 3; t.rotation.z = (1 - e) * (Math.PI / 2) }) }
+    const p = at(-2, 1), y = cur.y
+    const slabs = DONE.page.map((c, i) => { const m = box(0.62 - i * 0.04, 0.22, 0.62 - i * 0.04, T.stone, p.x, y + 0.11 + i * 0.24, p.z); m.userData.y = y + 0.11 + i * 0.24; own(dmd, m); return m })
+    dmd.anim = k => slabs.forEach((m, i) => { const e = stagger(k, i, slabs.length, 0.7); m.visible = e > 0; m.position.y = m.userData.y + 1.6 * (1 - e); tint(m, DONE.page[i], Math.min(1, e * 1.4)) }) }
 
-  // 4. Voice and tone (optional): a spur on the open side, a step lower.
+  // 4. Voice and tone (optional): a bell in a small frame on a spur; it swings and turns gold.
   const voice = add({ id: 'voice', title: 'Voice and tone', sub: 'Optional · VOICE_AND_TONE.md', optional: true })
-  { const c = at(0, -1.5), b = at(0, -2)
-    own(voice, profile(spanShape(2, cur.y - 0.25), axis() === 'x' ? 'z' : 'x', T.stone, c.x, c.z))
-    const g = new THREE.BoxGeometry(0.42, 0.45, 0.1); g.translate(0, 0.225, 0.2)
-    const t = new THREE.Mesh(g, mat(T.stone)); t.position.set(b.x, cur.y - 0.25, b.z); own(voice, t)
-    voice.anim = k => { t.rotation.x = -((1 - k) ** 3) * Math.PI / 2 } }
+  { const c = at(0, -1.5), b = at(0, -2), lat = axis() === 'x' ? 'z' : 'x', top = cur.y - 0.25
+    own(voice, profile(spanShape(2, top), lat, T.stone, c.x, c.z))
+    const [ax, az] = axis() === 'x' ? [1, 0] : [0, 1]
+    const posts = [-0.3, 0.3].map(o => box(0.08, 0.9, 0.08, T.stone, b.x + ax * o, top + 0.45, b.z + az * o))
+    const beam = box(ax ? 0.7 : 0.1, 0.08, az ? 0.7 : 0.1, T.stone, b.x, top + 0.92, b.z)
+    const pivot = new THREE.Group(); pivot.position.set(b.x, top + 0.88, b.z)
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.19, 0.3, 24, 1, true), mat(T.stone, { side: THREE.DoubleSide }))
+    bell.position.y = -0.2; pivot.add(bell); bell.userData.owner = voice; voice.parts.push(bell); scene.add(pivot)
+    own(voice, ...posts, beam)
+    voice.anim = k => { const e = stagger(k, 0, 1, 0); tint(bell, DONE.bell, e); const swing = Math.sin(k * Math.PI * 4) * (1 - k) * 0.5; if (ax) pivot.rotation.x = swing; else pivot.rotation.z = swing } }
   walk(2, voice)
 
   // 5. Color: raised neutral columns slide down, one after another, taking the ramp's stops (D61).
@@ -313,70 +345,81 @@ function build() {
     color.anim = k => cols.forEach((m, i) => {
       const kk = Math.min(1, Math.max(0, k * 1.9 - i * 0.18)), e = kk < 0.5 ? 4 * kk ** 3 : 1 - (-2 * kk + 2) ** 3 / 2
       m.position.y = y0 - h / 2 - (DROP / 6) * (i + 1) * e
-      m.material.color.copy(stone).lerp(new THREE.Color(RAMP[i]), e)
+      m.material.color.copy(stone).lerp(new THREE.Color(RAMP[i]), e); glow(m, e)
     }) }
   plate(color, 'success')
   walk(3, color)
   d = 0
 
-  // 6. Type scale: slabs on a ledge rise, each taller by the scale's ratio.
+  // 6. Type scale: slabs rise, each taller by the scale's ratio, and darken to ink.
   const type = add({ id: 'type', title: 'Build the type scale', sub: 'typography.json' })
   walk(5, type)
   { ledges(type, -3, -1)
     const y = cur.y
-    const slabs = [0, 1, 2, 3, 4].map(i => { const p = at(-3.2 + i * 0.55, 1); const h = 0.22 * 1.25 ** (i * 1.7); const s = box(0.4, h, 0.6, T.stone, p.x, y + h / 2, p.z); s.userData.h = h; own(type, s); return s })
-    type.anim = k => slabs.forEach((s, i) => { const kk = Math.min(1, Math.max(0, k * 1.6 - i * 0.12)), e = 1 - (1 - kk) ** 3; s.scale.y = Math.max(e, 0.001); s.position.y = y + (s.userData.h * e) / 2 }) }
+    const slabs = DONE.ink.map((c, i) => { const p = at(-3.2 + i * 0.55, 1); const h = 0.22 * 1.25 ** (i * 1.7); const s = box(0.4, h, 0.6, T.stone, p.x, y + h / 2, p.z); s.userData.h = h; own(type, s); return s })
+    type.anim = k => slabs.forEach((s, i) => { const e = stagger(k, i, slabs.length); s.scale.y = Math.max(e, 0.001); s.position.y = y + (s.userData.h * e) / 2; tint(s, DONE.ink[i], e) }) }
   plate(type, 'success')
 
-  // 7. Shape: inlays set down onto the deck, each corner rounder.
+  // 7. Shape: four blocks on the deck, each rounder at the corners, turn a quarter and take on clay.
   const shape = add({ id: 'shape', title: 'Set shape and elevation', sub: 'shape.json' })
   walk(3, shape)
-  { const y = cur.y
-    const inlays = [0, 0.05, 0.1, 0.17].map((r, i) => {
-      const s = new THREE.Shape(), w = 0.17
+  { ledges(shape, -2, -1)
+    const y = cur.y
+    const blocks = [0, 0.06, 0.12, 0.19].map((r, i) => {
+      const s = new THREE.Shape(), w = 0.19
       s.moveTo(-w + r, -w); s.lineTo(w - r, -w); s.quadraticCurveTo(w, -w, w, -w + r); s.lineTo(w, w - r); s.quadraticCurveTo(w, w, w - r, w); s.lineTo(-w + r, w); s.quadraticCurveTo(-w, w, -w, w - r); s.lineTo(-w, -w + r); s.quadraticCurveTo(-w, -w, -w + r, -w)
-      const g = new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false }); g.rotateX(-Math.PI / 2)
-      const m = new THREE.Mesh(g, mat(T.line)); const p = at(-1.25 + (i % 2) * 0.5, (Math.floor(i / 2) - 0.5) * 0.46)
+      const g = new THREE.ExtrudeGeometry(s, { depth: 0.36, bevelEnabled: false, curveSegments: 12 }); g.rotateX(-Math.PI / 2)
+      const m = new THREE.Mesh(g, mat(T.stone)); const p = at(-2.25 + (i % 2) * 0.5, 1 + (Math.floor(i / 2) - 0.5) * 0.5)
       m.position.set(p.x, y, p.z); own(shape, m); return m
     })
-    shape.anim = k => inlays.forEach((m, i) => { const kk = Math.min(1, Math.max(0, k * 1.7 - i * 0.18)), e = 1 - (1 - kk) ** 3; m.position.y = y + 1.4 * (1 - e); m.visible = kk > 0 }) }
+    shape.anim = k => blocks.forEach((m, i) => { const e = stagger(k, i, blocks.length); m.rotation.y = (Math.PI / 2) * e; tint(m, DONE.clay[i], e) }) }
   walk(2, shape)
   d = 1
 
-  // 8. Spacing: columns that start side by side slide apart to the spacing scale.
+  // 8. Spacing: columns that start side by side slide apart to the spacing scale, turning sage.
   const spacing = add({ id: 'spacing', title: 'Set the spacing scale', sub: 'spacing.json' })
   walk(5, spacing)
   { ledges(spacing, -3, -1)
     const y = cur.y, f = fwd().slice(), start = at(-3.45, 1), gaps = [0, 0.12, 0.3, 0.6, 1.08]
     const pillars = gaps.map((g, i) => { const m = box(0.14, 1.1, 0.14, T.stone, start.x, y + 0.55, start.z); own(spacing, m); m.userData.a = i * 0.14; m.userData.b = i * 0.14 + g * 1.5; return m })
-    spacing.anim = k => pillars.forEach(m => { const e = 1 - (1 - k) ** 3, o = m.userData.a + (m.userData.b - m.userData.a) * e; m.position.x = start.x + f[0] * o; m.position.z = start.z + f[1] * o }) }
+    spacing.anim = k => pillars.forEach((m, i) => { const e = 1 - (1 - k) ** 3, o = m.userData.a + (m.userData.b - m.userData.a) * e; m.position.x = start.x + f[0] * o; m.position.z = start.z + f[1] * o; tint(m, DONE.sage[i], e) }) }
   walk(1, spacing)
 
-  // 9. Token build: a gap in the walkway until the bridge (one arch) slides in from the open side.
+  // 9. Token build: a gap until the bridge (one arch) slides in from the open side; then its channel fills.
   const tok = add({ id: 'pipeline', title: 'Compile the tokens', sub: 'style-dictionary.config.mjs, compiled CSS' })
   walk(1, tok)
-  { const mid = at(1), side = [-back()[0], -back()[1]]
-    const bridge = profile(archShape(cur.y), axis(), T.stone, mid.x, mid.z); own(tok, bridge)
-    tok.anim = k => { const e = 1 - (1 - k) ** 3; bridge.position.x = mid.x + side[0] * 2.2 * (1 - e); bridge.position.z = mid.z + side[1] * 2.2 * (1 - e) }
+  { const mid = at(1), side = [-back()[0], -back()[1]], y = cur.y
+    const bridge = profile(archShape(y), axis(), T.stone, mid.x, mid.z); own(tok, bridge)
+    const ch = box(axis() === 'x' ? 3 : 0.26, 0.03, axis() === 'z' ? 3 : 0.26, T.stone, at(1).x, y + 0.016, at(1).z)
+    own(tok, ch)
+    tok.anim = k => {
+      const e = stagger(k, 0, 1, 0), slide = Math.min(1, e * 1.6), fill = Math.max(0, e * 2 - 1)
+      bridge.position.x = mid.x + side[0] * 2.2 * (1 - slide); bridge.position.z = mid.z + side[1] * 2.2 * (1 - slide)
+      tint(ch, DONE.flow, fill)
+    }
     cur.x = mid.x; cur.z = mid.z; wp(mid.x, cur.y, mid.z) }
   walk(1, tok)
   plate(tok, 'warning')
 
-  // 10. Figma (optional): a pool on a ledge fills.
+  // 10. Figma (optional): a pool on a ledge fills with blue.
   const figma = add({ id: 'figma', title: 'Set up Figma', sub: 'Optional · Figma variables', optional: true })
   { ledges(figma, 0, 0)
     const p = at(0, 1)
-    const rim = box(0.86, 0.14, 0.86, T.stone, p.x, cur.y + 0.07, p.z)
-    const water = box(0.7, 0.03, 0.7, T.water, p.x, cur.y + 0.13, p.z)
-    own(figma, rim, water)
-    figma.anim = k => { water.scale.set(Math.max(k, 0.001), 1, Math.max(k, 0.001)) } }
+    const rim = box(0.86, 0.22, 0.86, T.stone, p.x, cur.y + 0.11, p.z)
+    const water = box(0.7, 0.2, 0.7, T.water, p.x, cur.y + 0.12, p.z)
+    own(figma, rim, water); glow(water)
+    const y = cur.y
+    figma.anim = k => { const e = stagger(k, 0, 1, 0); water.visible = e > 0; water.scale.y = Math.max(e, 0.001); water.position.y = y + 0.02 + 0.1 * e + 0.12 * e } }
   walk(2, figma)
 
   gate('foundations-approved', 'Foundations approved', 'square')
-  d = 0
 
-  // 11. The end of the run: a platform where the system's mark rises.
+  // 11. The end of the run: a longer way down to the right, a turn back to the left, and a platform
+  // where the system's mark rises. Nothing continues past it.
   const fin = add({ id: 'finale', title: 'The system in your app', sub: 'token-check.html', finale: true })
+  d = 0
+  walk(5, fin)
+  d = 1
   walk(3, fin)
   { const c = at(2)
     own(fin, profile(spanShape(3, cur.y), axis(), T.stone, c.x, c.z, 3))
@@ -384,7 +427,6 @@ function build() {
     own(fin, dais, dais2)
     const a1 = at(1); wp(a1.x, cur.y, a1.z); wp(c.x, cur.y + 0.45, c.z)
     fin.end = waypoints.length - 1
-    // Half the earlier size; it rises from the dais to hang well clear of it.
     const mark = logoMark(), top = cur.y + 0.45, y0 = top + 0.35, y1 = top + 2.35
     mark.position.set(c.x, y0, c.z); mark.rotation.y = Math.PI / 4; mark.visible = false; scene.add(mark)
     const mats = []; mark.traverse(o => o.material && mats.push(o.material))
@@ -394,20 +436,20 @@ function build() {
       mark.scale.setScalar(0.3 + 0.5 * e)
       mark.position.y = y0 + (y1 - y0) * e
       mark.rotation.y = Math.PI / 4 - (1 - e) * Math.PI * 2
-    }
-    const end = at(3); cur.x = end.x; cur.z = end.z }
+      tint(dais2, T.lit, e)
+    } }
 
-  // 12. Patterns (optional, beyond this study): unbuilt, in the fog.
-  const pat = add({ id: 'patterns', title: 'Build the core components', sub: 'Optional · beyond this study', optional: true, beyond: true })
-  walk(3, pat)
-  { const p = at(1), { mesh } = gateWall(p.x, p.z, cur.y, axis(), T.stone); own(pat, mesh) }
+  // Patterns stays in the list as a choice for later; it has no path here.
+  add({ id: 'patterns', title: 'Build the core components', sub: 'Optional · a later choice', optional: true, beyond: true })
 
   // The orb: where you are (D61). A lit sphere with a bright center that lights the stone near it.
   orb = new THREE.Group()
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 24), new THREE.ShaderMaterial({
-    uniforms: { uC: { value: new THREE.Color(T.primary) } },
+  // Energy, not a ball: white at the center, a light blue toward the edge, and an edge that dissolves.
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), new THREE.ShaderMaterial({
+    uniforms: { uC: { value: new THREE.Color(theme === 'dark' ? '#699afc' : '#83adfe') }, uW: { value: new THREE.Color(theme === 'dark' ? '#b5d0ff' : '#ffffff') } },
+    transparent: true, depthWrite: false,
     vertexShader: 'varying vec3 vN;\nvoid main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 uC;\nvarying vec3 vN;\nvoid main(){ float f = pow(max(vN.z, 0.0), 2.2); gl_FragColor = vec4(mix(uC, vec3(1.0), f * 0.9), 1.0);\n#include <colorspace_fragment>\n}',
+    fragmentShader: 'uniform vec3 uC, uW;\nvarying vec3 vN;\nvoid main(){ float f = max(vN.z, 0.0); gl_FragColor = vec4(mix(uC, uW, pow(f, 1.4)), smoothstep(0.0, 0.75, f));\n#include <colorspace_fragment>\n}',
   }))
   const halo = (size, stops) => {
     const c = document.createElement('canvas'); c.width = c.height = 128
@@ -417,15 +459,23 @@ function build() {
     s.scale.set(size, size, 1); return s
   }
   const pc = T.primary
-  orb.add(halo(1.7, [[0, pc + '66'], [0.35, pc + '2a'], [1, pc + '00']]), core, halo(0.62, [[0, '#ffffffcc'], [0.5, '#ffffff33'], [1, '#ffffff00']]))
-  orb.traverse(o => { if (o.material) { o.material.depthTest = false; o.renderOrder = 10 } })
-  orb.add(new THREE.PointLight(T.primary, theme === 'dark' ? 7 : 5, 4.2, 1.6))
+  const dk = theme === 'dark'
+  orb.add(halo(dk ? 1.3 : 2.0, [[0, pc + (dk ? '30' : '55')], [0.3, pc + (dk ? '14' : '26')], [1, pc + '00']]), core, halo(0.8, dk ? [[0, '#b5d0ff55'], [0.45, '#b5d0ff18'], [1, '#b5d0ff00']] : [[0, '#ffffffdd'], [0.45, '#ffffff44'], [1, '#ffffff00']]))
+  orb.add(new THREE.PointLight(T.primary, theme === 'dark' ? 1.6 : 5, 3.2, 1.8))
   scene.add(orb)
 
   sceneBox = new THREE.Box3()
   for (const w of waypoints) sceneBox.expandByPoint(new THREE.Vector3(w.x, w.y, w.z))
   sceneBox.max.y += 2.5; sceneBox.min.y -= 1
+  composer = null
   resize()
+  if (theme === 'dark') {
+    composer = new EffectComposer(renderer)
+    composer.addPass(new RenderPass(scene, camera))
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(renderer.domElement.width, renderer.domElement.height), 0.4, 0.45, 0.32))
+    composer.addPass(new OutputPass())
+    composer.setSize(canvas.clientWidth, canvas.clientHeight)
+  }
   view.fitZoom = overviewZoom()
 }
 
@@ -435,6 +485,7 @@ const OFFSET = new THREE.Vector3(40, 34, 40)
 function resize() {
   const w = canvas.parentElement.clientWidth, h = Math.round(Math.min(innerWidth < 760 ? 520 : 760, innerHeight * 0.86))
   renderer.setSize(w, h)
+  composer?.setSize(w, h)
   const aspect = w / h
   camera = camera || new THREE.OrthographicCamera()
   camera.left = (-VIEW * aspect) / 2; camera.right = (VIEW * aspect) / 2; camera.top = VIEW / 2; camera.bottom = -VIEW / 2
@@ -447,13 +498,16 @@ function overviewZoom() {
   const c = sceneBox.getCenter(new THREE.Vector3()), cam = camera.clone()
   cam.position.copy(c).add(OFFSET); cam.lookAt(c); cam.updateMatrixWorld()
   const xs = [], ys = []
-  for (const w of waypoints) for (const dy of [-1.2, 2.8]) {
-    const v = new THREE.Vector3(w.x, w.y + dy, w.z).applyMatrix4(cam.matrixWorldInverse); xs.push(v.x); ys.push(v.y)
+  for (const w of waypoints) for (const [dx, dy, dz] of [[0, -1.6, 0], [0, 2.8, 0], [1.5, -0.6, 1.5], [-1.5, -0.6, -1.5], [1.5, -0.6, -1.5], [-1.5, -0.6, 1.5]]) {
+    const v = new THREE.Vector3(w.x + dx, w.y + dy, w.z + dz).applyMatrix4(cam.matrixWorldInverse); xs.push(v.x); ys.push(v.y)
   }
-  return Math.min((camera.right - camera.left) / (Math.max(...xs) - Math.min(...xs)), (camera.top - camera.bottom) / (Math.max(...ys) - Math.min(...ys))) * 0.9
+  // Center on the walkway as seen, not on its bounding box.
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion)
+  view.ovCenter = c.clone().addScaledVector(right, (Math.max(...xs) + Math.min(...xs)) / 2).addScaledVector(up, (Math.max(...ys) + Math.min(...ys)) / 2)
+  return Math.min((camera.right - camera.left) / (Math.max(...xs) - Math.min(...xs)), (camera.top - camera.bottom) / (Math.max(...ys) - Math.min(...ys))) * 0.92
 }
 function placeCamera() {
-  const ov = view.overview, t = view.target.clone().lerp(sceneBox.getCenter(new THREE.Vector3()), ov)
+  const ov = view.overview, t = view.target.clone().lerp(view.ovCenter ?? sceneBox.getCenter(new THREE.Vector3()), ov)
   camera.position.copy(t).add(OFFSET); camera.lookAt(t)
   camera.zoom = 1 + (view.fitZoom - 1) * ov
   camera.updateProjectionMatrix()
@@ -475,7 +529,7 @@ function frame(now) {
   orb.position.copy(orbBase)
   if (!reduce) orb.position.y += Math.sin(clock * 1.7) * 0.07 + Math.sin(clock * 0.9) * 0.03
   placeCamera()
-  renderer.render(scene, camera)
+  composer ? composer.render() : renderer.render(scene, camera)
   if (visible) requestAnimationFrame(frame)
 }
 new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { last = performance.now(); requestAnimationFrame(frame) } }).observe(canvas)
@@ -490,7 +544,7 @@ function walkOrb(from, to) {
 let progress = 0, selected = -1, busy = false
 const LAST = () => items.findIndex(i => i.finale)
 /** Where the orb waits before step p: the end of the stretch before it; after the last step, the dais. */
-const stopFor = p => (p > LAST() ? items[LAST()].end : Math.max(0, items[p].wp - 1))
+const stopFor = p => (p > LAST() ? items[LAST()].end : Math.max(0, items[p].wp - (items[p].gate ? 2 : 1)))
 function setOverview(k) { view.overview = k; U.uR0.value = 3.2 + 60 * k; U.uR1.value = 9.5 + 80 * k }
 function drawState(p) {
   items.forEach((it, i) => it.anim(i < p ? 1 : 0))
@@ -527,7 +581,7 @@ function render() {
 }
 function select(i) {
   selected = i
-  items.forEach((it, j) => it.parts.forEach(p => { p.material.emissive.set(j === i ? THEMES[theme].primary : '#000000'); p.material.emissiveIntensity = j === i ? 0.28 : 0 }))
+  items.forEach((it, j) => it.parts.forEach(p => { p.userData.selected = j === i; applyEmissive(p) }))
   render()
 }
 async function run(fn) { if (busy) return; busy = true; try { await fn() } finally { busy = false } }
