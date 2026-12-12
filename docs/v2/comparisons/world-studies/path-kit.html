@@ -86,6 +86,7 @@ body.scroll { overflow-x: clip; }
   <div class="layout">
     <div class="panel">
       <div class="controls">
+        <button id="prev">Previous</button>
         <button class="primary" id="next">Next step</button>
         <button id="all">Run all</button>
         <button id="reset">Reset</button>
@@ -418,7 +419,7 @@ function build() {
       m.position.y = y0 - h / 2 - (DROP / cols.length) * (i + 1) * e
       m.material.color.copy(stone).lerp(new THREE.Color(RAMP[i]), e); glow(m, e)
     }) }
-  trigger(color, colorT, RAMP[8])
+  trigger(color, colorT, RAMP[8]); color.blocks = true
   walk(3, color)
   d = 0
 
@@ -480,7 +481,7 @@ function build() {
       bridge.position.x = mid.x + side[0] * 2.2 * (1 - e); bridge.position.z = mid.z + side[1] * 2.2 * (1 - e)
     }
     cur.x = mid.x; cur.z = mid.z; wp(mid.x, y, mid.z) }
-  trigger(tok, tokT, BANDS[1], 'warning')
+  trigger(tok, tokT, BANDS[1], 'warning'); tok.blocks = true
   walk(2, tok)
 
   // 10. Figma (optional): a spur on the open side to a smaller twin of the build's column, the same tokens
@@ -595,61 +596,62 @@ function resize() {
 }
 function placeCamera() { camera.position.copy(view.target).add(OFFSET); camera.lookAt(view.target) }
 
-// ─── the run as one number ──────────────────────────────────────────────────
-// T runs from 0 to the number of steps. Step i takes up [i, i + 1]: first the orb rolls to the step's
-// trigger, then its mechanism runs. Everything on screen is drawn from T, so T can move toward any
-// goal, speed up when it's far behind, and turn around in the middle of a step.
-let T = 0, goal = 0, vel = 0, last = performance.now(), clock = 0, visible = true
+// ─── motion: the orb and the scenery move separately ────────────────────────
+// The orb travels the path toward a stopping point (where the step buttons or the scroll put it),
+// easing in, holding a constant speed through bends, and easing out; a new stopping point redirects
+// it at once. Each structure plays its mechanism on its own clock when the orb passes its trigger,
+// and plays it back when the orb passes back. The orb waits only where the path is missing until a
+// mechanism finishes: the color stairway and the build's bridge.
+const SPEED = 1.5                 // everything half again as fast as the first studies
+const VMAX = 3 * SPEED, ACC = 7   // the orb's top speed (units/s) and how quickly it gets there or stops
+let goal = 0, sOrb = 0, vOrb = 0, cum = [0], last = performance.now(), clock = 0, visible = true
 const orbBase = new THREE.Vector3()
 let orbF = 0 // the orb's place along the waypoints
 const N = () => LAST() + 1
-const ANIM_MS = it => (it.finale ? 4200 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' || it.id === 'figma' ? 2600 : 1300)
+const ANIM_MS = it => (it.finale ? 4200 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' || it.id === 'figma' ? 2600 : 1300) / SPEED
 function pathPoint(f) { const i = Math.min(Math.floor(f), waypoints.length - 1), t = f - i, a = waypoints[i], b = waypoints[Math.min(i + 1, waypoints.length - 1)]; return new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t) }
-/** Each step's walk (by distance) and how long its walk and mechanism take. */
+/** Distance along the path at each waypoint. */
 function prepare() {
-  items.forEach((it, i) => {
-    if (it.beyond) return
-    const from = stopFor(i), steps = [], acc = [0]
-    for (let f = from; f < it.trigger; f++) steps.push(f)
-    steps.forEach(f => acc.push(acc[acc.length - 1] + pathPoint(f).distanceTo(pathPoint(f + 1))))
-    const L = acc[acc.length - 1], walkMs = L ? 350 + L * 330 : 0
-    it.walk = { from, steps, acc, L }; it.ms = walkMs + ANIM_MS(it); it.wf = walkMs / it.ms
-  })
+  cum = [0]
+  for (let i = 1; i < waypoints.length; i++) cum.push(cum[i - 1] + pathPoint(i - 1).distanceTo(pathPoint(i)))
+  items.forEach(it => { it.a = it.a ?? 0 })
 }
-/** Where the orb is t of the way through a step's walk: easing in, a constant speed through bends, easing out. */
-function walkAt(it, t) {
-  const { from, steps, acc, L } = it.walk
-  if (!L) return from
-  const ramp = Math.min(0.9, L / 2), ta = ramp / (L + ramp), v = L / (1 - ta)
-  const d = t < ta ? 0.5 * v * t * t / ta : t > 1 - ta ? L - 0.5 * v * (1 - t) ** 2 / ta : v * (t - ta / 2)
-  let i = 1; while (i < acc.length - 1 && acc[i] < d) i++
-  return steps[i - 1] + Math.min(1, (d - acc[i - 1]) / (acc[i] - acc[i - 1] || 1))
+function fAt(s) {
+  let lo = 0, hi = cum.length - 1
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m }
+  return lo + Math.min(1, Math.max(0, (s - cum[lo]) / (cum[hi] - cum[lo] || 1)))
 }
-function applyT() {
-  const n = N()
-  items.forEach((it, i) => { if (!it.beyond) { const l = Math.min(1, Math.max(0, T - i)); it.anim(l <= it.wf ? 0 : (l - it.wf) / (1 - it.wf)) } })
-  const i = Math.min(Math.floor(T), n - 1), l = Math.min(1, T - i), it = items[i]
-  orbF = it.wf > 0 ? walkAt(it, Math.min(1, l / it.wf)) : it.trigger
-  orbBase.copy(pathPoint(orbF))
-  const p = Math.min(n, Math.floor(T + 1e-6))
+const sStop = p => cum[stopFor(p)]
+function setGoal(g) { goal = Math.max(0, Math.min(N(), g)) }
+function step(dt) {
+  // Where the orb is headed: its stopping point, unless a mechanism it has reached isn't finished yet.
+  let target = sStop(goal)
+  for (const it of items) if (it.blocks && it.a < 1 && sOrb >= cum[it.trigger] - 1e-3 && target > cum[it.trigger]) target = Math.min(target, cum[it.trigger])
+  const d = target - sOrb
+  if (reduce) { sOrb = target; vOrb = 0 }
+  else {
+    const want = Math.sign(d) * Math.min(VMAX * (Math.abs(d) > 10 ? 1.5 : 1), Math.sqrt(2 * ACC * Math.abs(d)))
+    const dv = want - vOrb
+    vOrb += Math.sign(dv) * Math.min(Math.abs(dv), ACC * 1.6 * dt)
+    sOrb += vOrb * dt
+    if (Math.abs(target - sOrb) < 2e-3 && Math.abs(vOrb) < 0.08) { sOrb = target; vOrb = 0 }
+  }
+  orbF = fAt(sOrb); orbBase.copy(pathPoint(orbF))
+  let p = 0
+  for (const it of items) {
+    if (it.beyond) continue
+    const on = sOrb >= cum[it.trigger] - 1e-3, want = on ? 1 : 0
+    if (on) p++
+    it.a = reduce ? want : it.a + Math.sign(want - it.a) * Math.min(Math.abs(want - it.a), (dt * 1000) / ANIM_MS(it))
+    it.anim(it.a)
+  }
   if (p !== progress) { progress = p; render() }
 }
-function setGoal(g) { goal = Math.max(0, Math.min(N(), g)) }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt
-  const dist = goal - T
-  if (reduce) { T = goal; vel = 0 }
-  else if (Math.abs(dist) > 1e-5) {
-    const it = items[Math.max(0, Math.min(N() - 1, dist > 0 ? Math.floor(T) : Math.ceil(T) - 1))]
-    // A little faster when the reader is more than a step ahead (or behind); never more than about twice.
-    const behind = Math.abs(dist), boost = behind > 3 ? 1.9 : behind > 2 ? 1.6 : behind > 1 ? 1.3 : 1
-    vel += (Math.sign(dist) * boost * 1000 / it.ms - vel) * (1 - Math.exp(-dt * 6)) // eases into speed and turns around smoothly
-    const next = T + vel * dt
-    if ((goal - next) * Math.sign(dist) <= 0) { T = goal; vel = 0 } else T = next
-  } else vel = 0
-  applyT()
+  step(dt)
   // The view eases after the orb (holding on the first platform until the orb leaves it).
-  view.target.lerp(cameraGoal(), reduce ? 1 : 1 - Math.exp(-dt * 2.6))
+  view.target.lerp(cameraGoal(), reduce ? 1 : 1 - Math.exp(-dt * 2.6 * SPEED))
   U.uFocus.value.copy(view.target) // the fog is centered on the view, not the orb
   orb.position.copy(orbBase)
   if (!reduce) orb.position.y += Math.sin(clock * 1.7) * 0.07 + Math.sin(clock * 0.9) * 0.03
@@ -664,9 +666,15 @@ function cameraGoal() { const a = items[0].arrive; return orbF <= a ? pathPoint(
 // ─── state ───────────────────────────────────────────────────────────────────
 let progress = 0, selected = -1
 const LAST = () => items.findIndex(i => i.finale)
-/** Where the orb waits before step p: on the last trigger it reached; at first, the top of the stair. */
+/** Where the orb stops for step p: on the trigger of the step before; at first, the top of the stair. */
 const stopFor = p => (p === 0 ? items[0].start : items[Math.min(p, LAST() + 1) - 1].trigger)
-function jumpTo(p) { T = goal = p; vel = 0; applyT(); view.target.copy(cameraGoal()); U.uFocus.value.copy(view.target) }
+/** Draw step p at once: everything before it finished, the orb on its stop. */
+function jumpTo(p) {
+  setGoal(p); sOrb = sStop(goal); vOrb = 0
+  items.forEach(it => { it.a = !it.beyond && sOrb >= cum[it.trigger] - 1e-3 ? 1 : 0 })
+  const keep = reduce; reduce = true; step(0); reduce = keep
+  view.target.copy(cameraGoal()); U.uFocus.value.copy(view.target)
+}
 
 // ─── the step list (the timeline's stand-in) ─────────────────────────────────
 const list = document.getElementById('steps')
@@ -694,12 +702,13 @@ canvas.addEventListener('click', e => {
   const hit = ray.intersectObjects(scene.children, true).find(h => h.object.userData.owner && !h.object.userData.owner.beyond)
   if (hit) select(items.indexOf(hit.object.userData.owner))
 })
-document.getElementById('next').onclick = () => setGoal(Math.floor(goal + 1e-6) + 1)
+document.getElementById('next').onclick = () => setGoal(goal + 1)
+document.getElementById('prev').onclick = () => setGoal(goal - 1)
 document.getElementById('all').onclick = () => setGoal(N())
 document.getElementById('reset').onclick = () => { jumpTo(0); select(-1) }
 const rm = document.getElementById('rm'); rm.checked = reduce; rm.onchange = () => { reduce = rm.checked }
 const themeBtn = document.getElementById('theme')
-function applyTheme() { document.documentElement.dataset.theme = theme; themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; build(); prepare(); jumpTo(T); select(selected) }
+function applyTheme() { document.documentElement.dataset.theme = theme; themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; build(); prepare(); jumpTo(goal); select(selected) }
 themeBtn.onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme() }
 addEventListener('resize', resize)
 

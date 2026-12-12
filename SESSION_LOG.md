@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, the orb moves on its own
+
+- Owner: no pause at the gates; everything half again as fast; the orb's movement separated from the scenery. Next, Previous, and scrolling set the orb's stopping point; it heads there at once by distance (easing in, constant speed, easing out) and redirects when the stop changes. Each structure plays on its own clock when the orb passes its trigger and plays back when it passes back. The orb waits only at the color stairway and the build's bridge, where the path isn't there until the mechanism finishes.
+
 ### 2026-12-12 — V8.5, Figma descends
 
 - Owner: once Figma's twin has its colors, its spur descends away into the fog.
