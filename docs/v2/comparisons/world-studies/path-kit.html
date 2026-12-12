@@ -489,10 +489,16 @@ function build() {
   walk(2, figma)
   const figT = last()
   { const lat = axis() === 'x' ? 'z' : 'x', top = cur.y - 0.25, c = at(0, -1.5), end = at(0, -2)
-    own(figma, profile(spanShape(2, top), lat, T.stone, c.x, c.z))
+    const spur = profile(spanShape(2, top), lat, T.stone, c.x, c.z)
     const bands = column(end.x, end.z, top, 0.72), cap = box(0.5, 0.08, 0.5, T.stone, end.x, top + 0.94, end.z)
-    own(figma, ...bands, cap)
-    figma.anim = k => bands.forEach((b, i) => { const e = stagger(k, i, bands.length, 0.6); b.rotation.y = e * Math.PI * 2; tint(b, BANDS[i], e) }) }
+    own(figma, spur, ...bands, cap)
+    // The twin takes on the colors, then the spur descends away into the fog: the tokens now live in Figma.
+    const away = [spur, ...bands, cap]; away.forEach(m => (m.userData.y0 = m.position.y))
+    figma.anim = k => {
+      const c = Math.min(1, k / 0.55), fall = Math.max(0, (k - 0.62) / 0.38) ** 2.2
+      bands.forEach((b, i) => { const e = stagger(c, i, bands.length, 0.6); b.rotation.y = e * Math.PI * 2; tint(b, BANDS[i], e) })
+      away.forEach(m => (m.position.y = m.userData.y0 - 11 * fall))
+    } }
   trigger(figma, figT, BANDS[1])
   walk(3, figma)
 
@@ -597,7 +603,7 @@ let T = 0, goal = 0, vel = 0, last = performance.now(), clock = 0, visible = tru
 const orbBase = new THREE.Vector3()
 let orbF = 0 // the orb's place along the waypoints
 const N = () => LAST() + 1
-const ANIM_MS = it => (it.finale ? 4200 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' ? 2600 : 1300)
+const ANIM_MS = it => (it.finale ? 4200 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' || it.id === 'figma' ? 2600 : 1300)
 function pathPoint(f) { const i = Math.min(Math.floor(f), waypoints.length - 1), t = f - i, a = waypoints[i], b = waypoints[Math.min(i + 1, waypoints.length - 1)]; return new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t) }
 /** Each step's walk (by distance) and how long its walk and mechanism take. */
 function prepare() {

@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, Figma descends
+
+- Owner: once Figma's twin has its colors, its spur descends away into the fog.
+
 ### 2026-12-12 — V8.5, a continuous run and full-bleed scroll
 
 - The run is now one number, T (step i spans i to i + 1: the walk to its trigger, then its mechanism), and every frame is drawn from it. T moves toward a goal set by the step buttons or the scroll position, a little faster when more than a step away (up to about twice), and can turn around in the middle of a step.
