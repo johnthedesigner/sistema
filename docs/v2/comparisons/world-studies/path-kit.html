@@ -76,8 +76,8 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 const RAMP = ['#C8DDFF', '#99C0FE', '#5F9BFC', '#2073F0', '#0654BE', '#003B90'] // accent 200..700
 const BRAND = { yellow: '#FFCC33', blue: '#0070FF', red: '#E60026' }
 const THEMES = {
-  light: { bg: '#FBFBFC', stone: '#E6E8EB', line: '#979CA4', pane: '#3C4148', lit: '#f6c948', water: '#99C0FE', primary: '#1163D8', success: '#1e8a41', warning: '#c97526',
-    sky: '#ffffff', ground: '#4f74c9', hemi: 1.55, sun: '#ffe7c7', sunI: 1.9 },
+  light: { bg: '#FBFBFC', stone: '#FFFFFF', line: '#979CA4', pane: '#3C4148', lit: '#f6c948', water: '#99C0FE', primary: '#1163D8', success: '#1e8a41', warning: '#c97526',
+    sky: '#ffffff', ground: '#9fb3df', hemi: 3.1, sun: '#ffe6c8', sunI: 1.4 },
   dark: { bg: '#0E1014', stone: '#979CA4', line: '#484C54', pane: '#171B20', lit: '#f6c948', water: '#2073F0', primary: '#4087F8', success: '#4fc36d', warning: '#f49748',
     sky: '#d5e0f5', ground: '#2f4d9c', hemi: 1.7, sun: '#ffd7a3', sunI: 2.1 },
 }
@@ -87,7 +87,6 @@ let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light
 let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const DROP = 1.5          // each approval and the color stairway step the walkway down this far
 const VIEW = 14           // world units shown vertically while following
-const UNBUILT = 0.62      // extra fog on work not yet done
 const BASE = -12          // where piers end, inside the mist
 
 // ─── renderer and shared fog ─────────────────────────────────────────────────
@@ -492,10 +491,9 @@ let progress = 0, selected = -1, busy = false
 const LAST = () => items.findIndex(i => i.finale)
 /** Where the orb waits before step p: the end of the stretch before it; after the last step, the dais. */
 const stopFor = p => (p > LAST() ? items[LAST()].end : Math.max(0, items[p].wp - 1))
-function setBuilt(item, k) { const extra = item.beyond ? UNBUILT + 0.15 : UNBUILT * (1 - k); for (const m of item.parts) m.material.userData.extra.value = extra }
 function setOverview(k) { view.overview = k; U.uR0.value = 3.2 + 60 * k; U.uR1.value = 9.5 + 80 * k }
 function drawState(p) {
-  items.forEach((it, i) => { const done = i < p; setBuilt(it, done ? 1 : 0); it.anim(done ? 1 : 0) })
+  items.forEach((it, i) => it.anim(i < p ? 1 : 0))
   orbBase.copy(pathPoint(stopFor(p))); view.target.copy(orbBase); U.uFocus.value.copy(orbBase)
   setOverview(p > LAST() ? 1 : 0)
 }
@@ -504,7 +502,6 @@ async function complete() {
   const it = items[progress], from = stopFor(progress)
   progress++
   render()
-  await tween(500, k => setBuilt(it, k))
   if (it.finale) {
     await walkOrb(from, stopFor(progress))
     await tween(1800, k => it.anim(k))

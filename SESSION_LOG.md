@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-12 — V8.5, white stone
+
+- Owner: no fade on work not yet reached beyond the distance fog (removed), and white stone with low contrast against the page (light theme relit: strong ambient light, a soft warm sun, cool blue shade).
+
 ### 2026-12-12 — V8.5, path kit tightened
 
 - Owner's notes: longer stretches between stations; arches laid out per stretch so none starts at an edge (odd lengths end on full piers, even lengths on half piers centered on the edge); Sistema's mark at half size; gate symbols smaller; every symbol rising to three times its earlier clearance. The final overview now fits the walkway at any width.
