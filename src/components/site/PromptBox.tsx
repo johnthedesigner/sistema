@@ -15,6 +15,9 @@
  * controls equals the padding. "Copied" shows in the button, so nothing reserves
  * space below the controls.
  *
+ * The home page starts on the MCP request, with a small segmented switch to the paste-in prompt
+ * under the box (D63); other pages start on the prompt with the switch above it.
+ *
  * When a choice changes the prompt (owner, 2026-11-29), the box flashes yellow and
  * the words that changed get a yellow highlight, both fading out. A textarea can't
  * color part of its text, so a copy of the text sits behind it with the changed
@@ -50,6 +53,9 @@ export function PromptBox({
   single,
   center,
   label = 'Your prompt',
+  defaultMode = 'prompt',
+  modeSwitch = 'segmented',
+  choiceStyle = 'cards',
 }: {
   suggestions?: PromptOption[]
   routes?: PromptOption[]
@@ -61,6 +67,12 @@ export function PromptBox({
   /** Center the mode switch and the choices (the home page). */
   center?: boolean
   label?: string
+  /** Which form the box opens on. */
+  defaultMode?: 'prompt' | 'mcp'
+  /** Where the segmented switch between forms sits: above the box, or small, under it. */
+  modeSwitch?: 'segmented' | 'below'
+  /** The three choices as cards in a row, or as tabs over one box that describes the chosen one (the home page). */
+  choiceStyle?: 'cards' | 'tabs'
 }) {
   const choices = single ? [single] : suggestions
   const [top, setTop] = useState(initial ?? choices[0]?.id ?? WORK)
@@ -68,9 +80,9 @@ export function PromptBox({
   const showRoutes = !single && routes.length > 0 && (top === WORK || suggestions.length <= 1)
   const current = single ?? (showRoutes ? routes.find(r => r.id === route) : undefined) ?? choices.find(o => o.id === top) ?? choices[0]
 
-  const [mode, setMode] = useState<'prompt' | 'mcp'>('prompt')
+  const [mode, setMode] = useState<'prompt' | 'mcp'>(defaultMode)
   const textFor = (o: PromptOption | undefined, m: 'prompt' | 'mcp') => (o ? (m === 'mcp' ? o.mcpPrompt : o.prompt) : '')
-  const [text, setText] = useState(textFor(current, 'prompt'))
+  const [text, setText] = useState(textFor(current, defaultMode))
   const [copied, setCopied] = useState<'' | 'ok' | 'failed'>('')
   const [flash, setFlash] = useState<{ n: number; span: { start: number; end: number } | null }>({ n: 0, span: null })
   const mirror = useRef<HTMLDivElement>(null)
@@ -115,7 +127,7 @@ export function PromptBox({
   }
 
   async function copy() {
-    const out = promptForCopy(text, current?.id.replace(/^route\..*/, WORK) ?? WORK)
+    const out = promptForCopy(text, current?.id.replace(/^route\..*/, WORK) ?? WORK, mode)
     let ok = false
     try {
       await navigator.clipboard.writeText(out)
@@ -136,7 +148,7 @@ export function PromptBox({
 
   return (
     <div>
-      <div className={`flex mb-5 ${center ? 'justify-center' : ''}`}>
+      {modeSwitch === 'segmented' && <div className={`flex mb-5 ${center ? 'justify-center' : ''}`}>
         <div role="group" aria-label="How to use Sistema" className="inline-flex p-1 rounded-radius-lg bg-surface-hover">
           {(['prompt', 'mcp'] as const).map(m => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchMode(m)}
@@ -145,9 +157,29 @@ export function PromptBox({
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
-      {!single && suggestions.length > 1 && (
+      {!single && suggestions.length > 1 && choiceStyle === 'tabs' && (() => {
+        const chosen = suggestions.find(o => o.id === top) ?? suggestions[0]
+        return (
+          <div className="rounded-radius-xl bg-surface-raised shadow-control p-2">
+            <div role="radiogroup" aria-label="What do you want to do?" className="grid grid-cols-3 p-1 rounded-radius-lg bg-surface-hover">
+              {suggestions.map(o => (
+                <button key={o.id} type="button" role="radio" aria-checked={top === o.id} onClick={() => chooseTop(o)}
+                  className={`h-control-height rounded-radius-md text-label text-on-surface-muted hover:text-on-surface aria-checked:bg-surface-raised aria-checked:text-on-surface aria-checked:shadow-control transition-colors motion-reduce:transition-none ${focusRing}`}>
+                  {o.short ?? o.label}
+                </button>
+              ))}
+            </div>
+            <div className="px-3 pt-3 pb-1.5">
+              <p className="text-label text-on-surface m-0">{chosen.label}</p>
+              {chosen.description && <p className="text-caption text-on-surface-muted m-0 mt-0.5">{chosen.description}</p>}
+            </div>
+          </div>
+        )
+      })()}
+
+      {!single && suggestions.length > 1 && choiceStyle === 'cards' && (
         <div role="radiogroup" aria-label="What do you want to do?" className="grid gap-2 sm:grid-cols-3">
           {suggestions.map(o => {
             const on = top === o.id
@@ -211,12 +243,12 @@ export function PromptBox({
         </div>
         <div className="flex items-center justify-between gap-3 mt-4 flex-wrap">
           <p className="text-caption text-on-surface-faint m-0">
-            {mode === 'mcp' ? 'Ask this in your agent, with the Sistema MCP server connected.' : 'Paste into Claude Code, Cursor, or another coding agent, in your project folder.'}
+            {mode === 'mcp' ? 'Ask this in your agent once Sistema is connected.' : 'Paste into Claude Code, Cursor, or another coding agent, in your project folder.'}
           </p>
           <div className="flex items-center gap-2 flex-wrap">
             {mode === 'mcp' && (
               <Link href="/connect" className={`inline-flex items-center h-control-height px-4 rounded-radius-md border border-border-strong bg-surface-raised text-on-surface text-label no-underline hover:bg-surface-hover transition-colors motion-reduce:transition-none ${focusRing}`}>
-                Connect the MCP server
+                Connect Sistema MCP
               </Link>
             )}
             <button type="button" onClick={copy}
@@ -238,6 +270,18 @@ export function PromptBox({
         <p role="status" aria-live="polite" className="sr-only">{copied === 'ok' ? 'Copied. Paste it into your agent.' : copied === 'failed' ? 'Copy failed. Select the text and copy it.' : ''}</p>
         {copied === 'failed' && <p className="text-caption text-on-surface-muted m-0 mt-3">Copy failed. Select the text and copy it.</p>}
       </div>
+      {modeSwitch === 'below' && (
+        <div className={`flex mt-4 ${center ? 'justify-center' : ''}`}>
+          <div role="group" aria-label="How to use Sistema" className="inline-flex p-0.5 rounded-radius-md bg-surface-hover">
+            {(['mcp', 'prompt'] as const).map(m => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchMode(m)}
+                className={`h-control-height-sm px-3 rounded-radius-sm text-body-sm text-on-surface-muted hover:text-on-surface aria-pressed:bg-surface-raised aria-pressed:text-on-surface aria-pressed:shadow-control transition-colors motion-reduce:transition-none ${focusRing}`}>
+                {m === 'prompt' ? 'Paste a prompt' : 'Use the MCP server'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -59,7 +59,7 @@ export default async function GuidePage({ params }: { params: Promise<{ topic: s
         <Markdown>{body}</Markdown>
 
         {(plays.length > 0 || citing.length > 0) && (
-          <section className="mt-14 pt-8 border-t border-border">
+          <section className="mt-20">
             <h2 id="plays-that-use-this" className={closing}>Plays that use this</h2>
             <ul className="m-0 pl-5 list-disc text-body grid gap-1">
               {[...plays, ...citing].map(p => (

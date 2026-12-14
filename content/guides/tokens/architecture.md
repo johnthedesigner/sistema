@@ -207,7 +207,7 @@ The token rules are listed at the end of this page and at `{{sistema_url}}/raw/r
 
 ## Worked example: Relay
 
-Relay's token sources, in `tokens/src/`:
+[Relay]({{sistema_url}}/examples/relay) is Sistema's example project. Its token sources, in `tokens/src/`:
 
 | File | Holds |
 |---|---|

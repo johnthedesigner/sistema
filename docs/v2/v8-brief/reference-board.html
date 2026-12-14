@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema — Visual Deliberation Reference Board</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f2;--paper:#fff;--ink:#171717;--muted:#666;--line:#deded8;--accent:#2455e6;--soft:#ecece7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1160px;margin:0 auto;padding:44px 24px 80px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:700;color:var(--muted)}h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.045em;margin:12px 0 18px;max-width:850px}h2{font-size:25px;letter-spacing:-.025em;margin:0 0 6px}h3{font-size:17px;margin:0 0 7px}.intro{font-size:19px;max-width:820px;color:#383838}.note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);padding:16px 18px;border-radius:8px;margin:24px 0 38px}.section{margin:46px 0}.section-head{display:flex;gap:16px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}.section-head p{margin:0;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}.card img{display:block;width:100%;height:280px;object-fit:cover;background:var(--soft)}.card-body{padding:16px 18px 18px}.meta{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}.card p{color:#444;margin:8px 0}.take{font-size:14px;color:#333;background:#f8f8f5;border-radius:8px;padding:10px 12px;margin-top:12px}.take strong{color:#111}.source{font-size:13px;margin-top:12px}.source a,.links a{color:#204fc9;text-decoration:none}.source a:hover,.links a:hover{text-decoration:underline}.queries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.query{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px}.query code{font-size:13px;white-space:normal}.query small{display:block;color:var(--muted);margin-top:6px}.principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.principles div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}.principles p{font-size:14px;color:#444;margin:6px 0 0}.footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;color:var(--muted);font-size:13px}
+@media(max-width:760px){main{padding:28px 16px 60px}.grid,.queries{grid-template-columns:1fr}.principles{grid-template-columns:1fr}.card img{height:auto;max-height:280px;object-fit:contain}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Sistema · Design exploration archive</div>
+  <h1>Visual references from the original deliberation</h1>
+  <p class="intro">A curated visual record of the references and image directions used to explore a navigable design-system journey and a procedural 3D model of the system itself.</p>
+  <div class="note"><strong>How to read this board:</strong> These images are deliberation material, not approved art direction. Extract principles—spatial composition, clear progression, modular structure, meaningful transformation, artifact relationships—not literal styles. The current Sistema repository is the authority for typography, palette, spacing, materials, and motion. The original assistant image-query thumbnails were not saved locally; this board combines representative source-linked references with the original visual-search descriptions recorded in the handoff.</div>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Reference 01</div><h2>Monument Valley — spatial progression</h2></div><p>Architecture · path · transformation</p></div>
+    <div class="grid">
+      <article class="card">
+        <a href="https://unity.com/solutions/mobile" target="_blank" rel="noopener"><img src="https://unity.com/_next/image?q=75&amp;url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Ffuvbjjlp%2Fproduction%2F951892457f523d05306a9f09c0d0dfac97ea0d08-800x475.jpg&amp;w=3840" alt="Monument Valley-inspired isometric architecture with connected stairs, bridge, platforms, and pastel geometric structures"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>A world that changes as the path advances</h3><p>Use architectural composition, elevated routes, bridges, stairs, platforms, and transformations that create or alter connections. The scene feels like a coherent place, not an infographic.</p><div class="take"><strong>Borrow:</strong> spatial relationships, paths, purposeful state changes, and the feeling of exploring a constructed world. <strong>Do not borrow:</strong> the pastel fantasy palette, characters, game UI, or literal puzzle mechanics.</div><div class="source"><a href="https://unity.com/solutions/mobile" target="_blank" rel="noopener">Source page: Unity mobile solutions</a> · <a href="https://www.mobygames.com/game/69816/monument-valley/screenshots/" target="_blank" rel="noopener">Additional game screenshots</a></div></div>
+      </article>
+      <article class="card">
+        <a href="https://pure.rug.nl/ws/portalfiles/portal/171104466/1_s2.0_S1875952120300793_main.pdf#page=5" target="_blank" rel="noopener"><img src="https://unity.com/_next/image?q=75&amp;url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Ffuvbjjlp%2Fproduction%2F951892457f523d05306a9f09c0d0dfac97ea0d08-800x475.jpg&amp;w=3840" alt="Isometric architectural puzzle scene used as a reference for how structures and routes can connect"></a>
+        <div class="card-body"><div class="meta">Interaction principle</div><h3>Transformation makes progress possible</h3><p>The relevant idea is not just adding another object. A change can connect a previously separate path, reveal a new route, or reconfigure the larger structure.</p><div class="take"><strong>Translate to Sistema:</strong> validation and approval should change the state of the world; an approved token foundation can unlock component assemblies, while a repair can reconnect a drifted structure.</div><div class="source"><a href="https://pure.rug.nl/ws/portalfiles/portal/171104466/1_s2.0_S1875952120300793_main.pdf#page=5" target="_blank" rel="noopener">Academic discussion of Monument Valley's rotating-level interaction</a></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Reference 02</div><h2>Duolingo — progression as navigation</h2></div><p>Sequence · state · next action</p></div>
+    <div class="grid">
+      <article class="card">
+        <a href="https://blog.duolingo.com/frontend-prediction/" target="_blank" rel="noopener"><img src="https://storage.ghost.io/c/7a/33/7a33d0f4-927d-4fe8-a6bf-96131b5e76d4/content/images/2026/04/data-src-image-b596a57f-59a3-4500-8962-c4544ac42ba0.png" alt="Duolingo lesson path with completed, current, and locked learning nodes"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>A path you can scan and navigate</h3><p>Visible nodes communicate completed, current, and upcoming work. The user can orient themselves in the larger journey while knowing what to do next.</p><div class="take"><strong>Borrow:</strong> clear progression, current/next/completed states, and a navigable sequence. <strong>Do not borrow:</strong> streaks, gems, treasure chests, mascot characters, cartoon rewards, or game-like copy.</div><div class="source"><a href="https://blog.duolingo.com/frontend-prediction/" target="_blank" rel="noopener">Source: Duolingo — Frontend prediction and the learning path</a></div></div>
+      </article>
+      <article class="card">
+        <a href="https://socialbeta.com/article/109508" target="_blank" rel="noopener"><img src="https://socialbeta.oss-cn-hangzhou.aliyuncs.com/upload/198147-1713424340.jpg" alt="Duolingo path map with multiple tracks, lesson nodes, and completion states"></a>
+        <div class="card-body"><div class="meta">What to study carefully</div><h3>Progress is more than a numbered checklist</h3><p>Paths can branch, contain alternate tracks, and show that some activities are available while others are complete or locked. This resonates with optional and conditional work in design-system journeys.</p><div class="take"><strong>Translate to Sistema:</strong> show a clear main route, but allow branches for optional Figma setup, page examples, documentation, audit findings, and existing work that can be skipped.</div><div class="source"><a href="https://socialbeta.com/article/109508" target="_blank" rel="noopener">Source page: SocialBeta Duolingo path discussion</a></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Reference 03</div><h2>Modular geometric worlds</h2></div><p>Grid · planes · interlocking forms</p></div>
+    <div class="grid">
+      <article class="card">
+        <a href="https://www.behance.net/gallery/117778197/MON3DRIAN" target="_blank" rel="noopener"><img src="https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/d9defd117778197.607f42b8af49a.jpg" alt="Three-dimensional interlocking geometric planes and blocks with red, blue, yellow, black, and white surfaces"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>Primary accents within a geometric structure</h3><p>A strong example of how planes, volumes, overlap, and negative space can create a spatial composition from a limited set of forms.</p><div class="take"><strong>Borrow:</strong> modular geometry and disciplined accent use. <strong>Do not borrow:</strong> its exact Mondrian/De Stijl art direction or color distribution. Sistema's actual neutral and primary tokens must lead.</div><div class="source"><a href="https://www.behance.net/gallery/117778197/MON3DRIAN" target="_blank" rel="noopener">Source: MON3DRIAN by Oleg Frolov</a></div></div>
+      </article>
+      <article class="card">
+        <a href="https://architizer.com/projects/casa-3x3/" target="_blank" rel="noopener"><img src="https://architizer-prod.imgix.net/media/1472543774715XX_WEB_3x3-1_800.jpg?auto=format%2Ccompress&amp;cs=strip&amp;q=60&amp;w=1680" alt="Modular architectural model made from stacked cubic volumes and an organizing grid"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>A repeatable spatial module</h3><p>A modular architecture with a readable grid and repeated volumes. Useful as a precedent for defining a consistent unit, scale, and assembly logic.</p><div class="take"><strong>Translate to Sistema:</strong> define a limited primitive vocabulary and deterministic rules for positions, dimensions, connections, and assemblies.</div><div class="source"><a href="https://architizer.com/projects/casa-3x3/" target="_blank" rel="noopener">Source: Casa 3x3 by Crux Arquitectos</a></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Reference 04</div><h2>Design-system layers and relationships</h2></div><p>Foundation · components · documentation · practice</p></div>
+    <div class="grid">
+      <article class="card">
+        <a href="https://www.figma.com/de-de/customers/dev-mode-helps-hp/" target="_blank" rel="noopener"><img src="https://cdn.sanity.io/images/599r6htc/regionalized/2e7d79a59d98f0bb9d1b15c746b5480bcd4c14cc-3840x2160.png" alt="Figma customer story design system process illustration with geometric cubes for design language, components, documentation, and collaboration"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>Stages are connected parts of a larger practice</h3><p>The visual stages connect design language to components and patterns, documentation, and ongoing community/collaboration.</p><div class="take"><strong>Translate to Sistema:</strong> don't show a generic four-step lifecycle; reveal how foundations, outputs, validation, implementation, documentation, and governance relate.</div><div class="source"><a href="https://www.figma.com/de-de/customers/dev-mode-helps-hp/" target="_blank" rel="noopener">Source: Figma customer story — HP Dev Mode</a></div></div>
+      </article>
+      <article class="card">
+        <a href="https://janniknoe.de/blog/design-systems-fuer-kleine-teams" target="_blank" rel="noopener"><img src="https://janniknoe.de/uploads/designsystems_herobanner-1777278597403.webp" alt="Layered design-system illustration linking tokens, components, and interface examples"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>Make foundations visible in the product they support</h3><p>A layered illustration relates foundations and tokens to components and real interface output. It helps communicate that the system is more than an isolated collection of primitives.</p><div class="take"><strong>Translate to Sistema:</strong> the world should show traceability from underlying foundations to visible UI patterns, while the timeline reveals the tasks and validations that created them.</div><div class="source"><a href="https://janniknoe.de/blog/design-systems-fuer-kleine-teams" target="_blank" rel="noopener">Source: Jannik Noe — Design systems for small teams</a></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Reference 05</div><h2>Real interfaces as testbeds</h2></div><p>Artifacts in use · density · patterns</p></div>
+    <div class="grid">
+      <article class="card">
+        <a href="https://dribbble.com/shots/27401202-Products-Page-Sales-Analytics-Dashboard" target="_blank" rel="noopener"><img src="https://cdn.dribbble.com/userupload/47817193/file/6b60eba67294e2fa76951156c778c949.png?resize=%7Bwidth%7Dx%7Bheight%7D&amp;vertical=center" alt="Enterprise analytics dashboard example with sidebar, KPI cards, filters, and dense data table"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>Show the system in a realistic product context</h3><p>Real interface patterns make it possible to inspect hierarchy, data density, filters, table behavior, and how multiple components work together.</p><div class="take"><strong>Translate to Sistema:</strong> representative examples can make the “system comes to life” milestone tangible and provide a testbed for visual changes. These reference screens are not approved styling examples.</div><div class="source"><a href="https://dribbble.com/shots/27401202-Products-Page-Sales-Analytics-Dashboard" target="_blank" rel="noopener">Source: Metricly dashboard concept on Dribbble</a></div></div>
+      </article>
+      <article class="card">
+        <a href="https://amenitiz.com/en/components" target="_blank" rel="noopener"><img src="https://cdn.prod.website-files.com/686b77875b8b392b250a7ce5/686e5ef2bc2ef34f457ab7b3_screen-app.webp" alt="SaaS dashboard with KPI cards and a tabular component example"></a>
+        <div class="card-body"><div class="meta">What this contributed</div><h3>Complexity makes system quality visible</h3><p>Dashboards, forms, detail panels, and data tables reveal whether tokens and components are coherent under real product demands.</p><div class="take"><strong>Translate to Sistema:</strong> use patterns where the user needs them—especially for maintenance and demonstrating the effect of token, typography, or density changes. Do not require a complex pattern library for a foundations-only outcome.</div><div class="source"><a href="https://amenitiz.com/en/components" target="_blank" rel="noopener">Source: Amenitiz components showcase</a></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Reference 06</div><h2>Original visual-search briefs</h2></div><p>Preserved from the prior discussion</p></div>
+    <div class="queries">
+      <div class="query"><h3>Architectural progression</h3><code>Monument Valley game isometric architectural level, impossible architecture, stairs, bridges, connected platforms, paths, multiple levels.</code><small>Used to evoke progression through a structured spatial world.</small></div>
+      <div class="query"><h3>Modular world</h3><code>Isometric modular architectural landscape, geometric blocks, platforms, grid, bright primary-color accents, neutral background.</code><small>Used to move beyond flat diagrams toward a constructed environment.</small></div>
+      <div class="query"><h3>Primitives</h3><code>Minimal isometric foundation platform; stacked geometric blocks; connected stairs and bridges; modular architectural assemblies.</code><small>Used to explore the primitive vocabulary and how it could scale from a token to an interface environment.</small></div>
+      <div class="query"><h3>Progression path</h3><code>Minimal editorial vertical progression map, connected path, milestone nodes, completed/current/upcoming states, optional branches, neutral background, restrained accents.</code><small>Used to explore a Duolingo-like task/navigation layer without gamification.</small></div>
+      <div class="query"><h3>Design-system artifacts</h3><code>Professional SaaS design-system component library showcase: buttons, cards, tables, typography, color tokens, neutral surfaces; layered illustration connecting foundations, components, patterns, documentation, and interfaces.</code><small>Used to make outputs tangible and to distinguish foundations from optional expansions.</small></div>
+      <div class="query"><h3>Real UI pattern examples</h3><code>Enterprise analytics dashboard with KPI cards and chart; dense data table with filters and sorting; settings form; analytics detail drawer.</code><small>Used to discuss realistic examples as an optional milestone and a testbed for system evolution.</small></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Interpretation</div><h2>What should survive the references</h2></div></div>
+    <div class="principles">
+      <div><h3>Spatial coherence</h3><p>A world made of consistent primitives whose relationships are meaningful, not a gallery of unrelated 3D objects.</p></div>
+      <div><h3>Progression with consequence</h3><p>Tasks, outputs, validation, and approval change the state of the world and unlock what comes next.</p></div>
+      <div><h3>Brand restraint</h3><p>Neutral structure first, existing bright brand colors as purposeful accents. No invented game aesthetic.</p></div>
+    </div>
+  </section>
+
+  <div class="footer">Prepared as a visual context companion for the Sistema Claude Code design-exploration handoff. External image thumbnails are remotely hosted and may change or disappear; source links and the descriptive intent are retained in the Markdown handoff appendix.</div>
+</main>
+</body>
+</html>

@@ -4,12 +4,23 @@ import Link from 'next/link'
 import { activeTopics, catalog, playHref, TOPIC_LABELS, orderedWorkflows, workflowHref } from '@/lib/content/site'
 import { AgentNote, Container, LinkList, LinkListItem, MilestoneChip, PageHeader } from '@/components/site/ui'
 import { CountLabel, IconBadge, KIND_ICONS, TOPIC_ICONS } from '@/components/site/icons'
+import { IllustratedCard } from '@/components/site/IllustratedCard'
+import { GOAL_WORKFLOW } from '@/lib/journey'
 
 export const metadata: Metadata = pageMetadata('/plays')
+
+/** The three goals, each with its page and illustration (D56). */
+const GOALS = [
+  { goal: 'start', label: 'Start', href: '/start', illustration: 'stair' },
+  { goal: 'upgrade', label: 'Upgrade', href: '/upgrade', illustration: 'armillary' },
+  { goal: 'maintain', label: 'Maintain', href: '/maintain', illustration: 'loop' },
+] as const
 
 export default function PlaysPage() {
   const { plays } = catalog()
   const workflows = orderedWorkflows()
+  const main = new Set(Object.values(GOAL_WORKFLOW))
+  const others = workflows.filter(w => !main.has(w.id))
   return (
     <main>
       <Container>
@@ -20,26 +31,45 @@ export default function PlaysPage() {
           lead="A play is one step, such as building the color scheme or auditing a component. Each one says what it needs, what it produces, and what it shows before it's done. Run one on its own when you need just that step."
         />
 
-        <section aria-labelledby="workflows" className="rounded-radius-xl bg-surface-raised p-5 md:p-7 mb-14 grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-6 md:gap-10">
-          <div>
-            <IconBadge icon={KIND_ICONS.workflow} />
-            <h2 id="workflows" className="text-heading-md font-heading m-0 mt-4">Most of the time, run a workflow</h2>
-            <p className="text-body text-on-surface-muted mt-3 mb-4">A workflow puts plays in order, stops for your approval between them, and keeps track of what&apos;s done, so a new session picks up where the last one stopped.</p>
-            <Link href="/workflows" className="text-label text-link no-underline hover:underline">About workflows</Link>
+        {/* The three goals' workflows first, each with its illustration; any other workflow after them (V8.13). */}
+        <section aria-labelledby="workflows" className="mb-16">
+          <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-4 md:gap-14 items-end mb-6">
+            <div>
+              <IconBadge icon={KIND_ICONS.workflow} />
+              <h2 id="workflows" className="text-heading-lg font-heading m-0 mt-4">Most of the time, run a workflow</h2>
+            </div>
+            <p className="text-body text-on-surface-muted m-0">A workflow puts plays in order, stops for your approval between them, and keeps track of what&apos;s done, so a new session picks up where the last one stopped. <Link href="/workflows" className="text-link no-underline hover:underline">About workflows</Link></p>
           </div>
-          <ul className="list-none m-0 p-0 grid gap-2">
-            {workflows.map(w => (
-              <li key={w.id}>
-                <Link href={workflowHref(w.id)} className="block rounded-radius-lg bg-surface px-4 py-3 no-underline hover:bg-surface-hover transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus">
-                  <span className="block text-label text-on-surface">{w.title}</span>
-                  <span className="block text-body-sm text-on-surface-muted mt-0.5">{w.description}</span>
-                </Link>
-              </li>
-            ))}
+          <ul className="list-none m-0 p-0 grid gap-4 md:grid-cols-3">
+            {GOALS.map(g => {
+              const w = workflows.find(x => x.id === GOAL_WORKFLOW[g.goal])
+              if (!w) return null
+              return (
+                <li key={g.goal} className="flex">
+                  <IllustratedCard illustration={g.illustration} label={g.label} title={w.title} href={g.href} description={w.description}
+                    footer={<Link href={workflowHref(w.id)} className="text-caption text-link no-underline hover:underline rounded-radius-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus">The workflow and its plays</Link>} />
+                </li>
+              )
+            })}
           </ul>
+          {others.length > 0 && (
+            <div className="mt-6 grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-3 md:gap-14 items-start">
+              <p className="text-label text-on-surface-faint m-0 md:pt-3">Other workflows</p>
+              <ul className="list-none m-0 p-0 grid gap-2">
+                {others.map(w => (
+                  <li key={w.id}>
+                    <Link href={workflowHref(w.id)} className="block rounded-radius-lg bg-surface-raised px-4 py-3 no-underline hover:bg-surface-hover transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus">
+                      <span className="block text-label text-on-surface">{w.title}</span>
+                      <span className="block text-body-sm text-on-surface-muted mt-0.5">{w.description}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
 
-        <div className="flex flex-col gap-12 max-w-[880px]">
+        <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2 items-start">
           {activeTopics('plays').map(topic => {
             const inTopic = plays.filter(p => p.topic === topic).sort((a, b) => a.title.localeCompare(b.title))
             return (

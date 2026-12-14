@@ -15,7 +15,7 @@ export function Credits({ credits, sources }: { credits: Credit[]; sources: Map<
   const bySource = new Map<string, string[]>()
   for (const c of credits) bySource.set(c.source, [...(bySource.get(c.source) ?? []), c.url])
   return (
-    <section className="mt-10 pt-6 border-t border-border">
+    <section className="mt-14">
       <h2 className="font-heading text-heading-sm m-0 mb-2">Draws on</h2>
       <p className="text-body-sm text-on-surface-muted m-0 mb-3 max-w-[640px]">
         This page is Sistema&apos;s own synthesis. These are the sources it learned from. See{' '}

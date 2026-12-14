@@ -1,6 +1,7 @@
 /**
  * The closing call to action on the home and How Sistema works pages: a brand-blue
- * band with a heading on the left and two graphic cards on the right. Each card's
+ * band with a heading and two or three graphic cards. With two, the cards sit beside the
+ * heading; with three (the home page's goals), under it. Each card's
  * picture is drawn from the site's roles, so it follows the theme.
  */
 import Link from 'next/link'
@@ -8,7 +9,7 @@ import { ArrowRight } from 'lucide-react'
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface-brand'
 
-export type CtaGraphic = 'start' | 'audit' | 'how'
+export type CtaGraphic = 'start' | 'audit' | 'how' | 'maintain'
 
 export interface CtaCard {
   href: string
@@ -57,16 +58,28 @@ function HowGraphic() {
   )
 }
 
-const GRAPHICS: Record<CtaGraphic, () => React.ReactElement> = { start: StartGraphic, audit: AuditGraphic, how: HowGraphic }
-
-export function CtaBand({ title, text, cards }: { title: string; text: string; cards: [CtaCard, CtaCard] }) {
+/** A session's routes, one chosen, as the prompt box shows them: what maintenance looks like. */
+function MaintainGraphic() {
   return (
-    <div className="rounded-radius-xl bg-surface-brand text-on-surface-brand px-6 md:px-12 py-10 md:py-14 grid lg:grid-cols-[1fr_1.25fr] gap-8 lg:gap-12 items-center">
+    <div className="flex flex-wrap justify-center gap-2 max-w-[230px]">
+      {['Add', 'Check', 'Change', 'Plan'].map((t, i) => (
+        <span key={t} className={`h-control-height-sm px-3 grid place-items-center rounded-radius-full text-body-sm ${i === 1 ? 'bg-surface-raised text-on-surface ring-2 ring-primary' : 'ring-1 ring-border text-on-surface-muted'}`}>{t}</span>
+      ))}
+    </div>
+  )
+}
+
+const GRAPHICS: Record<CtaGraphic, () => React.ReactElement> = { start: StartGraphic, audit: AuditGraphic, how: HowGraphic, maintain: MaintainGraphic }
+
+export function CtaBand({ title, text, cards }: { title: string; text: string; cards: [CtaCard, CtaCard] | [CtaCard, CtaCard, CtaCard] }) {
+  const three = cards.length === 3
+  return (
+    <div className={`rounded-radius-xl bg-surface-brand text-on-surface-brand px-6 md:px-12 py-10 md:py-14 grid gap-8 lg:gap-12 items-center ${three ? '' : 'lg:grid-cols-[1fr_1.25fr]'}`}>
       <div>
         <h2 className="text-heading-xl font-heading m-0">{title}</h2>
         <p className="text-body-lg m-0 mt-4 max-w-[44ch]">{text}</p>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className={`grid gap-4 ${three ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {cards.map(card => {
           const Graphic = GRAPHICS[card.graphic]
           return (

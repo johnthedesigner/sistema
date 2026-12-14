@@ -102,7 +102,7 @@ The quality rules are listed at the end of this page and at `{{sistema_url}}/raw
 
 ## Worked example: Relay
 
-Relay is a dispatch board. An early version passed every functional check but showed all four plain-looking traps: an outline on every panel, chip, and menu; small radii everywhere; near-gray with the accent only on buttons; and equal steps of gray.
+[Relay]({{sistema_url}}/examples/relay), Sistema's example project, is a dispatch board. An early version passed every functional check but showed all four plain-looking traps: an outline on every panel, chip, and menu; small radii everywhere; near-gray with the accent only on buttons; and equal steps of gray.
 
 The current version separates panels by shadow, keeps borders on fields and table rows where they help, uses an 8px control radius scaled up for larger elements, tints the grays toward a violet accent, and lets the job that needs a technician lead. In both themes, selection and messages are gray with color as a detail.
 

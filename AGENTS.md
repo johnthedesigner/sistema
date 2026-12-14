@@ -1,6 +1,6 @@
 # AGENTS.md — Sistema
 
-> Start every session with `SESSION_LOG.md` "Current State", then the current task in `tasks/v2/phase-N.md`. `docs/META-PLAN.md` says how work is organized and checked; the plan behind Sistema is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`, and decisions are in `docs/v2/decisions.md`. This file is updated at the end of each phase (last: V7.6).
+> Start every session with `SESSION_LOG.md` "Current State", then the current task in `tasks/v2/phase-N.md`. `docs/META-PLAN.md` says how work is organized and checked; the plan behind Sistema is `docs/v2/SISTEMA_PLAN.md`, amended by `docs/v2/capability-model.md` and `docs/v2/PLAN_CORRECTIONS.md`, and decisions are in `docs/v2/decisions.md`. This file is updated at the end of each phase (last: V8).
 
 ## What this repository is
 
@@ -176,6 +176,15 @@ The same content reaches agents three ways (D35). `RenderContext.channel` (`src/
 - **Agent Skills** (`src/lib/content/render-skill.ts`, D36): one per workflow, zipped at build time with fflate; front matter is `name` and `description` only. A skill carries its workflow's plays and any play they name.
 - **Test channels in real clients** (`docs/v2/mcp-client-tests.md`): Claude Code (`claude -p --mcp-config ... --strict-mcp-config`, resumed with `--resume`) and Codex (`codex exec -c 'mcp_servers.sistema.url=...' -c 'mcp_servers.sistema.default_tools_approval_mode="approve"'`), each on a fresh copy of a small made-up project, run against the preview so links resolve. Unit tests passed through every problem these runs found.
 - **Sample data and examples are instructions to an agent.** The template's sample JSON and the tool docs' examples get copied as they are; keep them neutral (no single layout, no limits the person didn't choose).
+
+### The journey model
+`buildJourney(catalog, goal, state?)` (`src/lib/journey/`) derives each goal's phases, steps, approvals, files, checks, and hand-offs from the play contracts and a project's `sistema.json`. Pages never list steps by hand: the home page's walk-through (`story.ts`: words per play, `SCENE` per scene item), the goal pages (`GoalJourney.tsx`), and Maintain's route groups (`routes.ts`) all read it, each with a test that fails if the words and the workflows drift. Goals map to workflows in `GOAL_WORKFLOW` (start, audit, update); request verbs and workflow IDs don't change with the goal names (D56).
+
+### The world and illustrations
+The home page's scene (`src/components/world/world.js`, D59 to D61) follows `docs/v2/world-spec.md` (D64): grid, camera, parts, one color per step, the orb, mechanisms, motion. Try changes in the path kit study (`docs/v2/comparisons/world-studies/path-kit.html`) first, then port them; the scene loads three.js only when idle and only with WebGL, and the text is the page without it. Illustrations are pieces in `illustration-sheet.html`; `npm run illustrations` exports light and dark stills to `public/illustrations/` and generates `src/components/world/pieces.generated.js` (never edit it). `Illustration` shows the still, then a live drawing of the same piece (`live.ts`, one renderer): orbs float, a piece's own `idle` runs, `hover` plays in cards. Which piece goes where is plain data in `src/components/site/illustrations.ts` (a client module's exports read as undefined in server pages). A new piece: add it to the sheet with a short `mist` band if it sits on a ledge, add its id to `ILLUSTRATIONS` in `tools/export-illustrations.mjs`, run the command, commit the images.
+
+### Page layout: balanced sections
+Content uses the full column (V8.12; Start is the reference): `EntryHero` with an illustration on the right; `StickySection` for a long section (its title stays in view); `SplitSection` pairing text with something to look at, alternating sides; `WideSection` for a grid of cards; `OutputList` for files or links (with Download buttons for files). No horizontal rules between sections; hairlines only between rows in one panel. One card component, `IllustratedCard`, for workflows, tools, and Maintain's groups: when two things become one pattern, convert every instance. Link what you mention (content principles section 7).
 
 ### Logo
 `src/components/Logo.tsx` exports `Logo` (symbol, aspect 172/192) and `Wordmark` (symbol plus "Sistema" in the heading face). The header and footer lockup is `src/components/logos/SistemaByJtdLogo.tsx`, with the letters outlined from Plus Jakarta Sans 700; `public/sistema-logo.svg` and `public/sistema-by-jtd-logo.svg` are copies of it, so change all three together.

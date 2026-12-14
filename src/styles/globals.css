@@ -33,3 +33,13 @@ body {
   --tw-prose-th-borders: var(--color-border-strong);
   --tw-prose-td-borders: var(--color-border);
 }
+
+/* Illustrations come in a light and a dark image (Illustration.tsx); show the one for the current theme:
+   the theme switch's data-theme, or the system setting when none is set. */
+.illustration-dark { display: none; }
+[data-theme="dark"] .illustration-light { display: none; }
+[data-theme="dark"] .illustration-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .illustration-light { display: none; }
+  :root:not([data-theme="light"]) .illustration-dark { display: block; }
+}

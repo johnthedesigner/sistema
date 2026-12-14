@@ -147,6 +147,16 @@ describe('review.last-reviewed', () => {
   })
 })
 
+describe('content.workflow-as-noun', () => {
+  const html = (text: string) => ({ path: '.next/server/app/index.html', text })
+  it('flags a workflow name used as a noun for one use', () => {
+    expect(ids(corpus({ builtHtml: [html('<h2>One run of Start</h2><a>See a Start run</a>')] }), 'content.workflow-as-noun')).toHaveLength(2)
+  })
+  it('passes plain words and the names as labels', () => {
+    expect(ids(corpus({ builtHtml: [html('<h2>Building a design system with Sistema</h2><button>Start a design system</button><p>Each run of the tool is logged.</p>')] }), 'content.workflow-as-noun')).toHaveLength(0)
+  })
+})
+
 describe('content.internal-history', () => {
   it('flags decision numbers, the owner, and the example project outside a worked example', () => {
     const contentFiles = [

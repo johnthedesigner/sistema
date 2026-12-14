@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * Site navigation (site-structure.md section 1): Get started, Guides, Reference,
- * and Tools, with search and GitHub on the right. The current section is
- * marked in blue (DESIGN.md: blue marks where you are).
+ * Site navigation (D56): the three goals, Start, Upgrade, and Maintain, then Tools, then a
+ * Library menu (How Sistema works, the example project, and Connect; then Plays, Guides, and
+ * Reference), with search and GitHub on the right. The current section is on a gray fill.
  */
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -11,20 +11,23 @@ import { useEffect, useRef, useState } from 'react'
 import { CommandPalette } from '@/components/search/CommandPalette'
 import { SistemaByJtdLogo } from '@/components/logos/SistemaByJtdLogo'
 
-const GET_STARTED = [
-  { label: 'How Sistema works', href: '/how-it-works', desc: 'Stages, approvals, and what lands in your repo.' },
-  { label: 'Start a design system', href: '/start', desc: 'From nothing to an approved, checked token system.' },
-  { label: 'Audit what you have', href: '/audit', desc: 'What’s consistent, what fails, what’s missing.' },
-  { label: 'Update my system', href: '/update', desc: 'Document it, add to it, check it, plan.' },
-  { label: 'Connect the MCP server', href: '/connect', desc: 'Use Sistema inside your agent.' },
-]
-const LINKS = [
-  { label: 'Plays', href: '/plays' },
-  { label: 'Guides', href: '/guides' },
-  { label: 'Reference', href: '/reference' },
+const GOALS = [
+  { label: 'Start', href: '/start' },
+  { label: 'Upgrade', href: '/upgrade' },
+  { label: 'Maintain', href: '/maintain' },
   { label: 'Tools', href: '/tools' },
 ]
-const START_PATHS = ['/how-it-works', '/start', '/audit', '/update', '/connect']
+const LIBRARY = [
+  { label: 'Plays', href: '/plays', desc: 'Every step Sistema can run, and the workflows that put them in order.' },
+  { label: 'Guides', href: '/guides', desc: 'How each foundation works, with the sources behind it.' },
+  { label: 'Reference', href: '/reference', desc: 'Opinions, rules, and the files Sistema writes.' },
+]
+const ABOUT = [
+  { label: 'How Sistema works', href: '/how-it-works', desc: 'Stages, approvals, and what lands in your repo.' },
+  { label: 'Example project', href: '/examples/relay', desc: 'Relay, taken through Sistema from start to finish.' },
+  { label: 'Connect the MCP server', href: '/connect', desc: 'Use Sistema inside your agent.' },
+]
+const LIBRARY_PATHS = [...LIBRARY, ...ABOUT].map(l => l.href).concat('/workflows')
 
 /** Workflow pages sit under Plays. */
 const isActive = (pathname: string, href: string) => pathname.startsWith(href) || (href === '/plays' && pathname.startsWith('/workflows'))
@@ -41,7 +44,7 @@ export function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-  const startActive = START_PATHS.some(p => pathname.startsWith(p))
+  const libraryActive = LIBRARY_PATHS.some(p => pathname.startsWith(p))
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -76,29 +79,26 @@ export function Nav() {
           </Link>
 
           <nav aria-label="Main" className="hidden md:flex items-center gap-1 ml-4">
+            {GOALS.map(l => (
+              <Link key={l.href} href={l.href} aria-current={isActive(pathname, l.href) ? 'page' : undefined} className={`${item(isActive(pathname, l.href))} no-underline`}>
+                {l.label}
+              </Link>
+            ))}
             <div className="relative" ref={menuRef}>
-              <button type="button" aria-expanded={menuOpen} aria-controls="get-started-menu" onClick={() => setMenuOpen(o => !o)} className={item(startActive)}>
-                Get started
+              <button type="button" aria-expanded={menuOpen} aria-controls="library-menu" onClick={() => setMenuOpen(o => !o)} className={item(libraryActive)}>
+                Library
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`transition-transform motion-reduce:transition-none ${menuOpen ? 'rotate-180' : ''}`}>
                   <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
               {menuOpen && (
-                <div id="get-started-menu" className="absolute left-0 top-[calc(100%+8px)] w-[340px] rounded-radius-xl bg-surface-overlay shadow-overlay p-2">
-                  {GET_STARTED.map(l => (
-                    <Link key={l.href} href={l.href} className={`block rounded-radius-sm px-3 py-2.5 no-underline hover:bg-surface-highlight ${focusRing}`}>
-                      <span className="block text-label text-on-surface">{l.label}</span>
-                      <span className="block text-caption text-on-surface-muted">{l.desc}</span>
-                    </Link>
-                  ))}
+                <div id="library-menu" className="absolute left-0 top-[calc(100%+8px)] w-[340px] rounded-radius-xl bg-surface-overlay shadow-overlay p-2">
+                  {ABOUT.map(l => <MenuLink key={l.href} {...l} />)}
+                  <div className="h-px bg-border my-2 mx-3" />
+                  {LIBRARY.map(l => <MenuLink key={l.href} {...l} />)}
                 </div>
               )}
             </div>
-            {LINKS.map(l => (
-              <Link key={l.href} href={l.href} aria-current={isActive(pathname, l.href) ? 'page' : undefined} className={`${item(isActive(pathname, l.href))} no-underline`}>
-                {l.label}
-              </Link>
-            ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-1">
@@ -120,19 +120,28 @@ export function Nav() {
 
         {mobileOpen && (
           <nav id="mobile-nav" aria-label="Main" className="md:hidden px-5 pb-4 bg-surface-raised">
-            <p className="text-caption text-on-surface-faint m-0 mt-2 mb-1">Get started</p>
-            {GET_STARTED.map(l => (
-              <Link key={l.href} href={l.href} className={`flex items-center min-h-11 text-body text-on-surface no-underline ${focusRing}`}>{l.label}</Link>
+            {GOALS.map(l => (
+              <Link key={l.href} href={l.href} className={`flex items-center min-h-11 text-body no-underline ${isActive(pathname, l.href) ? 'text-link' : 'text-on-surface'} ${focusRing}`}>{l.label}</Link>
             ))}
             <div className="h-px bg-border my-2" />
-            {LINKS.map(l => (
-              <Link key={l.href} href={l.href} className={`flex items-center min-h-11 text-body no-underline ${pathname.startsWith(l.href) ? 'text-link' : 'text-on-surface'} ${focusRing}`}>{l.label}</Link>
+            <p className="text-caption text-on-surface-faint m-0 mt-2 mb-1">Library</p>
+            {[...ABOUT, ...LIBRARY].map(l => (
+              <Link key={l.href} href={l.href} className={`flex items-center min-h-11 text-body no-underline ${isActive(pathname, l.href) ? 'text-link' : 'text-on-surface'} ${focusRing}`}>{l.label}</Link>
             ))}
           </nav>
         )}
       </header>
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
+  )
+}
+
+function MenuLink({ href, label, desc }: { href: string; label: string; desc: string }) {
+  return (
+    <Link href={href} className={`block rounded-radius-sm px-3 py-2.5 no-underline hover:bg-surface-highlight ${focusRing}`}>
+      <span className="block text-label text-on-surface">{label}</span>
+      <span className="block text-caption text-on-surface-muted">{desc}</span>
+    </Link>
   )
 }
 
