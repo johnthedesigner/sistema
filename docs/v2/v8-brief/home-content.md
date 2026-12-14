@@ -18,42 +18,47 @@ Without script or WebGL, the page reads as the same text in the same order, and 
 
 ## 1. Hero
 
-**Headline.** Choose one (D55; shown with the hero on a comparison page before it's final):
+**Headline** (the owner's choice, 2026-12-14; D55):
 
-- A. Start your design system, then keep it right.
-- B. Design systems are ongoing work. Sistema does all of it with you.
-- C. Start it, upgrade it, maintain it.
+> Build a design system.
+> Make it better.
+> Keep it healthy.
 
-Recommended: **A**. It names the first step and the long run in one line, and it reads as a promise you can check.
+One sentence per line, at every width.
 
 **Line under it:**
 
-> Sistema guides the coding agent you already use through the work of a design system, in your own repository. It stops for your approval at each stage and writes down every decision with its reason.
+> Sistema guides your coding agent through the work, in your own repository. You approve each stage, and every decision is written down with its reason, so each session picks up where the last one left off.
 
-**Goal choice** (three buttons; the choice changes the starter below):
+**Under the line** (as now): Grounded in principles from {n} sources, including Material, Carbon, Polaris, Primer, and WCAG 2.2.
 
-| Goal | Label under it | Request it copies |
-|---|---|---|
-| Start | No design system yet, or the start of one. | Use the Sistema MCP server to start a design system. |
-| Upgrade | A product with a look or a system that has drifted. It's audited first, and nothing changes until you choose. | Use the Sistema MCP server to audit my design system. |
-| Maintain | A system set up with Sistema. Add, check, change, or plan. | Use the Sistema MCP server to update my design system. |
+**The starter.** Today's prompt box, with two changes: the MCP request is the default, and the switch to a paste-in prompt becomes a quiet text link. Everything else stays: the three choices, Maintain's routes beneath it, the editable box, the yellow flash when the text changes, and Copy.
 
-**Starter** (two steps, both visible):
+The three choices, in the headline's order:
 
-1. **Connect Sistema to your agent.** [Agent picker: Claude Code, Codex, Cursor, others] then that agent's one command or config, with a copy button.
-2. **Ask, in your project folder.** [The request for the chosen goal, with a copy button]
+| Choice | Description under it |
+|---|---|
+| Start a design system | For a new product, or a UI with little to keep. |
+| Upgrade what you have | An audit first. Nothing changes until you choose what to do. |
+| Maintain your system | Add, change, or check something in a system Sistema set up. |
 
-Below it, one link: **Paste a prompt instead.** One step, in any agent that can fetch a URL.
+The box (MCP, the default):
 
-**Under the starter:** Grounded in principles from {n} sources, including Material, Carbon, Polaris, Primer, and WCAG 2.2. (as now)
+> Use the Sistema MCP server to start a design system.
+>
+> *Ask this in your agent once Sistema is connected.* [Connect Sistema] [Copy prompt]
+
+Under the box, small and muted: **No MCP server? Paste a prompt instead.** In prompt mode, it reads **Use the MCP server instead.**
 
 **Scroll cue at the bottom of the hero:** See a Start run
 
 > Notes
-> - Requests: D50 and D56 (the verbs stay "start", "audit", "update"). The two steps: `review.md` section 7; add the mode to `prompt_copied` before MCP becomes the default.
-> - "Nothing changes until you choose": `workflow.audit` ("Nothing in the code changes during the audit") and its `audit-reviewed` gate.
-> - "Writes down every decision with its reason": DECISIONS.md, written by every play that decides something.
-> - The scene: starts on the first platform with the orb arriving down the stair. The headline and starter render first, and the scene loads after them.
+> - The prompt box is `src/components/site/PromptBox.tsx`. The change is two props: the default mode, and the mode switch drawn as a link under the box in place of the segmented control above it. Workflow and play pages keep today's control.
+> - Before the default changes, add the mode to `prompt_copied` (`review.md` section 7), so copies by mode can be compared before and after.
+> - The requests keep their verbs: "start", "audit", "update" (D50, D56). The choices' labels use the goal names.
+> - "Nothing changes until you choose": `workflow.audit` and its `audit-reviewed` gate.
+> - "Every decision is written down with its reason": DECISIONS.md. "Each session picks up where the last one left off": `sistema.json` and the pointer in the agent instructions (rule `project.state.pointer`).
+> - The scene: starts on the first platform with the orb arriving down the stair. The headline and the prompt box render first, and the scene loads after them.
 
 ---
 
@@ -143,11 +148,10 @@ The last section of the journey, after Components, as the scene comes to rest.
 > - **Core components,** in Storybook
 > - **A sample page,** built from the components
 >
-> [Explore the Relay example]
 
 > Notes
 > - Relay: `examples/relay/` (D14, D15). Its screenshots exist in `examples/relay/sistema-review/screenshots/` (foundations, components, pages, Storybook).
-> - This needs a new page: one plain introduction to Relay that says what it is, why it exists, and how to read it (backlog, "Worked example reads as jargon"). The guides' worked examples then link to it. It's a new task, V8.4 or its own.
+> - A Relay page (one plain introduction, backlog "Worked example reads as jargon") is held for later (owner, 2026-12-14). Until then the section has no link out.
 > - Content principle 6 holds: Relay illustrates, and the copy says its choices are its own.
 > - Option, not drafted: "This site's design system was built the same way." It's true, but its review pages aren't public yet.
 
@@ -204,7 +208,4 @@ Candidates from the illustration sheet, for the owner to choose from or replace:
 
 ## Open questions
 
-1. The headline: A, B, C, or another.
-2. Whether a compact Library row (Plays, Guides, Reference, Tools) stays above the brand band. The draft drops it, because the nav holds the Library.
-3. The Relay page: agreed as part of V8.4?
-4. The goal labels for Upgrade and Maintain in the hero: are they short enough?
+1. The Library row: whether the grid of cards under today's "Fast and consistent" (How Sistema works, Plays, Guides, Reference, Tools, with counts) stays on the home page. The draft drops it, because the nav holds the Library.
