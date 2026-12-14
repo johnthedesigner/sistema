@@ -502,7 +502,7 @@ function build() {
       bridge.position.x = mid.x + side[0] * 2.2 * (1 - e); bridge.position.z = mid.z + side[1] * 2.2 * (1 - e)
     }
     cur.x = mid.x; cur.z = mid.z; wp(mid.x, y, mid.z) }
-  trigger(tok, tokT, DONE.build, 'warning'); tok.blocks = true
+  trigger(tok, tokT, DONE.build); tok.blocks = true
   walk(2, tok)
 
   // 10. Figma (optional): a spur on the open side to a smaller twin of the build's column, the same tokens

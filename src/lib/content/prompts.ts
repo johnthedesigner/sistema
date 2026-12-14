@@ -8,6 +8,8 @@ export interface PromptOption {
   id: string
   kind: 'workflow' | 'route'
   label: string
+  /** The one-word name on a tab (the home page's goals). */
+  short?: string
   description?: string
   prompt: string
   /** The same request for an agent with Sistema's MCP server connected. */
@@ -38,9 +40,9 @@ export function promptOptions(): { suggestions: PromptOption[]; routes: PromptOp
   const sessionPrompt = workflowPrompt('workflow.update')
   const sessionMcp = workflowMcpPrompt('workflow.update')
   const suggestions: PromptOption[] = [
-    { id: 'workflow.start', kind: 'workflow', label: 'Start a design system', description: 'For a new product, or a UI with little to keep.', prompt: workflowPrompt('workflow.start'), mcpPrompt: workflowMcpPrompt('workflow.start') },
-    { id: 'workflow.audit', kind: 'workflow', label: 'Upgrade what you have', description: 'An audit first. Nothing changes until you choose what to do.', prompt: workflowPrompt('workflow.audit'), mcpPrompt: workflowMcpPrompt('workflow.audit') },
-    { id: 'workflow.update', kind: 'workflow', label: 'Maintain your system', description: 'Add, change, or check something in a system Sistema set up.', prompt: sessionPrompt, mcpPrompt: sessionMcp },
+    { id: 'workflow.start', kind: 'workflow', short: 'Start', label: 'Start a design system', description: 'For a new product, or a UI with little to keep.', prompt: workflowPrompt('workflow.start'), mcpPrompt: workflowMcpPrompt('workflow.start') },
+    { id: 'workflow.audit', kind: 'workflow', short: 'Upgrade', label: 'Upgrade what you have', description: 'An audit first. Nothing changes until you choose what to do.', prompt: workflowPrompt('workflow.audit'), mcpPrompt: workflowMcpPrompt('workflow.audit') },
+    { id: 'workflow.update', kind: 'workflow', short: 'Maintain', label: 'Maintain your system', description: 'Add, change, or check something in a system Sistema set up.', prompt: sessionPrompt, mcpPrompt: sessionMcp },
   ]
   const session = c.workflowById.get('workflow.update')!
   const ids = Object.keys(session.routes ?? {})

@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.8, phone slides and a compact hero
+
+- Owner: on phones, the scene is full screen and the steps are slides at the bottom over the fog, tied to scroll, with Previous and Next fixed; the old slide fades as it rises, then the new one rises into place. The three choices are tabs (Start, Upgrade, Maintain) over one box describing the chosen one, and the hero column is narrower (520px). The phone lede is a size smaller. The token build's warning lamp is removed (scene and path kit): nothing explained it. The owner's tab names read "Start, Update, Maintain"; used Upgrade, the goal's name (D56), to confirm.
+
 ### 2026-12-14 — V8.8 (early), the scene on the home page
 
 - Owner asked for the scene next, to finish reviewing the home page. `src/components/world/world.js` is the path kit's scene as a module (createWorld: setGoal, jumpTo, setTheme, setReduce, resize, dispose); `HomeJourney.tsx` puts it behind the hero and the steps, full width under the header, focus right of center with a scrim; phones get the hero first, then the scene on top of the steps. Each step maps to a scene item (`SCENE` in story.ts, tested against WORLD_ITEMS). Follows the site theme and reduced motion. three.js 0.170.0 added; its chunk is about 132 KB compressed and loads when idle. Checked at 1280 (light, dark), 1024, and 390.

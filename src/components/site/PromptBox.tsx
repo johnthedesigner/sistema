@@ -55,6 +55,7 @@ export function PromptBox({
   label = 'Your prompt',
   defaultMode = 'prompt',
   modeSwitch = 'segmented',
+  choiceStyle = 'cards',
 }: {
   suggestions?: PromptOption[]
   routes?: PromptOption[]
@@ -70,6 +71,8 @@ export function PromptBox({
   defaultMode?: 'prompt' | 'mcp'
   /** Where the segmented switch between forms sits: above the box, or small, under it. */
   modeSwitch?: 'segmented' | 'below'
+  /** The three choices as cards in a row, or as tabs over one box that describes the chosen one (the home page). */
+  choiceStyle?: 'cards' | 'tabs'
 }) {
   const choices = single ? [single] : suggestions
   const [top, setTop] = useState(initial ?? choices[0]?.id ?? WORK)
@@ -156,7 +159,27 @@ export function PromptBox({
         </div>
       </div>}
 
-      {!single && suggestions.length > 1 && (
+      {!single && suggestions.length > 1 && choiceStyle === 'tabs' && (() => {
+        const chosen = suggestions.find(o => o.id === top) ?? suggestions[0]
+        return (
+          <div className="rounded-radius-xl bg-surface-raised shadow-control p-2">
+            <div role="radiogroup" aria-label="What do you want to do?" className="grid grid-cols-3 p-1 rounded-radius-lg bg-surface-hover">
+              {suggestions.map(o => (
+                <button key={o.id} type="button" role="radio" aria-checked={top === o.id} onClick={() => chooseTop(o)}
+                  className={`h-control-height rounded-radius-md text-label text-on-surface-muted hover:text-on-surface aria-checked:bg-surface-raised aria-checked:text-on-surface aria-checked:shadow-control transition-colors motion-reduce:transition-none ${focusRing}`}>
+                  {o.short ?? o.label}
+                </button>
+              ))}
+            </div>
+            <div className="px-3 pt-3 pb-1.5">
+              <p className="text-label text-on-surface m-0">{chosen.label}</p>
+              {chosen.description && <p className="text-caption text-on-surface-muted m-0 mt-0.5">{chosen.description}</p>}
+            </div>
+          </div>
+        )
+      })()}
+
+      {!single && suggestions.length > 1 && choiceStyle === 'cards' && (
         <div role="radiogroup" aria-label="What do you want to do?" className="grid gap-2 sm:grid-cols-3">
           {suggestions.map(o => {
             const on = top === o.id

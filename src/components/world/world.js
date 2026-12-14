@@ -408,7 +408,7 @@ export function createWorld(canvas, opts = {}) {
         bridge.position.x = mid.x + side[0] * 2.2 * (1 - e); bridge.position.z = mid.z + side[1] * 2.2 * (1 - e)
       }
       cur.x = mid.x; cur.z = mid.z; wp(mid.x, y, mid.z) }
-    trigger(tok, tokT, DONE.build, 'warning'); tok.blocks = true
+    trigger(tok, tokT, DONE.build); tok.blocks = true
     walk(2, tok)
 
     // 10. Figma (optional): a spur on the open side to a smaller twin of the build's column, the same tokens
@@ -539,14 +539,16 @@ export function createWorld(canvas, opts = {}) {
   // ─── camera: a fixed view that eases after the orb ──────────────────────────
   const view = { target: new THREE.Vector3() }
   const OFFSET = new THREE.Vector3(40, 34, 40)
-  /** Fit the canvas to its box. The focus sits `offset` of the half-width right of center, clear of text on the left. */
+  /** Fit the canvas to its box. The focus sits `offset` of the half-width right of center, clear of text on the left, and `offsetY` of the half-height above it. */
   function resize() {
     const box = canvas.parentElement, w = Math.max(1, box.clientWidth), h = Math.max(1, box.clientHeight)
     renderer.setSize(w, h, false)
     composer?.setSize(w, h)
     const hw = (VIEW * w / h) / 2, off = hw * (opts.offset?.() ?? 0)
     camera = camera || new THREE.OrthographicCamera()
-    camera.left = -hw - off; camera.right = hw - off; camera.top = VIEW / 2; camera.bottom = -VIEW / 2
+    // `offsetY` raises the focus above center by that fraction of the half-height (phones, where the text sits at the bottom).
+    const offY = (VIEW / 2) * (opts.offsetY?.() ?? 0)
+    camera.left = -hw - off; camera.right = hw - off; camera.top = VIEW / 2 - offY; camera.bottom = -VIEW / 2 - offY
     camera.near = 0.1; camera.far = 500
     camera.updateProjectionMatrix()
   }

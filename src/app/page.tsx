@@ -44,7 +44,7 @@ export default function Home() {
             <span className="block">Make it better.</span>
             <span className="block">Keep it healthy.</span>
           </h1>
-          <p className="text-body-lg text-on-surface-muted mt-5 mb-0">
+          <p className="text-body md:text-body-lg text-on-surface-muted mt-5 mb-0">
             Sistema guides your coding agent through the work, in your own repository. You approve each stage, and every decision is written down with its reason, so each session picks up where the last one left off.
           </p>
           <p className="text-body-sm text-on-surface-muted mt-4 mb-8">
@@ -52,7 +52,7 @@ export default function Home() {
               Grounded in principles from {sourceCount} sources, including Material, Carbon, Polaris, Primer, and WCAG 2.2 <span aria-hidden="true">→</span>
             </Link>
           </p>
-          <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} defaultMode="mcp" modeSwitch="below" />
+          <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} defaultMode="mcp" modeSwitch="below" choiceStyle="tabs" />
           <p className="mt-10 mb-0">
             <a href="#how-it-works" className={`inline-flex items-center gap-1.5 text-label text-on-surface-muted no-underline hover:text-on-surface rounded-radius-sm ${focusRing}`}>
               See how it works <ArrowDown size={14} aria-hidden="true" />
