@@ -102,7 +102,7 @@ export default function HowItWorksPage() {
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
             <Link href="/start" className={`inline-flex items-center gap-2 h-control-height px-5 rounded-radius-md bg-primary text-on-primary text-label no-underline hover:bg-primary-hover ${focusRing}`}>Start a design system <ArrowRight size={13} /></Link>
-            <Link href="/audit" className={`inline-flex items-center h-control-height px-5 rounded-radius-md border border-border-strong text-on-surface text-label no-underline hover:bg-surface-hover ${focusRing}`}>Audit what you have</Link>
+            <Link href="/upgrade" className={`inline-flex items-center h-control-height px-5 rounded-radius-md border border-border-strong text-on-surface text-label no-underline hover:bg-surface-hover ${focusRing}`}>Upgrade what you have</Link>
           </div>
         </div>
 
@@ -269,7 +269,7 @@ export default function HowItWorksPage() {
             Each later session reads where the system stands, confirms what you want, and follows a short route: document the system, add a component or a page, add a theme, bring in existing colors, check components or accessibility, change a decision, or plan what’s next. Not sure? Say so, and your agent suggests something.
           </p>
           <p className="text-body text-on-surface-muted mt-4 mb-0">
-            Already have a design system, or a product with an established look? <Link href="/audit" className="text-link">Start with an audit.</Link> It reports what’s consistent, what fails, and what’s missing before anything changes. Each route is a short sequence of <Link href="/plays" className="text-link">plays</Link>, Sistema’s {c.plays.length} steps, and each <Link href="/workflows" className="text-link">workflow</Link> puts plays in order.
+            Already have a design system, or a product with an established look? <Link href="/upgrade" className="text-link">Start with an audit.</Link> It reports what’s consistent, what fails, and what’s missing before anything changes. Each route is a short sequence of <Link href="/plays" className="text-link">plays</Link>, Sistema’s {c.plays.length} steps, and each <Link href="/workflows" className="text-link">workflow</Link> puts plays in order.
           </p>
         </div>
       </section>
@@ -340,7 +340,7 @@ export default function HowItWorksPage() {
           text="Copy it into your agent, in your project folder. It reads your project first and asks before it builds anything."
           cards={[
             { href: '/start', title: 'Start a design system', text: 'For a new product, or a UI with little to keep.', graphic: 'start' },
-            { href: '/audit', title: 'Audit what you have', text: 'See what’s consistent, what fails, and what’s missing first.', graphic: 'audit' },
+            { href: '/upgrade', title: 'Upgrade what you have', text: 'An audit first: what’s consistent, what fails, and what’s missing.', graphic: 'audit' },
           ]}
         />
       </section>

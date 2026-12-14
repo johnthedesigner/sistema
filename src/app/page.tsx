@@ -58,7 +58,7 @@ export default function Home() {
           <h2 className="text-heading-xl font-heading m-0">Keep it right</h2>
           <p className="text-body text-on-surface-muted mt-4 mb-0 max-w-[40ch]">A design system needs care for as long as the product grows. After Start, the same agent keeps the system in shape. Each session begins by checking where the system stands, then follows one short route.</p>
           <p className="mt-6 mb-0">
-            <Link href="/update" className={`inline-flex items-center gap-1.5 text-label text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>
+            <Link href="/maintain" className={`inline-flex items-center gap-1.5 text-label text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>
               Maintain your design system <ArrowRight size={14} />
             </Link>
           </p>
@@ -79,8 +79,8 @@ export default function Home() {
           text="Sistema has opinions about process, structure, and craft. What your product looks like is your call, and Sistema writes it down."
           cards={[
             { href: '/start', title: 'Start a design system', text: 'Foundations first, with your approval at each stage.', graphic: 'start' },
-            { href: '/audit', title: 'Upgrade what you have', text: 'An audit first. Then bring it into Sistema, fix what’s found, or stop there.', graphic: 'audit' },
-            { href: '/update', title: 'Maintain your system', text: 'Add, check, change, and plan, one short route at a time.', graphic: 'maintain' },
+            { href: '/upgrade', title: 'Upgrade what you have', text: 'An audit first. Then bring it into Sistema, fix what’s found, or stop there.', graphic: 'audit' },
+            { href: '/maintain', title: 'Maintain your system', text: 'Add, check, change, and plan, one short route at a time.', graphic: 'maintain' },
           ]}
         />
       </section>

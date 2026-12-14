@@ -5,13 +5,17 @@
 **Phase:** V8, Start / Upgrade / Maintain (`tasks/v2/phase-8.md`, draft). V7 finished and merged.
 **Branch:** `v8`, from `main` at `84c92e0`. `main` is production.
 **Last completed task:** V8.1, the journey model (`src/lib/journey/`), 2026-12-11. V8.5's path kit is in the owner's review, close to final.
-**Next task:** V8.2, navigation and goal URLs; V8.5 to review when its comparison page is ready.
+**Next task:** V8.4, the Start, Upgrade, and Maintain pages (the home page is done, short of "A finished system", which comes with V8.8b).
 **Blockers:** none.
 **Notes:** Preview https://sistema-git-v7-jtd-604ef502.vercel.app; production https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push; CI runs only on `main` and `v2` pushes, so run lint and tests locally before merging a phase branch. Push only when a preview or production is needed; `tools/vercel-ignore.sh` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses. Sistema's Figma file: https://www.figma.com/design/dhau1CmDAwpfTnPc7iv3RZ/Untitled. Phase VF and 7 entries are archived in `logs/`.
 
 ---
 
 ## Session log
+
+### 2026-12-14 — V8.2, navigation and goal URLs
+
+- The nav is Start, Upgrade, Maintain, then a Library menu (Plays, Guides, Reference, Tools; How Sistema works and Connect below a divider). `/audit` and `/update` moved to `/upgrade` and `/maintain`, titled "Upgrade what you have" and "Maintain your system"; links, sitemap, page metadata (search and share cards read it), footer, and How Sistema works follow. Workflow IDs, `/raw/workflows/audit` and `/update`, and the request verbs are unchanged (D50, D56). No redirects (no outside users). The entry pages' "Get started" eyebrow stays for now.
 
 ### 2026-12-14 — V8.8, the cue on the scene and back to top
 

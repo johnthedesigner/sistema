@@ -4,14 +4,14 @@ import { PromptBox } from '@/components/site/PromptBox'
 import { EntryHeader, EntryLead, Section, listClass } from '@/components/site/EntryPage'
 import { promptOptions } from '@/lib/content/prompts'
 
-export const metadata: Metadata = pageMetadata('/audit')
+export const metadata: Metadata = pageMetadata('/upgrade')
 
-export default function AuditPage() {
+export default function UpgradePage() {
   const audit = promptOptions().suggestions.find(o => o.id === 'workflow.audit')!
   return (
     <main>
-      <EntryHeader eyebrow="Get started" title="Audit what you have" raw="/raw/workflows/audit"
-        lead="For a product that already has a look, a theme file, or a design system. Your agent takes stock and reports back. Nothing in your code changes until you choose what happens next." />
+      <EntryHeader eyebrow="Get started" title="Upgrade what you have" raw="/raw/workflows/audit"
+        lead="For a product that already has a look, a theme file, or a design system. Your agent audits it first and reports back. Nothing in your code changes until you choose what happens next." />
       <EntryLead><PromptBox single={audit} /></EntryLead>
       <Section title="What it looks at">
         <p className="text-body text-on-surface-muted mt-0">Whatever form your system takes: a Tailwind theme, CSS variables, SCSS, token files, and the components and pages that use them. It counts every color, size, and spacing value in use, and where.</p>

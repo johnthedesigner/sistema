@@ -40,7 +40,7 @@ function staticBadge(path: string): ShareCard['badge'] {
   if (path === '/tools') return { label: 'Tools', section: 'tools', icon: SHARE_KIND_ICONS.tool }
   if (path.startsWith('/reference') || path === '/sources') return { label: 'Reference', section: 'reference', icon: SHARE_KIND_ICONS.source }
   if (path === '/workflows') return { label: 'Workflows', section: 'start', icon: SHARE_KIND_ICONS.workflow }
-  if (path === '/start' || path === '/audit' || path === '/update') return { label: 'Workflow', section: 'start', icon: SHARE_KIND_ICONS.workflow }
+  if (path === '/start' || path === '/upgrade' || path === '/maintain') return { label: 'Workflow', section: 'start', icon: SHARE_KIND_ICONS.workflow }
   if (path === '/privacy') return { label: 'Privacy', section: 'reference', icon: 'shield-check' }
   return { label: 'Get started', section: 'start', icon: 'compass' }
 }

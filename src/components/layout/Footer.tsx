@@ -32,8 +32,8 @@ const FOOTER_NAV = [
     links: [
       { label: 'How Sistema works', href: '/how-it-works' },
       { label: 'Start a design system', href: '/start' },
-      { label: 'Audit what you have', href: '/audit' },
-      { label: 'Update my system', href: '/update' },
+      { label: 'Upgrade what you have', href: '/upgrade' },
+      { label: 'Maintain your system', href: '/maintain' },
       { label: 'Connect the MCP server', href: '/connect' },
       { label: 'All plays', href: '/plays' },
     ],

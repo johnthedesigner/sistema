@@ -5,14 +5,14 @@ import { EntryHeader, EntryLead, Section } from '@/components/site/EntryPage'
 import { RoutesOutline } from '@/components/site/WorkflowOutline'
 import { DEFAULT_ROUTE, promptOptions } from '@/lib/content/prompts'
 
-export const metadata: Metadata = pageMetadata('/update')
+export const metadata: Metadata = pageMetadata('/maintain')
 
-export default function UpdatePage() {
+export default function MaintainPage() {
   const { suggestions, routes } = promptOptions()
   const work = suggestions.find(o => o.id === 'workflow.update')!
   return (
     <main>
-      <EntryHeader eyebrow="Get started" title="Update my system" raw="/raw/workflows/update"
+      <EntryHeader eyebrow="Get started" title="Maintain your system" raw="/raw/workflows/update"
         lead="Each session starts by reading where the system stands and confirming what you want to do. Pick what you want, fill in the line, and copy the prompt. If you're not sure, choose that, and your agent will suggest something." />
       <EntryLead><PromptBox suggestions={[work]} routes={routes} initial="workflow.update" defaultRoute={DEFAULT_ROUTE} /></EntryLead>
       <Section title="What each one does">

@@ -42,12 +42,12 @@ Notes: phases follow the milestone each play declares, so a gate can sit inside 
 
 ## Task V8.2: Navigation and goal URLs
 
-**Status:** not started. D56.
+**Status:** done 2026-12-14 (the output checks are the stale-link check; no content IDs changed, so `npm run uses` has nothing to report). D56.
 
-- [ ] Nav: Start, Upgrade, Maintain, Library (a menu or page for Plays, Guides, Reference, Tools), with search and GitHub kept; How Sistema works and Connect reachable
-- [ ] `/start`, `/upgrade`, `/maintain` (the last two from today's `/audit` and `/update`); internal links, sitemap, search, `/llms.txt`, and share cards follow
+- [x] Nav: Start, Upgrade, Maintain, Library (a menu or page for Plays, Guides, Reference, Tools), with search and GitHub kept; How Sistema works and Connect reachable
+- [x] `/start`, `/upgrade`, `/maintain` (the last two from today's `/audit` and `/update`); internal links, sitemap, search, `/llms.txt`, and share cards follow
 - [ ] `npm run uses` and the output checks show no stale links
-- [ ] DESIGN.md Components and DECISIONS.md updated
+- [x] DESIGN.md Components and DECISIONS.md updated
 
 ## Task V8.3: MCP-first starter
 

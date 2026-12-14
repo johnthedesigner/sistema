@@ -24,10 +24,6 @@ export const PAGES = {
     title: 'For agents',
     description: 'How AI coding agents should use Sistema: where to start, how to resume, and how to call the tools.'
   },
-  '/audit': {
-    title: 'Audit what you have',
-    description: 'For a product that already has a look, a theme, or a design system: see what’s consistent, what fails, and what’s missing, before anything changes.'
-  },
   '/connect': {
     title: 'Connect the MCP server',
     description: 'Use Sistema as an MCP server: the same workflows, guides, and tools as the prompts, in clients that support MCP.'
@@ -44,6 +40,10 @@ export const PAGES = {
     title: 'Sistema: solid foundations for design and code',
     description: 'Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage, grounded in principles from established design systems, standards, and research.',
     absoluteTitle: true,
+  },
+  '/maintain': {
+    title: 'Maintain your system',
+    description: 'Day-to-day work on a design system Sistema set up: document it, add a component, page, or theme, check it, and plan what comes next.'
   },
   '/plays': {
     title: 'Plays',
@@ -109,9 +109,9 @@ export const PAGES = {
     title: 'Token validator',
     description: 'How Sistema checks token files against its rules before they are compiled, with a demonstration you can try on your own files.'
   },
-  '/update': {
-    title: 'Update my system',
-    description: 'Day-to-day work on a design system Sistema set up: document it, add a component, page, or theme, check it, and plan what comes next.'
+  '/upgrade': {
+    title: 'Upgrade what you have',
+    description: 'For a product that already has a look, a theme, or a design system: an audit of what’s consistent, what fails, and what’s missing, then the improvements you choose.'
   },
   '/workflows': {
     title: 'Workflows',
