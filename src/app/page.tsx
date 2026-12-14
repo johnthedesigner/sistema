@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { CtaBand } from '@/components/site/CtaBand'
 import { PromptBox } from '@/components/site/PromptBox'
 import { DEFAULT_ROUTE, promptOptions } from '@/lib/content/prompts'
-import { ArrowDown } from 'lucide-react'
 import { HomeJourney } from '@/components/world/HomeJourney'
 import { homeStory } from '@/lib/journey/story'
 import { AgentNote, ArrowRight } from '@/components/site/ui'
@@ -34,8 +33,6 @@ export default function Home() {
       </div>
 
       <HomeJourney
-        title="Building a design system with Sistema"
-        text="What it’s like, from the first look at your project to components. Your agent does the work, and you approve the direction and the foundations before anything is built on them. Each step lists the files it writes."
         steps={story}
         hero={<>
           {/* D62: one sentence per line, in the order of the three goals. */}
@@ -53,11 +50,6 @@ export default function Home() {
             </Link>
           </p>
           <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} defaultMode="mcp" modeSwitch="below" choiceStyle="tabs" />
-          <p className="mt-10 mb-0">
-            <a href="#how-it-works" className={`inline-flex items-center gap-1.5 text-label text-on-surface-muted no-underline hover:text-on-surface rounded-radius-sm ${focusRing}`}>
-              See how it works <ArrowDown size={14} aria-hidden="true" />
-            </a>
-          </p>
         </>}
       />
 

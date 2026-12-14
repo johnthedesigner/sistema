@@ -50,7 +50,7 @@ The box (MCP, the default):
 
 Under the box, small: a segmented switch, **Use the MCP server** (selected) and **Paste a prompt**.
 
-**Scroll cue at the bottom of the hero:** See how it works
+**Scroll cue:** See how it works, on the scene just under the first activator; it goes straight to the first step. There's no separate introduction: the first step introduces the rest.
 
 > Notes
 > - The prompt box is `src/components/site/PromptBox.tsx`. The change is two props: the default mode, and the mode switch drawn as a link under the box in place of the segmented control above it. Workflow and play pages keep today's control.
@@ -66,13 +66,9 @@ Under the box, small: a segmented switch, **Use the MCP server** (selected) and 
 
 Each step is a section beside the scene. A label above the heading marks approvals and optional steps. The files line lists what the step writes.
 
-**Opening section**
-
-> **Building a design system with Sistema**
-> What it's like, from the first look at your project to components. Your agent does the work, and you approve the direction and the foundations before anything is built on them. Each step lists the files it writes.
-
-**Your agent reads the project**
-It looks at the stack, the styles, and what already exists, then asks only what it couldn't find, such as who the product is for and which accessibility standard to meet. What it learns goes into `sistema.json` and DECISIONS.md, and a note in your agent instructions points every later session back to them.
+*How it works* (label on the first step)
+**It starts with your project**
+Ask your agent to start a design system. It reads the stack, the styles, and what already exists, and asks only what it couldn't find, such as who the product is for and which accessibility standard to meet. Each step after this adds to the system, and you approve the direction and the foundations before anything is built on them.
 *Files:* sistema.json, DECISIONS.md, AGENTS.md
 
 **You choose a direction**

@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.8, the cue on the scene and back to top
+
+- Owner: "See how it works" sits on the scene under the first activator and goes straight to step 1 (`screenOf` in world.js gives the plate's screen position); the introduction section is gone, and step 1 ("It starts with your project", labeled How it works) introduces the rest. A back-to-top pill above "For agents"; on phones it joins the slides' buttons. Phone focus lower (offsetY 0.25), and a stretch of scenery before step 1 so the scene has settled when the slides begin.
+
 ### 2026-12-14 — V8.8, phone slides and a compact hero
 
 - Owner: on phones, the scene is full screen and the steps are slides at the bottom over the fog, tied to scroll, with Previous and Next fixed; the old slide fades as it rises, then the new one rises into place. The three choices are tabs (Start, Upgrade, Maintain) over one box describing the chosen one, and the hero column is narrower (520px). The phone lede is a size smaller. The token build's warning lamp is removed (scene and path kit): nothing explained it. The owner's tab names read "Start, Update, Maintain"; used Upgrade, the goal's name (D56), to confirm.

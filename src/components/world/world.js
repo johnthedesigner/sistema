@@ -651,5 +651,13 @@ export function createWorld(canvas, opts = {}) {
     setReduce(b) { reduce = !!b },
     dispose() { stopped = true; io.disconnect(); composer?.dispose?.(); renderer.dispose() },
     ids: () => items.map(it => it.id),
+    /** Where an item's activator plate is on screen, in CSS pixels from the canvas's top left, with the camera as it is now. */
+    screenOf(id) {
+      const it = items.find(i => i.id === id), w = it && waypoints[it.trigger]
+      if (!w) return null
+      placeCamera(); camera.updateMatrixWorld()
+      const v = new THREE.Vector3(w.x, w.y - 0.55, w.z).project(camera)
+      return { x: ((v.x + 1) / 2) * canvas.clientWidth, y: ((1 - v.y) / 2) * canvas.clientHeight }
+    },
   }
 }

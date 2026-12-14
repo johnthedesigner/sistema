@@ -10,7 +10,7 @@ import { buildJourney, journeyItems } from './index'
 export interface StoryStep {
   key: string
   /** Shown above the heading: approvals and optional steps. */
-  label?: 'Your approval' | 'Optional'
+  label?: 'Your approval' | 'Optional' | 'How it works'
   title: string
   text: string
   /** What the step writes, from its contract. */
@@ -40,8 +40,8 @@ export const SCENE: Record<string, string> = {
 /** The words for each step, by play or gate ID. A step with no entry isn't shown (Patterns shows one section for all of it). */
 export const STORY: Record<string, { title: string; text: string }> = {
   'project.assess': {
-    title: 'Your agent reads the project',
-    text: 'It looks at the stack, the styles, and what already exists, then asks only what it couldn’t find, such as who the product is for and which accessibility standard to meet. What it learns goes into sistema.json and DECISIONS.md, and a note in your agent instructions points every later session back to them.',
+    title: 'It starts with your project',
+    text: 'Ask your agent to start a design system. It reads the stack, the styles, and what already exists, and asks only what it couldn’t find, such as who the product is for and which accessibility standard to meet. Each step after this adds to the system, and you approve the direction and the foundations before anything is built on them.',
   },
   'visual-language.direction': {
     title: 'You choose a direction',
@@ -107,7 +107,7 @@ export function homeStory(c: Catalog): StoryStep[] {
     const words = STORY[id]
     if (!words) continue
     if (it.type === 'gate') steps.push({ key: it.key, label: 'Your approval', ...words, files: [], scene: SCENE[id] })
-    else steps.push({ key: it.key, label: it.optional || it.milestone === 'patterns' ? 'Optional' : undefined, ...words, files: filesOf(it.produces.map(a => a.path)), scene: SCENE[id] })
+    else steps.push({ key: it.key, label: id === 'project.assess' ? 'How it works' : it.optional || it.milestone === 'patterns' ? 'Optional' : undefined, ...words, files: filesOf(it.produces.map(a => a.path)), scene: SCENE[id] })
     if (id === 'foundations-approved') steps.push({ ...FINISHED, files: [], scene: SCENE.finished })
   }
   return steps
