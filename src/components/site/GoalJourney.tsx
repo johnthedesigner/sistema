@@ -103,7 +103,7 @@ export function MaintainSteps() {
                 <h3 id={`route-${g.id}`} className="text-heading-md font-heading m-0">{g.title}</h3>
                 <p className="text-body-sm text-on-surface-muted m-0 mt-1">{g.line}</p>
               </div>
-              <Illustration id={g.illustration} sizes="128px" className="h-32 flex justify-center -my-2" imgClassName="h-full w-auto" />
+              <Illustration id={g.illustration} sizes="128px" fit="height" className="h-32 -my-2" />
             </div>
             <ul className="list-none m-0 p-0 mt-4 grid gap-3">
               {g.routes.map(id => byId.get(id)).filter(r => r !== undefined).map(r => {

@@ -9,7 +9,8 @@ import { catalog, playHref } from '@/lib/content/site'
 import type { ToolName } from '@/lib/content/schema'
 import { AgentNote } from '@/components/site/ui'
 import { IconBadge, KindLabel, TOOL_ICONS } from '@/components/site/icons'
-import { Illustration, TOOL_ILLUSTRATION } from '@/components/site/Illustration'
+import { Illustration } from '@/components/site/Illustration'
+import { TOOL_ILLUSTRATION } from '@/components/site/illustrations'
 
 const container = 'max-w-[1180px] mx-auto px-5 md:px-10'
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
@@ -71,7 +72,7 @@ export function ToolPage({
             )}
           </section>
           </div>
-          <Illustration id={TOOL_ILLUSTRATION[tool]} priority className="max-w-[420px] w-full mx-auto max-md:max-w-[280px] max-md:row-start-1" />
+          <Illustration id={TOOL_ILLUSTRATION[tool]} motion="hover" priority className="max-w-[420px] w-full mx-auto max-md:max-w-[280px] max-md:row-start-1" />
         </header>
       </div>
 

@@ -46,6 +46,8 @@ Use the words practitioners already use. Coin a term only when nothing exists, a
 
 **Name the activity, not the workflow.** Workflow and goal names (Start, Upgrade, Maintain, Patterns, Audit, Update) are labels for choosing what to do. In sentences and headings, say what the person does in plain words: "building a design system", "when you audit an existing system". Never make a name into a noun for one use of it: not "a Start run", "one run of Start", or "after Patterns". A heading tells the reader what they're about to see in words they'd use themselves. The build flags the common forms (`content.workflow-as-noun`).
 
+**Link what you mention.** When a page names other content on the site (a guide, a play, a tool, a rule, the example project), link to it, as Start's "What it draws on" does. A reader should be able to follow any mention one click further.
+
 ## 8. No arguing with past mistakes
 
 A pitfall goes in "Failure modes" only if it's common in the field. Don't write lines aimed at something Sistema once got wrong.

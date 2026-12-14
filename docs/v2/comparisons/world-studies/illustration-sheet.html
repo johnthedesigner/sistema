@@ -194,6 +194,7 @@ function makeOrb() {
   orb.userData.setColor = c => { const col = new THREE.Color(c); outer.material.color.copy(col); light.color.copy(col); core.material.uniforms.uC.value.copy(col).lerp(new THREE.Color('#ffffff'), 0.25) }
   orb.userData.setColor(T.primary)
   orb.userData.halo = dk ? 1.5 : 2.0
+  orb.userData.isOrb = true
   return orb
 }
 const ease3 = t => 1 - (1 - t) ** 3
@@ -234,6 +235,8 @@ function tintK(m, color, e) {
 }
 /** A mechanism's loop: it plays in, holds, plays back, rests. REST is its finished moment. */
 const MECH = t => swing(t, 6.6, 2.2, 2.4, 1.4)
+/** A hover flourish's shape: part i of n rises to 1 and back to 0 as p goes from 0 to 1, one after another. */
+const wave = (p, i, n) => Math.sin(Math.PI * clamp01(p * 1.6 - (i / n) * 0.6))
 const REST = 3
 /** An opening in a column's top: it opens, something rises through it, and it closes behind. */
 function hole(r = 0.3) {
@@ -290,6 +293,8 @@ const PIECES = [
     const path = [V(-2, HOVER)]
     for (let k = 0; k < 3; k++) { g.add(stairCell(-1 + k, 0, -0.5 * k, 0.25, 'x', T.stone, k === 1)); path.push(V(-1.25 + k, -0.5 * k - 0.25 + HOVER), V(-0.75 + k, -0.5 * k - 0.5 + HOVER)) }
     g.add(profile(spanShape(2, -1.5), 'x', T.stone, 2.5, 0)); path.push(V(3, -1.5 + HOVER))
+    // A second flight turns off the lower landing at a right angle, toward the viewer's left, and goes down into the fog.
+    for (let k = 1; k <= 6; k++) g.add(stairCell(3, k, -1.5 - 0.5 * (k - 1), 0.25, 'z', T.stone, k % 2 === 0))
     const orb = makeOrb(); g.add(orb)
     const anim = t => { orb.position.copy(along(path, keys(t, 7, [[0, 0], [2.4, 1], [3.6, 1], [6, 0], [7, 0]]))); orb.position.y += Math.sin(t * 1.7) * 0.05 }
     return { group: g, anim, rest: 0 }
@@ -396,7 +401,8 @@ const PIECES = [
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     const slabs = DONE.teal.map((c, i) => { const h = 0.22 * 1.25 ** (i * 1.7); const m = box(0.3, h, 0.6, T.stone, -0.8 + i * 0.4, h / 2, 0); m.userData.h = h; g.add(m); return m })
     const anim = t => { const k = MECH(t); slabs.forEach((m, i) => { const e = stagger(k, i, slabs.length); m.scale.y = Math.max(e, 0.001); m.position.y = (m.userData.h * e) / 2; tintK(m, DONE.teal[i], e) }) }
-    return { group: g, anim, rest: REST }
+    const hover = p => slabs.forEach((m, i) => { m.scale.y = 1 + 0.16 * wave(p, i, slabs.length); m.position.y = (m.userData.h * m.scale.y) / 2 })
+    return { group: g, anim, rest: REST, hover }
   } },
   { id: 'shape', mist: [-1.7, -0.15], name: 'Shape blocks', aspect: 1, uses: 'Shape and elevation: the shape guide, the depth guide.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
@@ -444,7 +450,8 @@ const PIECES = [
     const STOPS = [RAMP[1], RAMP[3], RAMP[5], RAMP[7], RAMP[8], RAMP[9], RAMP[10], RAMP[11]], w = 1.76 / STOPS.length
     const cols = STOPS.map((c, i) => { const h = 1.25 - i * 0.12, m = box(w, h, 0.62, T.stone, -0.88 + w / 2 + i * w, h / 2, 0); m.userData.h = h; g.add(m); return { m, c } })
     const anim = t => { const k = MECH(t); cols.forEach(({ m, c }, i) => { const e = stagger(k, i, cols.length, 0.6); m.scale.y = Math.max(0.001, 0.15 + 0.85 * e); m.position.y = (m.userData.h * m.scale.y) / 2; tintK(m, c, e) }) }
-    return { group: g, anim, rest: REST }
+    const hover = p => cols.forEach(({ m }, i) => { m.scale.y = 1 + 0.14 * wave(p, i, cols.length); m.position.y = (m.userData.h * m.scale.y) / 2 })
+    return { group: g, anim, rest: REST, hover }
   } },
   { id: 'balance', mist: [-1.7, -0.15], name: 'Balance (contrast)', aspect: 1, uses: 'The contrast checker: two colors weighed against each other.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
@@ -463,7 +470,8 @@ const PIECES = [
       const k = MECH(t), tilt = (1 - ease3(k)) * 0.32 * Math.cos(k * 9)
       beam.rotation.z = tilt; pans.forEach(p => { p.hang.rotation.z = -tilt; tintK(p.cube, p.color, clamp01(k * 2.5)) })
     }
-    return { group: g, anim, rest: REST }
+    const hover = q => { const tilt = 0.22 * Math.sin(q * Math.PI * 3) * (1 - q); beam.rotation.z = tilt; pans.forEach(p => (p.hang.rotation.z = -tilt)) }
+    return { group: g, anim, rest: REST, hover }
   } },
   { id: 'screen', mist: [-1.7, -0.15], name: 'Sample screen (specimen)', aspect: 1, uses: 'The specimen tool: a sample screen drawn from a few choices.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
@@ -482,7 +490,8 @@ const PIECES = [
       [0.3, 0.05, 0.38, 0.6, DONE.sage[2]],     // a status chip
     ].map(([w, h, x, y, c]) => { const m = box(w, h, 0.03, T.stone, x, y, z); frame.add(m); return { m, c } })
     const anim = t => { const k = MECH(t); parts.forEach(({ m, c }, i) => { const e = stagger(k, i, parts.length, 0.6); tintK(m, c, e); m.position.z = z + 0.06 * (1 - e) }) }
-    return { group: g, anim, rest: REST }
+    const hover = p => parts.forEach(({ m }, i) => (m.position.z = z + 0.07 * wave(p, i, parts.length)))
+    return { group: g, anim, rest: REST, hover }
   } },
   { id: 'scan', mist: [-1.7, -0.15], name: 'Scanning ring (token validator)', aspect: 1, uses: 'The token validator: every token checked before it’s compiled.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
@@ -492,7 +501,10 @@ const PIECES = [
     const ring = tint(new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.035, 12, 64).rotateX(Math.PI / 2), mat(T.stone)), DONE.build); g.add(ring)
     // The ring passes down the column and back up.
     const anim = t => { const k = keys(t, 6, [[0, 0], [2.4, 1], [3.4, 1], [5.4, 0], [6, 0]]); ring.position.y = 1.15 - 1.05 * k }
-    return { group: g, anim, rest: 1.2 }
+    const rest = 1.2, y0 = 1.15 - 1.05 * keys(rest, 6, [[0, 0], [2.4, 1], [3.4, 1], [5.4, 0], [6, 0]])
+    // On hover the ring goes to the top, down the column, and back to where it rests.
+    const hover = p => { ring.position.y = keys(p, 1.0001, [[0, y0], [0.25, 1.15], [0.75, 0.12], [1, y0]]) }
+    return { group: g, anim, rest, hover }
   } },
   { id: 'daynight', mist: [-1.7, -0.15], name: 'Light and dark (dark mode)', aspect: 1, uses: 'The dark mode tool: the same roles, mapped to a dark theme.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
@@ -504,7 +516,9 @@ const PIECES = [
     }
     const a = col(-0.42, '#ffffff', LIGHT), b = col(0.42, '#2a2d33', DARK)
     const anim = t => { const k = MECH(t); [...a, ...b].forEach(({ m, c }, i) => tintK(m, c, stagger(k, i, 6, 0.6))) }
-    return { group: g, anim, rest: REST }
+    const all = [...a, ...b]; all.forEach(({ m }) => (m.userData.y = m.position.y))
+    const hover = p => all.forEach(({ m }, i) => (m.position.y = m.userData.y + 0.08 * wave(p, i % 3, 3)))
+    return { group: g, anim, rest: REST, hover }
   } },
   { id: 'twin', mist: [-1.7, -0.15], name: 'Twin column (Figma export)', aspect: 1.2, uses: 'The Figma export: the same tokens as Figma variables.', build() {
     const T = THEMES[theme], g = new THREE.Group()
@@ -515,7 +529,8 @@ const PIECES = [
     const twin = column(0.75, 0.72); g.add(box(0.5, 0.08, 0.5, T.stone, 0.75, 0.94, 0))
     // The twin's bands spin into the same colors.
     const anim = t => { const k = MECH(t); twin.forEach(({ m, c }, i) => { const e = stagger(k, i, twin.length, 0.6); m.rotation.y = e * Math.PI * 2; tintK(m, c, e) }) }
-    return { group: g, anim, rest: REST }
+    const hover = p => twin.forEach(({ m }, i) => (m.rotation.y = stagger(p, i, twin.length, 0.6) * Math.PI * 2))
+    return { group: g, anim, rest: REST, hover }
   } },
 ]
 
