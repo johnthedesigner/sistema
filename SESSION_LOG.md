@@ -36,5 +36,5 @@
 
 ### 2026-12-14 — V8 gate: go
 
-- Final preview smoke test 24/0. The owner said go; `v8` merged to `main`.
+- Final preview smoke test 24/0. The owner said go; `v8` merged to `main` (`2c091bd`). CI passed, Vercel deployed, production smoke test 24/0.
 
