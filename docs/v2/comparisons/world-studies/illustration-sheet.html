@@ -184,9 +184,17 @@ function crystalOrb(T, dk) {
   const outer = sprite(HALO, [[0, '#ffffff50'], [0.3, '#ffffff20'], [1, '#ffffff00']])
   const inner = sprite(0.5, [[0, '#ffffffcc'], [0.4, '#ffffff33'], [1, '#ffffff00']])
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: tex([[0, '#ffffffff'], [0.35, '#ffffff66'], [1, '#ffffff00']]), transparent: true, depthWrite: false, blending, opacity: POOL }))
-  pool.rotation.x = -Math.PI / 2; pool.position.y = -0.54; pool.userData.noFit = true
+  // The pool sits a little above the deck: the crystal bobs about 0.1 either way, and a pool that rode
+  // lower would sink below the deck on the downswing and blink out.
+  pool.rotation.x = -Math.PI / 2; pool.position.y = -0.42; pool.userData.noFit = true
   const light = new THREE.PointLight(T.primary, dk ? 2.2 : 6, 3.4, 1.6)
   orb.add(outer, gem, inner, light, pool)
+  // The glows are flat and face the camera; drawn at the crystal's centre, the deck below cuts into them, and
+  // the cut moves as it bobs. Each is drawn a little toward the camera instead, so only what's really in
+  // front of the crystal (a wall, an arch) hides it.
+  const toward = new THREE.Vector3(), at = new THREE.Vector3()
+  const forward = (sprite, d) => (sprite.onBeforeRender = (r, sc, cam) => { at.setFromMatrixPosition(orb.matrixWorld); toward.setFromMatrixPosition(cam.matrixWorld).sub(at).normalize(); sprite.matrixWorld.setPosition(at.addScaledVector(toward, d)) })
+  forward(outer, 0.5); forward(inner, 0.25)
   const white = new THREE.Color('#ffffff')
   orb.userData.setColor = orb.userData.tint = c => { const col = new THREE.Color(c); gem.material.color.copy(col).lerp(white, 0.35); gem.material.emissive.copy(col); outer.material.color.copy(col); light.color.copy(col); pool.material.color.copy(col) }
   orb.userData.spin = t => { gem.rotation.y = t * 0.6; gem.rotation.x = Math.sin(t * 0.4) * 0.4; const b = 1 + Math.sin(t * 2.1) * 0.06; outer.scale.setScalar(HALO * b); pool.material.opacity = POOL * b }

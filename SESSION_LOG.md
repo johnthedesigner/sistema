@@ -42,3 +42,7 @@
 
 - Owner: credit the scenes as an homage to Monument Valley. `/about`: which parts are the game's (isometric grid, simple lighting, waypoint markers, low-poly look) and which were imagined for Sistema's story, the owner's case for why the game fits design systems, and what the site is made with (typefaces, three.js, Lucide, Next.js, Tailwind, Style Dictionary, culori), cross-linked. Footer link under Learn; sitemap; share card. Branch `about`, merged straight to `main` at the owner's request.
 
+### 2026-12-14 — No flicker under the crystal
+
+- Owner: the glow on the deck blinked as the crystal bobbed. Cause: the light pool hung 0.54 below the crystal, 0.01 above the deck at rest, and the bob (up to 0.1 either way) took it below the deck, where the depth test hid it. It now sits 0.13 above the deck. The flat halos, drawn at the crystal's centre, were cut by the deck below with a moving edge; they're now drawn a little toward the camera (0.5 and 0.25), so only what's really in front of the crystal hides them (checked at a gate's doorway). Same code in the scene, the path kit, and the sheet; illustrations regenerated.
+
