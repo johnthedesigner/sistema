@@ -473,7 +473,8 @@ export function createWorld(canvas, opts = {}) {
       const pat = add({ id: 'patterns', title: 'Build the core components', sub: 'Optional · components, page examples', optional: true, after: true })
       pat.trigger = fin.end
       // Mostly to the sides and behind; the few in front stand low, so the platform's arches stay in view.
-      const SPOTS = [[3, -1, -0.9], [2, -3, -1.4], [4, -4, -0.7], [-3, 1, -1.0], [-4, 3, -1.6], [-2, 4, -0.8], [-3, -2, -1.2], [-2, -4, -0.6], [3, 2, -2.8], [1, 4, -2.4], [5, 0, -1.9]]
+    // Each top sits a whole number of quarter units below the platform's.
+      const SPOTS = [[3, -1, -1], [2, -3, -1.5], [4, -4, -0.75], [-3, 1, -1], [-4, 3, -1.5], [-2, 4, -0.75], [-3, -2, -1.25], [-2, -4, -0.5], [3, 2, -2.75], [1, 4, -2.5], [5, 0, -2]]
       const FIN = [DONE.page[2], RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2], DONE.bell, DONE.build]
       const finial = i => {
         const g = [() => new THREE.SphereGeometry(0.2, 28, 20), () => new THREE.BoxGeometry(0.3, 0.3, 0.3).rotateY(Math.PI / 4), () => new THREE.ConeGeometry(0.22, 0.42, 32), () => new THREE.TorusGeometry(0.15, 0.065, 16, 40).rotateY(Math.PI / 4)][i % 4]()

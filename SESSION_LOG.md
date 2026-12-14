@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.8, Patterns columns on quarter units
+
+- Owner: the Patterns columns' heights looked random. Their tops now sit whole quarter units below the platform (-0.5 to -2.75), positions unchanged; same in the path kit and the illustration sheet.
+
 ### 2026-12-14 — V8.4, the goal pages
 
 - Start, Upgrade, and Maintain pages rebuilt around the journey model (`src/components/site/GoalJourney.tsx`): "What happens" lists each step from its play contract (description, files, tools as links, "if you want it" for optional steps), approvals as cards, and on Start a flag where you can stop before Patterns; Maintain shows the session's first step and its routes; each page ends with "What it draws on" (guides, tools, the rule count). Start gains "What you have at the end"; Upgrade's choices link to Start and Maintain. Eyebrows are the goal names. The goal pages' prompt boxes open on the MCP request with the switch under the box, as on the home page (extends D63). Home: the last step ends with "Start a design system" and "How Sistema works" (owner). Left: How Sistema works trimmed (V8.4's last item).
