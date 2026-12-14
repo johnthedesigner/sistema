@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.4, the goal pages
+
+- Start, Upgrade, and Maintain pages rebuilt around the journey model (`src/components/site/GoalJourney.tsx`): "What happens" lists each step from its play contract (description, files, tools as links, "if you want it" for optional steps), approvals as cards, and on Start a flag where you can stop before Patterns; Maintain shows the session's first step and its routes; each page ends with "What it draws on" (guides, tools, the rule count). Start gains "What you have at the end"; Upgrade's choices link to Start and Maintain. Eyebrows are the goal names. The goal pages' prompt boxes open on the MCP request with the switch under the box, as on the home page (extends D63). Home: the last step ends with "Start a design system" and "How Sistema works" (owner). Left: How Sistema works trimmed (V8.4's last item).
+
 ### 2026-12-14 — V8.2, navigation and goal URLs
 
 - The nav is Start, Upgrade, Maintain, then a Library menu (Plays, Guides, Reference, Tools; How Sistema works and Connect below a divider). `/audit` and `/update` moved to `/upgrade` and `/maintain`, titled "Upgrade what you have" and "Maintain your system"; links, sitemap, page metadata (search and share cards read it), footer, and How Sistema works follow. Workflow IDs, `/raw/workflows/audit` and `/update`, and the request verbs are unchanged (D50, D56). No redirects (no outside users). The entry pages' "Get started" eyebrow stays for now.

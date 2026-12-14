@@ -16,8 +16,9 @@
  * The text is the page: without script or WebGL it reads the same, and the scene is left out.
  * three.js loads after the page is idle, only in browsers with WebGL.
  */
+import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, Check, Flag } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, Check, Flag } from 'lucide-react'
 import type { StoryStep } from '@/lib/journey/story'
 
 type World = { setGoal(n: number): void; resize(): void; setTheme(t: string): void; setReduce(b: boolean): void; dispose(): void; screenOf(id: string): { x: number; y: number } | null }
@@ -144,6 +145,13 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
       </>
     )
   }
+  // After the last step: start one, or read more.
+  const end = (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Link href="/start" className={`inline-flex items-center h-control-height-sm px-3 rounded-radius-md text-body-sm bg-primary text-on-primary hover:bg-primary-hover shadow-control no-underline transition-colors motion-reduce:transition-none ${focusRing}`}>Start a design system</Link>
+      <Link href="/how-it-works" className={`inline-flex items-center gap-1 text-body-sm text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>How Sistema works <ArrowRight size={14} aria-hidden="true" /></Link>
+    </div>
+  )
   const cue = (
     <>See how it works <ArrowDown size={14} aria-hidden="true" /></>
   )
@@ -175,6 +183,7 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
                 }`}>{body(st, i)}</div>
               ))}
             </div>
+            {cur === keys.length && <div className="mt-4">{end}</div>}
             <div className="flex gap-2 mt-4">
               <button type="button" className={button} disabled={cur <= 1} onClick={() => go(keys[cur - 2])}>Previous</button>
               {cur < keys.length && <button type="button" className={button} onClick={() => go(keys[cur])}>Next</button>}
@@ -204,6 +213,7 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
             <div className={`gap-2 mt-6 ${nav}`}>
               {i > 0 && <button type="button" className={button} onClick={() => go(keys[i - 1])}>Previous</button>}
               {i < steps.length - 1 && <button type="button" className={button} onClick={() => go(keys[i + 1])}>Next</button>}
+              {i === steps.length - 1 && end}
             </div>
           </section>
         ))}

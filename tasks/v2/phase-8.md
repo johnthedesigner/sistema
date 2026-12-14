@@ -66,10 +66,10 @@ The prompt box opens on the MCP server, as two visible steps: connect (an agent 
 
 Each goal page: the situation, the starter, the journey timeline, what you have at the end, and the Library items it uses. The timeline is accessible HTML from the journey model: a task shows what it does, the files it writes, the checks it runs, and where approval happens. Works with no script beyond the selection.
 
-- [ ] Start, Upgrade, Maintain pages; foundations shown as a complete stopping point
-- [ ] Timeline marks optional steps, gates, and hand-offs (Upgrade's three choices; Start to Patterns)
-- [ ] Every claim on the pages traces to a play contract or is labeled as an example
-- [ ] Headline comparison page (D55), owner's choice recorded
+- [x] Start, Upgrade, Maintain pages; foundations shown as a complete stopping point
+- [x] Timeline marks optional steps, gates, and hand-offs (Upgrade's three choices; Start to Patterns)
+- [x] Every claim on the pages traces to a play contract or is labeled as an example
+- [x] Headline comparison page (D55), owner's choice recorded (chosen directly, D62; no comparison page)
 - [x] Home page: hero (the chosen headline), the journey for the chosen goal, a short Maintain close, the brand band; the stages, "lands in your repo", and "grows" sections removed (2026-12-14, without the scene; "A finished system" comes with the Relay page, V8.8b)
 - [ ] How Sistema works trimmed where it now repeats the home page
 
