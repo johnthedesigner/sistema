@@ -1,2 +1,3 @@
-# The site doesn't need the example projects (decision D15).
-examples/
+# The site doesn't need the example projects (decision D15). Anchored to the root:
+# the site has its own route at src/app/examples/relay.
+/examples/
