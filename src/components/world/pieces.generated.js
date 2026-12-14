@@ -296,6 +296,23 @@ const PIECES = [
   } },
 
   { group: 'The orb', intro: 'Where you are. It takes on the color of the last activator it passed.' },
+  { id: 'plan', mist: [-2.2, -0.3], name: 'The next stretch (plan)', aspect: 1.2, uses: 'Planning: what comes next, laid out ahead before it’s built.', build() {
+    const T = THEMES[theme], g = new THREE.Group()
+    // The walkway so far, ending; the orb waits at its end.
+    g.add(profile(spanShape(3, 0), 'x', T.stone, -1, 0))
+    const orb = makeOrb(); orb.position.set(0, HOVER, 0); g.add(orb)
+    // The next stretch: stones floating ahead, turning off the end and climbing away, each higher than the last, with gaps
+    // between them. Planned, not yet placed. The next one carries a lit activator: the step that's next.
+    const cells = [0, 1, 2].map(i => { const m = box(0.8, 0.5, 0.8, T.stone, 0, 0.1 + i * 0.6, -1.35 - i * 1.25); m.userData.y = m.position.y; g.add(m); return m })
+    const plate = tint(disc(0.24, 0.04, T.stone, 0, 0, -1.35), RAMP[8]); plate.position.y = cells[0].userData.y + 0.27; plate.userData.y = plate.position.y; g.add(plate)
+    const idle = t => {
+      cells.forEach((m, i) => (m.position.y = m.userData.y + Math.sin(t * 1.1 + i * 0.9) * 0.06))
+      plate.position.y = plate.userData.y + Math.sin(t * 1.1) * 0.06
+      orb.position.y = HOVER + Math.sin(t * 1.7) * 0.05
+    }
+    idle(0)
+    return { group: g, anim: t => idle(t), rest: 0, idle }
+  } },
   { id: 'loop', mist: [-2.2, -0.3], name: 'The loop (Maintain)', aspect: 1.2, uses: 'Ongoing work: Maintain. The orb keeps going round, taking each activator’s color.', build() {
     const T = THEMES[theme], g = new THREE.Group()
     // A square walkway around an open middle: two runs of five along x, two of three along z.

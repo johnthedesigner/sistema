@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — Plan's illustration
+
+- Owner: Maintain's Plan card used the plain walkway. New piece, the next stretch: the walkway ends, the orb waits, and floating stones climb away ahead, the first with a lit activator; they drift gently.
+
 ### 2026-12-14 — One card everywhere; the loop; downloads
 
 - Owner: Maintain's route groups still used the retired card; they're now `IllustratedCard` (no link of their own, larger title). Card footers flow after the description (no bottom alignment). The orb-on-a-plate illustration was too plain: Maintain's hero and its workflow cards use a new piece, the loop (a square walkway with four activators, Add, Check, Change, Plan; the orb goes round taking each color; pieces can now have their own idle motion); Start's last section uses the platform, Connect's "Then ask your agent" the mark. Skills on Connect have Download buttons. Saved: consolidate a pattern everywhere it appears.
