@@ -46,7 +46,7 @@ The box (MCP, the default):
 
 > Use the Sistema MCP server to start a design system.
 >
-> *Ask this in your agent once Sistema is connected.* [Connect Sistema] [Copy prompt]
+> *Ask this in your agent once Sistema is connected.* [Connect Sistema MCP] [Copy prompt]
 
 Under the box, small: a segmented switch, **Use the MCP server** (selected) and **Paste a prompt**.
 

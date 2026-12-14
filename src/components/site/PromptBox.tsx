@@ -248,7 +248,7 @@ export function PromptBox({
           <div className="flex items-center gap-2 flex-wrap">
             {mode === 'mcp' && (
               <Link href="/connect" className={`inline-flex items-center h-control-height px-4 rounded-radius-md border border-border-strong bg-surface-raised text-on-surface text-label no-underline hover:bg-surface-hover transition-colors motion-reduce:transition-none ${focusRing}`}>
-                Connect Sistema
+                Connect Sistema MCP
               </Link>
             )}
             <button type="button" onClick={copy}
