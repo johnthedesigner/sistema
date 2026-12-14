@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.5, the illustration sheet
+
+- Owner: skip a visual for passed checks (they stay in the text); the scene's steps will come from the play contracts in the port. Built `docs/v2/comparisons/world-studies/illustration-sheet.html`: the path kit's parts on their own, fitted along the same view, with the mist fading to transparent so each piece sits on any surface; static and looping pieces, PNG download at 2x, light and dark, Page and Raised backdrops. No bloom on the sheet (it needs an opaque background), so dark glows are weaker than in the path kit.
+
 ### 2026-12-14 — V8.5, round activators, Patterns, and the home page direction
 
 - Owner: activators are round, and the orb takes on each one's color (type is now teal, the token build indigo, Figma fuchsia, so each step changes it); the unchosen directions turn away and step down into the fog; gates have rounded tops; the final dais is round, in two levels; Patterns raises columns with finials around the final platform, as its own step (the orb stays on the dais).

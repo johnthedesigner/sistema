@@ -92,6 +92,7 @@ Owner's direction for the home page (2026-12-14):
 - "Comes to life" is the journey's last section, after Patterns: the real output (Sistema's token check page, a specimen as a sample screen) and the worked example (Relay, `examples/relay/`, not yet on the site; backlog "Worked example reads as jargon" asks for one plain introduction to it).
 - The Maintain close follows "comes to life".
 - The motif extends to the site as a set of illustrations built from the scene's parts (platforms, arches, gates, finials, the colored mechanisms, the orb's glow), some static and some lightly animated. One interactive scene on the site.
+- The illustration sheet: `docs/v2/comparisons/world-studies/illustration-sheet.html` (2026-12-14), 17 pieces in four groups (structure, marks, the orb, mechanisms), each on a transparent background with a PNG download; animated pieces loop. It copies the path kit's builders; the production port shares one module.
 - Distinction from Monument Valley is still open: the owner turned down openings in logo shapes, visible unit seams, labels in the scene, and flatter light.
 
 ## Task V8.6: Interactive prototype at `/lab`
