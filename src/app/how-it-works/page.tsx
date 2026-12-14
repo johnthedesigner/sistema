@@ -167,9 +167,9 @@ export default function HowItWorksPage() {
           </div>
           <div>
             <ShotStack label="Approval pages from Sistema’s own site" shots={[
-              { src: '/images/how-it-works/vd-question.png', width: 2880, height: 1800, page: 1440, alt: 'A question from the visual direction page: how much color, with three options and the chosen one drawn on a sample screen.', caption: 'A question on the visual direction page, each option drawn on a sample screen. From Sistema’s own site.' },
-              { src: '/images/how-it-works/token-check-light.png', width: 2220, height: 870, page: 1110, alt: 'The token check page: rows, chips, messages, menus, and buttons built only from the role tokens.', caption: 'The token check: the compiled tokens in use. From Sistema’s own site.' },
-              { src: '/images/how-it-works/vd-answers.png', width: 1440, height: 1040, page: 720, alt: 'The end of the visual direction page: the answers, ready to copy back to the agent.', caption: 'Your answers go back to your agent, with anything you’d change.' },
+              { src: '/images/how-it-works/vd-question.png', width: 2880, height: 1800, alt: 'A question from the visual direction page: how much color, with three options and the chosen one drawn on a sample screen.', caption: 'A question on the visual direction page, each option drawn on a sample screen. From Sistema’s own site.' },
+              { src: '/images/how-it-works/token-check-light.png', width: 2220, height: 870, alt: 'The token check page: rows, chips, messages, menus, and buttons built only from the role tokens.', caption: 'The token check: the compiled tokens in use. From Sistema’s own site.' },
+              { src: '/images/how-it-works/vd-answers.png', width: 1440, height: 1040, alt: 'The end of the visual direction page: the answers, ready to copy back to the agent.', caption: 'Your answers go back to your agent, with anything you’d change.' },
             ]} />
           </div>
         </div>

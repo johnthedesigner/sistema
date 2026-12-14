@@ -87,7 +87,7 @@ export function ToolPage({
       )}
 
       <section className={`${container} pt-16 md:pt-24 pb-8`}>
-        <div className="grid gap-10 md:grid-cols-2 md:gap-14 border-t border-border pt-12">
+        <div className="grid gap-10 md:grid-cols-2 md:gap-14 pt-4">
           <div>
             <h2 className="text-heading-sm font-heading text-on-surface m-0 mb-3">What it assumes</h2>
             <div className="text-body text-on-surface-muted grid gap-3">{limits}</div>

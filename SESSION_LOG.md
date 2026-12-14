@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — No section rules; the stack fills its cards
+
+- Owner: the stack's back cards showed empty space at matched scale; each card now fills its frame from the top (the top card from its left, the others from their right, the edges that show). Horizontal rules between sections removed everywhere: entry pages (`Section`), tool pages, the end of guides; spacing added where a rule had separated. Hairlines between rows inside one panel (index lists, tables, results, menus) stay, as a separate pattern; DESIGN.md says so.
+
 ### 2026-12-14 — V8.4, How Sistema works: timeline back, no rules, a stack
 
 - Owner: the hero's timeline is back (redundant, but the page's strongest visual); the rules between sections are gone; the three approval screenshots are a stack, the visual direction page on top, each card at the same scale (its captured page width), opening a carousel dialog (`ShotStack`). Entry pages, guides, and tool pages still use hairlines between sections; asked the owner whether those go too.

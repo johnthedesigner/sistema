@@ -11,12 +11,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 export interface StackShot {
   src: string; width: number; height: number; alt: string; caption: string
-  /** How wide the page was when captured, in CSS pixels, so every card shows its text at the same scale. */
-  page: number
 }
-
-/** The page width a card's frame shows: the widest captured page fills it. */
-const FRAME = 1440
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 const control = `inline-flex items-center justify-center h-control-height-sm min-w-control-height-sm px-2 rounded-radius-md border border-border-strong bg-surface-raised text-on-surface text-body-sm hover:bg-surface-hover transition-colors motion-reduce:transition-none ${focusRing}`
@@ -43,9 +38,9 @@ export function ShotStack({ shots, label }: { shots: StackShot[]; label: string 
           <div key={s.src} role="listitem" className="absolute w-[80%]" style={{ left: `${i * 10}%`, bottom: `${i * 11}%`, zIndex: shots.length - i }}>
             <button type="button" onClick={() => setAt(i)} aria-label={`View larger: ${s.alt}`}
               className={`group block w-full rounded-radius-xl overflow-hidden bg-surface-raised shadow-featured transition-transform motion-reduce:transition-none hover:-translate-y-1 cursor-zoom-in ${focusRing}`}>
-              {/* Top left, at the same scale on every card; a page narrower than the frame leaves the card's own surface beside it. */}
+              {/* Each fills its frame, from the top; the cards behind show their top and right edges. */}
               <span className="relative block aspect-[16/10] overflow-hidden">
-                <Image src={s.src} alt="" width={s.width} height={s.height} className="absolute left-0 top-0 h-auto max-w-none" style={{ width: `${(s.page / FRAME) * 100}%` }} sizes="(min-width: 1180px) 460px, 80vw" />
+                <Image src={s.src} alt="" fill className={`object-cover ${i === 0 ? 'object-left-top' : 'object-right-top'}`} sizes="(min-width: 1180px) 460px, 80vw" />
               </span>
             </button>
           </div>
