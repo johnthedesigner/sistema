@@ -117,6 +117,8 @@ The chosen grammar, live, beside the V8.4 timeline, on a `noindex` route outside
 
 ## Task V8.8: The world in production
 
+Started early (owner, 2026-12-14): the scene runs on the home page behind the hero and the steps (`src/components/world/`), ported from the path kit. three.js is a lazy chunk, about 132 KB compressed, loaded when the page is idle and only with WebGL; the home page's first load is unchanged (174 KB). The path kit stays the place to try changes; port them after. Still to do here: the spec (V8.7), phone frame rate measured on a real device, goal pages.
+
 **Status:** not started. Only if V8.7 is approved before the gate; otherwise V9 (D58).
 
 - [ ] The journey on the home page and goal pages renders the world from the model

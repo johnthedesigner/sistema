@@ -15,6 +15,26 @@ export interface StoryStep {
   text: string
   /** What the step writes, from its contract. */
   files: string[]
+  /** The scene's item for this step (src/components/world/world.js, WORLD_ITEMS). */
+  scene: string
+}
+
+/** Which of the scene's items shows each step. */
+export const SCENE: Record<string, string> = {
+  'project.assess': 'assess',
+  'visual-language.direction': 'direction',
+  'direction-approved': 'direction-approved',
+  'visual-language.design-md': 'design-md',
+  'content.voice-and-tone': 'voice',
+  'color.scheme': 'color',
+  'typography.scale': 'type',
+  'shape.tokens': 'shape',
+  'spacing.tokens': 'spacing',
+  'tokens.pipeline': 'pipeline',
+  'tokens.figma-setup': 'figma',
+  'foundations-approved': 'foundations-approved',
+  finished: 'finale',
+  'components.scaffold-core': 'patterns',
 }
 
 /** The words for each step, by play or gate ID. A step with no entry isn't shown (Patterns shows one section for all of it). */
@@ -86,9 +106,9 @@ export function homeStory(c: Catalog): StoryStep[] {
     const id = it.type === 'task' ? it.playId : it.id
     const words = STORY[id]
     if (!words) continue
-    if (it.type === 'gate') steps.push({ key: it.key, label: 'Your approval', ...words, files: [] })
-    else steps.push({ key: it.key, label: it.optional || it.milestone === 'patterns' ? 'Optional' : undefined, ...words, files: filesOf(it.produces.map(a => a.path)) })
-    if (id === 'foundations-approved') steps.push({ ...FINISHED, files: [] })
+    if (it.type === 'gate') steps.push({ key: it.key, label: 'Your approval', ...words, files: [], scene: SCENE[id] })
+    else steps.push({ key: it.key, label: it.optional || it.milestone === 'patterns' ? 'Optional' : undefined, ...words, files: filesOf(it.produces.map(a => a.path)), scene: SCENE[id] })
+    if (id === 'foundations-approved') steps.push({ ...FINISHED, files: [], scene: SCENE.finished })
   }
   return steps
 }

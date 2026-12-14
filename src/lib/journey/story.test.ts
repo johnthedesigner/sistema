@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { loadCatalog } from '@/lib/content/load'
 import { buildJourney, journeyItems } from '.'
 import { FINISHED, STORY, filesOf, homeStory } from './story'
+import { WORLD_ITEMS } from '@/components/world/world.js'
 
 const catalog = loadCatalog()
 const items = journeyItems(buildJourney(catalog, 'start'))
@@ -28,5 +29,9 @@ describe('the home page story', () => {
     const color = homeStory(catalog).find(x => x.key.endsWith('color.scheme'))!
     expect(color.files).toEqual(['tokens/src/palette.json', 'tokens/src/color.json', 'tokens/src/color.dark.json'])
     expect(filesOf(['DESIGN.md', 'DESIGN.md', 'project:theme'])).toEqual(['DESIGN.md'])
+  })
+  it('shows every step in the scene, in the scene’s order, and every scene item has a step', () => {
+    const scenes = homeStory(catalog).map(x => x.scene)
+    expect(scenes).toEqual(WORLD_ITEMS)
   })
 })

@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.8 (early), the scene on the home page
+
+- Owner asked for the scene next, to finish reviewing the home page. `src/components/world/world.js` is the path kit's scene as a module (createWorld: setGoal, jumpTo, setTheme, setReduce, resize, dispose); `HomeJourney.tsx` puts it behind the hero and the steps, full width under the header, focus right of center with a scrim; phones get the hero first, then the scene on top of the steps. Each step maps to a scene item (`SCENE` in story.ts, tested against WORLD_ITEMS). Follows the site theme and reduced motion. three.js 0.170.0 added; its chunk is about 132 KB compressed and loads when idle. Checked at 1280 (light, dark), 1024, and 390.
+
 ### 2026-12-14 — V8.4, plain words and the segmented switch
 
 - Owner: "One run of Start" is jargon. The section is now "Building a design system with Sistema" and the cue "See how it works". New principle in content-principles section 7 (name the activity, not the workflow) and a blocking check, `content.workflow-as-noun`, over content and built pages. The mode switch is a segmented control again, small, under the box. Keep an eye on the brand band's three cards: with the page as it is, they repeat the hero's choices (owner; no change yet). Next: the scene on the home page.
