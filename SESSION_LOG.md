@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.4, home page content drafted
+
+- `docs/v2/v8-brief/home-content.md`: hero (three headline options, the goal choice, the two-step starter), the Start journey's copy (replaces the path kit's placeholder text), "A finished system" with Relay, the Maintain close, and the brand band with three goal cards; each claim noted with its play, workflow, or rule; illustration candidates and open questions at the end. Waits for the owner.
+
 ### 2026-12-14 — V8.5, the sheet's second pass
 
 - Owner: spacing becomes a vertical frame (two tracks joined at the top) whose bars slide up to the spacing scale, a fixed footprint (sheet and path kit); every piece has an animated and a static version (a switch on each card); structure pieces tell a small story with the orb (arriving at the platform, along the walkway past an activator, down the stair, into the gate as its circle rises, waiting while the color stairway opens the way); a finial rises through an opening in its column's top that closes behind it (sheet and path kit). Which pieces to keep waits for the content: write it first, then choose illustrations for it.
