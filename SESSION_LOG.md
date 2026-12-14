@@ -26,3 +26,7 @@
 
 - Owner chose D from the orb study: the orb is now a small crystal lit from inside, turning, with a breathing halo and its light pooled on the deck, in the scene, the path kit, and every illustration (`crystalOrb`, the same code in all three). Hover flourishes take their own length (`hoverMs`); Plan's walk is 5 seconds (it looked fast-forwarded at 1.4). World spec section 6 updated.
 
+### 2026-12-14 — Phone slides fade less
+
+- Owner: on phones the fade behind the slides hid important scenery. The panel now takes the current slide's height (not the tallest), solid only behind the text with a 3.5rem fade above it (was half the panel solid plus 6rem of fade).
+

@@ -173,13 +173,14 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
               {cue}
             </button>
           )}
-          <div className={`md:hidden absolute inset-x-0 bottom-0 pt-24 px-5 pb-5 bg-[linear-gradient(to_top,var(--color-surface)_0,var(--color-surface)_55%,color-mix(in_srgb,var(--color-surface)_80%,transparent)_75%,transparent)] transition-opacity duration-200 motion-reduce:transition-none ${cur === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-            {/* Every slide in one cell, so the panel keeps the tallest one's height and the slides change in place. */}
-            <div aria-hidden="true" className="grid">
+          <div className={`md:hidden absolute inset-x-0 bottom-0 pt-14 px-5 pb-5 bg-[linear-gradient(to_top,var(--color-surface)_0,var(--color-surface)_calc(100%-3.5rem),transparent)] transition-opacity duration-200 motion-reduce:transition-none ${cur === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+            {/* The current slide sets the panel's height, so the fog behind the text covers only the text and a short
+                fade above it; the others sit at its foot, faded out, while they leave and arrive. */}
+            <div aria-hidden="true" className="relative">
               {steps.map((st, i) => (
                 // The outgoing slide fades and rises first; the incoming one follows, rising into place from below.
-                <div key={st.key} className={`col-start-1 row-start-1 self-end transition ease-out motion-reduce:transition-none ${
-                  i + 1 === cur ? 'opacity-100 translate-y-0 duration-200 delay-150' : i + 1 < cur ? 'opacity-0 -translate-y-3 duration-150 pointer-events-none' : 'opacity-0 translate-y-3 duration-150 pointer-events-none'
+                <div key={st.key} className={`transition ease-out motion-reduce:transition-none ${
+                  i + 1 === cur ? 'relative opacity-100 translate-y-0 duration-200 delay-150' : `absolute inset-x-0 bottom-0 opacity-0 duration-150 pointer-events-none ${i + 1 < cur ? '-translate-y-3' : 'translate-y-3'}`
                 }`}>{body(st, i)}</div>
               ))}
             </div>
