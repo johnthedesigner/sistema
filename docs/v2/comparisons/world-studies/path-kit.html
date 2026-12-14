@@ -83,7 +83,7 @@ body.scroll { overflow-x: clip; }
 <body>
 <main>
   <h1>Path kit</h1>
-  <p class="lead">Study 1, revised (D59 to D61). Start, from assessing the project to the system in your app, as one walkway on a 1-unit grid that steps down at each approval. Each piece of work completes with its own mechanism; approvals raise their logo shape over the gate; the orb marks where you are and the view follows it. The run ends on a platform where the system's mark rises. Patterns, beyond it, is optional.</p>
+  <p class="lead">Study 1, revised (D59 to D61). Start, from assessing the project to the system in your app, as one walkway on a 1-unit grid that steps down at each approval. Each piece of work completes with its own mechanism; approvals raise their logo shape over the gate; the orb marks where you are and the view follows it. The run ends on a platform where the system's mark rises; Patterns, optional, raises columns with finials around it.</p>
   <p class="modes"><a id="m-step" href="?">Step through</a> · <a id="m-scroll" href="?mode=scroll">Scroll through</a></p>
   <button class="corner" id="theme2" hidden>Dark</button>
   <div class="scrolly" hidden><div class="text" id="text"></div><div id="stage2"></div></div>
@@ -118,10 +118,12 @@ const DONE = {
   survey: '#4087F8',                                   // accent 450
   page: ['#e5d5ff', '#d0b0fe', '#b782fc', '#9d4fef', '#7d28c9'], // purple 200..600: DESIGN.md's sections
   bell: '#e5b93b',                                     // yellow 300: voice
-  ink: ['#646971', '#555A61', '#484C54', '#3C4148', '#31363D'],  // neutral 550..750: type is ink
+  teal: ['#afe7de', '#8bddd1', '#65d0c3', '#43ab9f', '#22867c'], // teal 200..500: type
   clay: ['#ffbeb6', '#fe8e82', '#fa7064', '#f25249'],  // red 250..450: shape
   sage: ['#abebb6', '#85e298', '#60d57d', '#4fc36d', '#3eb05e'], // green 200..400: spacing
   flow: '#99C0FE',                                     // accent 300: what flows through the build
+  build: '#8793fc',                                    // indigo 400: the token build's activator
+  figma: '#e567f5',                                    // fuchsia 400: Figma's activator
 }
 const THEMES = {
   light: { bg: '#FBFBFC', stone: '#FFFFFF', line: '#979CA4', pane: '#3C4148', lit: '#f6c948', water: '#99C0FE', primary: '#1163D8', success: '#1e8a41', warning: '#c97526',
@@ -213,8 +215,9 @@ function stairCell(x, z, top, step, axis, color) {
 }
 /** A gate: a wall 3 units wide and 1 deep, with a doorway shaped like the arches below. */
 function gateWall(x, z, top, axis, color) {
-  const s = new THREE.Shape(), h = top + 2.7, spring = top + 1.15
-  s.moveTo(-1.5, BASE); s.lineTo(1.5, BASE); s.lineTo(1.5, h); s.lineTo(-1.5, h); s.lineTo(-1.5, BASE)
+  // A rounded top: straight sides, then a half circle as wide as the wall.
+  const s = new THREE.Shape(), shoulder = top + 2.15, h = shoulder + 1.5, spring = top + 1.15
+  s.moveTo(-1.5, BASE); s.lineTo(1.5, BASE); s.lineTo(1.5, shoulder); s.absarc(0, shoulder, 1.5, 0, Math.PI, false); s.lineTo(-1.5, BASE)
   const hole = new THREE.Path()
   hole.moveTo(-0.5, top); hole.lineTo(0.5, top); hole.lineTo(0.5, spring); hole.absarc(0, spring, 0.5, 0, Math.PI, false); hole.lineTo(-0.5, top)
   s.holes.push(hole)
@@ -293,9 +296,9 @@ function build() {
    * something to look at.
    */
   function trigger(item, i, color, status) {
-    item.trigger = i
+    item.trigger = i; item.color = color // the orb takes on this color as it passes
     const w = waypoints[i], y = w.y - 0.55
-    const pl = box(0.5, 0.04, 0.5, T.stone, w.x, y + 0.02, w.z); own(item, pl)
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.04, 40), mat(T.stone)); pl.position.set(w.x, y + 0.02, w.z); own(item, pl)
     const lamp = status && new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), new THREE.MeshBasicMaterial({ color: T[status], transparent: true, opacity: 0 }))
     if (lamp) { lamp.position.set(w.x + 0.36, y + 0.1, w.z - 0.36); scene.add(lamp) }
     const prev = item.anim
@@ -361,9 +364,16 @@ function build() {
     }
     const sinking = [], lamps = [], mid = lantern(0)
     for (const side of [-2, 2]) {
-      const a = atJ(0, side / 2), c = atJ(2.5, side)
-      const arm = profile(spanShape(1, y), axis(), T.stone, a.x, a.z), path = profile(spanShape(6, y), axis(), T.stone, c.x, c.z)
+      const a = atJ(0, side / 2), c = atJ(1.5, side)
+      const arm = profile(spanShape(1, y), axis(), T.stone, a.x, a.z), path = profile(spanShape(4, y), axis(), T.stone, c.x, c.z)
       own(dir, arm, path)
+      // Past its lantern, the path turns away from the middle and steps down out of view.
+      const lat = axis() === 'x' ? 'z' : 'x', out = Math.sign(side), toward = (lat === 'z' ? back()[1] : back()[0]) * out
+      for (let k = 1; k <= 10; k++) {
+        const p = atJ(3, side + out * k), m = stairCell(p.x, p.z, y - 0.5 * (k - 1), 0.25, lat, T.stone)
+        if (toward < 0) m.rotation.y = Math.PI // a stair cell steps down toward +u; turn it to step down outward
+        own(dir, m); sinking.push(m)
+      }
       const l = lantern(side)
       sinking.push(arm, path, ...l); lamps.push(l[1])
     }
@@ -433,9 +443,9 @@ function build() {
   const typeT = last() - 2
   { ledges(type, -3, -1)
     const y = cur.y
-    const slabs = DONE.ink.map((c, i) => { const p = at(-3.2 + i * 0.55, 1); const h = 0.22 * 1.25 ** (i * 1.7); const s = box(0.4, h, 0.6, T.stone, p.x, y + h / 2, p.z); s.userData.h = h; own(type, s); return s })
-    type.anim = k => slabs.forEach((s, i) => { const e = stagger(k, i, slabs.length); s.scale.y = Math.max(e, 0.001); s.position.y = y + (s.userData.h * e) / 2; tint(s, DONE.ink[i], e) }) }
-  trigger(type, typeT, DONE.ink[2])
+    const slabs = DONE.teal.map((c, i) => { const p = at(-3.2 + i * 0.55, 1); const h = 0.22 * 1.25 ** (i * 1.7); const s = box(0.4, h, 0.6, T.stone, p.x, y + h / 2, p.z); s.userData.h = h; own(type, s); return s })
+    type.anim = k => slabs.forEach((s, i) => { const e = stagger(k, i, slabs.length); s.scale.y = Math.max(e, 0.001); s.position.y = y + (s.userData.h * e) / 2; tint(s, DONE.teal[i], e) }) }
+  trigger(type, typeT, DONE.teal[2])
 
   // 7. Shape: four blocks on the deck, each rounder at the corners, turn a quarter and take on clay.
   const shape = add({ id: 'shape', title: 'Set shape and elevation', sub: 'shape.json' })
@@ -469,7 +479,7 @@ function build() {
   // 9. Token build: a column of five bands on a ledge lights from the bottom up, one band in the color of
   // each foundation it compiles. Then the bridge slides into the gap, joining the foundations to what follows.
   const tok = add({ id: 'pipeline', title: 'Compile the tokens', sub: 'style-dictionary.config.mjs, compiled CSS' })
-  const BANDS = [DONE.page[3], RAMP[7], DONE.ink[2], DONE.clay[2], DONE.sage[2]] // DESIGN.md, color, type, shape, spacing
+  const BANDS = [DONE.page[3], RAMP[7], DONE.teal[2], DONE.clay[2], DONE.sage[2]] // DESIGN.md, color, type, shape, spacing
   const column = (cx, cz, y, sc) => BANDS.map((c, i) => box(0.56 * sc, 0.23 * sc, 0.56 * sc, T.stone, cx, y + (0.115 + i * 0.25) * sc, cz))
   walk(3, tok)
   const tokT = last() - 1
@@ -485,7 +495,7 @@ function build() {
       bridge.position.x = mid.x + side[0] * 2.2 * (1 - e); bridge.position.z = mid.z + side[1] * 2.2 * (1 - e)
     }
     cur.x = mid.x; cur.z = mid.z; wp(mid.x, y, mid.z) }
-  trigger(tok, tokT, BANDS[1], 'warning'); tok.blocks = true
+  trigger(tok, tokT, DONE.build, 'warning'); tok.blocks = true
   walk(2, tok)
 
   // 10. Figma (optional): a spur on the open side to a smaller twin of the build's column, the same tokens
@@ -504,7 +514,7 @@ function build() {
       bands.forEach((b, i) => { const e = stagger(c, i, bands.length, 0.6); b.rotation.y = e * Math.PI * 2; tint(b, BANDS[i], e) })
       away.forEach(m => (m.position.y = m.userData.y0 - 11 * fall))
     } }
-  trigger(figma, figT, BANDS[1])
+  trigger(figma, figT, DONE.figma)
   walk(3, figma)
 
   gate('foundations-approved', 'Foundations approved', 'square')
@@ -525,8 +535,10 @@ function build() {
       else if (!i && !j) own(fin, box(1, 0.7, 1, T.stone, x, top - 0.35, z))
       else own(fin, profile(archShape(top), i ? 'z' : 'x', T.stone, x, z))
     }
-    const dais = box(1.4, 0.25, 1.4, T.stone, c.x, cur.y + 0.125, c.z), dais2 = box(0.9, 0.2, 0.9, T.stone, c.x, cur.y + 0.35, c.z)
-    own(fin, dais, dais2)
+    // A round dais in two levels, like the activators along the way.
+    const disc = (r, h, y) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 56), mat(T.stone)); m.position.set(c.x, y, c.z); return m }
+    const dais = disc(0.7, 0.25, cur.y + 0.125), dais2 = disc(0.45, 0.2, cur.y + 0.35)
+    own(fin, dais, dais2); fin.color = T.lit
     const a1 = at(1); wp(a1.x, cur.y, a1.z); wp(c.x, cur.y + 0.45, c.z)
     fin.end = waypoints.length - 1; fin.trigger = fin.end
     // Full size from the start (no scaling).
@@ -540,16 +552,37 @@ function build() {
       mark.position.y = y0 + (y1 - y0) * e
       mark.rotation.y = Math.PI / 4 - (1 - k) ** 4 * SPINS * Math.PI * 2
       tint(dais2, T.lit, e)
-    } }
+    }
 
-  // Patterns stays in the list as a choice for later; it has no path here.
-  add({ id: 'patterns', title: 'Build the core components', sub: 'Optional · a later choice', optional: true, beyond: true })
+    // 12. Patterns (optional): columns rise out of the fog around the platform, a unit clear of it and
+    // of the path, and a finial in one of the foundations' colors comes up out of each: components
+    // built on the system. The orb stays on the dais.
+    const pat = add({ id: 'patterns', title: 'Build the core components', sub: 'Optional · components, page examples', optional: true, after: true })
+    pat.trigger = fin.end
+    // Mostly to the sides and behind; the few in front stand low, so the platform's arches stay in view.
+    const SPOTS = [[3, -1, -0.9], [2, -3, -1.4], [4, -4, -0.7], [-3, 1, -1.0], [-4, 3, -1.6], [-2, 4, -0.8], [-3, -2, -1.2], [-2, -4, -0.6], [3, 2, -2.8], [1, 4, -2.4], [5, 0, -1.9]]
+    const FIN = [DONE.page[2], RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2], DONE.bell, DONE.build]
+    const finial = i => {
+      const g = [() => new THREE.SphereGeometry(0.2, 28, 20), () => new THREE.BoxGeometry(0.3, 0.3, 0.3).rotateY(Math.PI / 4), () => new THREE.ConeGeometry(0.22, 0.42, 32), () => new THREE.TorusGeometry(0.15, 0.065, 16, 40).rotateY(Math.PI / 4)][i % 4]()
+      return new THREE.Mesh(g, mat(T.stone))
+    }
+    const cols = SPOTS.map(([dx, dz, off], i) => {
+      const top = cur.y + off, h = top - BASE, col = box(1, h, 1, T.stone, c.x + dx, BASE + h / 2, c.z + dz)
+      const f = finial(i); col.add(f); f.userData.owner = pat; pat.parts.push(f); own(pat, col)
+      return { col, f, y: col.position.y, h, color: FIN[i % FIN.length] }
+    })
+    pat.anim = k => cols.forEach((o, i) => {
+      const e = stagger(Math.min(1, k * 1.4), i, cols.length, 0.6), f = stagger(Math.max(0, (k - 0.4) / 0.6), i, cols.length, 0.6)
+      o.col.position.y = o.y - 9 * (1 - e)
+      o.f.position.y = o.h / 2 - 0.3 + 0.6 * f // up out of the column's top
+      tint(o.f, o.color, f)
+    }) }
 
   // The orb: where you are (D61). A lit sphere with a bright center that lights the stone near it.
   orb = new THREE.Group()
   // Energy, not a ball: white at the center, a light blue toward the edge, and an edge that dissolves.
   const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), new THREE.ShaderMaterial({
-    uniforms: { uC: { value: new THREE.Color(theme === 'dark' ? '#699afc' : '#83adfe') }, uW: { value: new THREE.Color(theme === 'dark' ? '#b5d0ff' : '#ffffff') } },
+    uniforms: { uC: { value: new THREE.Color() }, uW: { value: new THREE.Color(theme === 'dark' ? '#d6e4ff' : '#ffffff') } },
     transparent: true, depthWrite: false,
     vertexShader: 'varying vec3 vN;\nvoid main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 uC, uW;\nvarying vec3 vN;\nvoid main(){ float f = max(vN.z, 0.0); gl_FragColor = vec4(mix(uC, uW, pow(f, 1.4)), smoothstep(0.0, 0.75, f));\n#include <colorspace_fragment>\n}',
@@ -561,10 +594,13 @@ function build() {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true, blending: theme === 'dark' ? THREE.AdditiveBlending : THREE.NormalBlending }))
     s.scale.set(size, size, 1); return s
   }
-  const pc = T.primary
   const dk = theme === 'dark'
-  orb.add(halo(dk ? 1.3 : 2.0, [[0, pc + (dk ? '30' : '55')], [0.3, pc + (dk ? '14' : '26')], [1, pc + '00']]), core, halo(0.8, dk ? [[0, '#b5d0ff55'], [0.45, '#b5d0ff18'], [1, '#b5d0ff00']] : [[0, '#ffffffdd'], [0.45, '#ffffff44'], [1, '#ffffff00']]))
-  orb.add(new THREE.PointLight(T.primary, theme === 'dark' ? 1.6 : 5, 3.2, 1.8))
+  // The outer halo is white and tinted by the material, so the orb can take on each activator's color.
+  const outer = halo(dk ? 1.3 : 2.0, [[0, '#ffffff' + (dk ? '30' : '55')], [0.3, '#ffffff' + (dk ? '14' : '26')], [1, '#ffffff00']])
+  const light = new THREE.PointLight(T.primary, dk ? 1.6 : 5, 3.2, 1.8)
+  orb.add(outer, core, halo(0.8, dk ? [[0, '#d6e4ff55'], [0.45, '#d6e4ff18'], [1, '#d6e4ff00']] : [[0, '#ffffffdd'], [0.45, '#ffffff44'], [1, '#ffffff00']]), light)
+  orb.userData.tint = c => { outer.material.color.copy(c); light.color.copy(c); core.material.uniforms.uC.value.copy(c).lerp(new THREE.Color('#ffffff'), 0.25) }
+  orbColor.set(orbTarget()); orb.userData.tint(orbColor)
   scene.add(orb)
 
   sceneBox = new THREE.Box3()
@@ -612,7 +648,7 @@ let goal = 0, sOrb = 0, vOrb = 0, cum = [0], last = performance.now(), clock = 0
 const orbBase = new THREE.Vector3()
 let orbF = 0 // the orb's place along the waypoints
 const N = () => LAST() + 1
-const ANIM_MS = it => (it.finale ? 4200 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' || it.id === 'figma' ? 2600 : 1300) / SPEED
+const ANIM_MS = it => (it.finale ? 4200 : it.id === 'patterns' ? 3800 : it.gate ? 3400 : it.id === 'color' ? 2400 : it.id === 'direction' || it.id === 'figma' ? 2600 : 1300) / SPEED
 function pathPoint(f) { const i = Math.min(Math.floor(f), waypoints.length - 1), t = f - i, a = waypoints[i], b = waypoints[Math.min(i + 1, waypoints.length - 1)]; return new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t) }
 /** Distance along the path at each waypoint. */
 function prepare() {
@@ -643,14 +679,19 @@ function step(dt) {
   orbF = fAt(sOrb); orbBase.copy(pathPoint(orbF))
   let p = 0
   for (const it of items) {
-    if (it.beyond) continue
-    const on = sOrb >= cum[it.trigger] - 1e-3, want = on ? 1 : 0
+    const on = passed(it), want = on ? 1 : 0
     if (on) p++
     it.a = reduce ? want : it.a + Math.sign(want - it.a) * Math.min(Math.abs(want - it.a), (dt * 1000) / ANIM_MS(it))
     it.anim(it.a)
   }
   if (p !== progress) { progress = p; render() }
+  // The orb eases to the color of the last activator it passed.
+  orbColor.lerp(new THREE.Color(orbTarget()), reduce ? 1 : 1 - Math.exp(-dt * 5)); orb.userData.tint(orbColor)
 }
+/** Whether the orb has set a step off. Patterns shares the finale's spot, so it waits for its own stop too. */
+function passed(it) { return sOrb >= cum[it.trigger] - 1e-3 && (!it.after || goal > items.indexOf(it)) }
+const orbColor = new THREE.Color()
+function orbTarget() { let c = THEMES[theme].primary; for (const it of items) if (it.color && passed(it)) c = it.color; return c }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt
   step(dt)
@@ -669,13 +710,13 @@ function cameraGoal() { const a = items[0].arrive; return orbF <= a ? pathPoint(
 
 // ─── state ───────────────────────────────────────────────────────────────────
 let progress = 0, selected = -1
-const LAST = () => items.findIndex(i => i.finale)
+const LAST = () => items.length - 1
 /** Where the orb stops for step p: on the trigger of the step before; at first, the top of the stair. */
 const stopFor = p => (p === 0 ? items[0].start : items[Math.min(p, LAST() + 1) - 1].trigger)
 /** Draw step p at once: everything before it finished, the orb on its stop. */
 function jumpTo(p) {
   setGoal(p); sOrb = sStop(goal); vOrb = 0
-  items.forEach(it => { it.a = !it.beyond && sOrb >= cum[it.trigger] - 1e-3 ? 1 : 0 })
+  items.forEach(it => { it.a = passed(it) ? 1 : 0 })
   const keep = reduce; reduce = true; step(0); reduce = keep
   view.target.copy(cameraGoal()); U.uFocus.value.copy(view.target)
 }
@@ -732,7 +773,8 @@ const TEXT = {
   pipeline: ['The token build', 'Every token compiled into CSS your app reads. The token validator checks the files; this run kept two advisory findings.'],
   figma: ['Figma, if you design there', 'The same tokens as Figma variables.'],
   'foundations-approved': ['Foundations approved', 'You check the compiled tokens against what you approved.'],
-  finale: ['The system is in your app', 'You can stop here: the foundations are a complete result. Components and pages are a later choice.'],
+  finale: ['The system is in your app', 'You can stop here: the foundations are a complete result.'],
+  patterns: ['Components, when you want them', 'Patterns builds core components on the foundations, with page examples and a reference for the system if you want them.'],
 }
 /** The line a section's middle crosses to become current: the middle of the screen, or on phones the text below the scene. */
 const LINE = () => (innerWidth < 760 ? 0.77 : 0.5)
@@ -746,7 +788,7 @@ function setupScroll() {
   const text = document.getElementById('text')
   const add = (key, t, kind) => { const [h, body] = TEXT[key]; const sec = document.createElement('section'); sec.dataset.t = t; sec.innerHTML = `${kind ? `<p class="kind">${kind}</p>` : ''}<h2>${h}</h2><p>${body}</p>`; text.append(sec); return sec }
   add('intro', 0)
-  items.forEach((it, i) => { if (!it.beyond) { const sec = add(it.id, i + 1, it.gate ? 'Your approval' : it.optional ? 'Optional' : ''); if (!it.gate && it.sub) sec.insertAdjacentHTML('beforeend', `<p class="files">${it.sub.replace('Optional · ', '')}</p>`) } })
+  items.forEach((it, i) => { if (!it.beyond) { const sec = add(it.id, i + 1, it.gate ? 'Your approval' : it.optional ? 'Optional' : ''); if (!it.gate && !it.after && it.sub) sec.insertAdjacentHTML('beforeend', `<p class="files">${it.sub.replace('Optional · ', '')}</p>`) } })
   const secs = [...text.querySelectorAll('section')]
   secs.forEach((sec, i) => {
     const nav = document.createElement('div'); nav.className = 'nav'

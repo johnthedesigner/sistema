@@ -4,7 +4,7 @@
 
 **Phase:** V8, Start / Upgrade / Maintain (`tasks/v2/phase-8.md`, draft). V7 finished and merged.
 **Branch:** `v8`, from `main` at `84c92e0`. `main` is production.
-**Last completed task:** V8.1, the journey model (`src/lib/journey/`), 2026-12-11. V8.5's comparison page is ready and waits for the owner's choice.
+**Last completed task:** V8.1, the journey model (`src/lib/journey/`), 2026-12-11. V8.5's path kit is in the owner's review, close to final.
 **Next task:** V8.2, navigation and goal URLs; V8.5 to review when its comparison page is ready.
 **Blockers:** none.
 **Notes:** Preview https://sistema-git-v7-jtd-604ef502.vercel.app; production https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push; CI runs only on `main` and `v2` pushes, so run lint and tests locally before merging a phase branch. Push only when a preview or production is needed; `tools/vercel-ignore.sh` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses. Sistema's Figma file: https://www.figma.com/design/dhau1CmDAwpfTnPc7iv3RZ/Untitled. Phase VF and 7 entries are archived in `logs/`.
@@ -12,6 +12,11 @@
 ---
 
 ## Session log
+
+### 2026-12-14 — V8.5, round activators, Patterns, and the home page direction
+
+- Owner: activators are round, and the orb takes on each one's color (type is now teal, the token build indigo, Figma fuchsia, so each step changes it); the unchosen directions turn away and step down into the fog; gates have rounded tops; the final dais is round, in two levels; Patterns raises columns with finials around the final platform, as its own step (the orb stays on the dais).
+- Owner's direction for the home page (recorded in `tasks/v2/phase-8.md` V8.4): the journey is the hero; "comes to life" is a closing section of the journey, with the worked example; the Maintain close follows it. The motif extends to the rest of the site as a set of illustrations (static and lightly animated), not more interactive scenes. Distinction from Monument Valley: the owner rejected proposals 1 to 4; open.
 
 ### 2026-12-12 — V8.5, the orb moves on its own
 
