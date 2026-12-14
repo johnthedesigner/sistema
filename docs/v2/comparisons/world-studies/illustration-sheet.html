@@ -127,9 +127,12 @@ function spanShape(n, top) {
   s.lineTo(half, BASE); s.lineTo(half, top); s.lineTo(-half, top); s.lineTo(-half, BASE)
   return s
 }
-function stairCell(x, z, top, step, axis, color) {
-  const s = new THREE.Shape()
-  s.moveTo(-0.5, BASE); s.lineTo(0.5, BASE); s.lineTo(0.5, top - 2 * step); s.lineTo(0, top - 2 * step); s.lineTo(0, top - step); s.lineTo(-0.5, top - step); s.lineTo(-0.5, BASE)
+/** As in the scene: solid to the ground, or (`arch`) on an arch springing 1.2 below its lower tread. */
+function stairCell(x, z, top, step, axis, color, arch = false) {
+  const s = new THREE.Shape(), low = top - 2 * step, spring = low - 1.2
+  if (arch) { s.moveTo(-0.5, spring); s.absarc(0, spring, 0.5, Math.PI, 0, true); s.lineTo(0.5, low) }
+  else { s.moveTo(-0.5, BASE); s.lineTo(0.5, BASE); s.lineTo(0.5, low) }
+  s.lineTo(0, low); s.lineTo(0, top - step); s.lineTo(-0.5, top - step); s.lineTo(-0.5, arch ? spring : BASE)
   return profile(s, axis, color, x, z)
 }
 function gateWall(x, z, top, axis, color) {
@@ -285,7 +288,7 @@ const PIECES = [
     const T = THEMES[theme], g = new THREE.Group()
     g.add(profile(spanShape(1, 0), 'x', T.stone, -2, 0))
     const path = [V(-2, HOVER)]
-    for (let k = 0; k < 3; k++) { g.add(stairCell(-1 + k, 0, -0.5 * k, 0.25, 'x', T.stone)); path.push(V(-1.25 + k, -0.5 * k - 0.25 + HOVER), V(-0.75 + k, -0.5 * k - 0.5 + HOVER)) }
+    for (let k = 0; k < 3; k++) { g.add(stairCell(-1 + k, 0, -0.5 * k, 0.25, 'x', T.stone, k === 1)); path.push(V(-1.25 + k, -0.5 * k - 0.25 + HOVER), V(-0.75 + k, -0.5 * k - 0.5 + HOVER)) }
     g.add(profile(spanShape(2, -1.5), 'x', T.stone, 2.5, 0)); path.push(V(3, -1.5 + HOVER))
     const orb = makeOrb(); g.add(orb)
     const anim = t => { orb.position.copy(along(path, keys(t, 7, [[0, 0], [2.4, 1], [3.6, 1], [6, 0], [7, 0]]))); orb.position.y += Math.sin(t * 1.7) * 0.05 }

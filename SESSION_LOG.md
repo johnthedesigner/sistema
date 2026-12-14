@@ -13,6 +13,11 @@
 
 ## Session log
 
+### 2026-12-14 — V8.11 done; V8.12 Start as the reference layout
+
+- Tool illustrations on the site (`Illustration`, `npm run illustrations`, light and dark by theme): a ramp for the palette (new), balance, type slabs, sample screen, scanning ring, light and dark columns, twin column. Tools index cards and tool page heroes use them.
+- Start rebuilt as the balanced-layout reference: `EntryHero` (illustration right: the stair, now with an arch like the scene's arrival), `StickySection` for What happens (title and a count line sticky), `SplitSection` for the rest, alternating (a screenshot stack, an `OutputList` of files, the chips, an illustration). Waiting for the owner's review before rolling out.
+
 ### 2026-12-14 — V8.7 approved; new tasks; Tools in the nav; the arrival arcade
 
 - Owner approved the world spec (D64) and added to the phase: Tools as a top-level nav item and the Library menu reordered (V8.10, done); illustrations for the tools (V8.11, in progress: five new pieces in the sheet, balance, sample screen, scanning ring, light and dark columns, twin column, plus short mist bands so ledge pieces read at small sizes, and an export hook); balanced page layouts (V8.12); the plays page's workflows (V8.13); the Maintain page simplified (V8.14). The arrival stair is now an arcade, arches stepping down with it (owner; scene, path kit, spec).

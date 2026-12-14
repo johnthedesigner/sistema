@@ -13,7 +13,7 @@ import fs from 'fs'
 import path from 'path'
 
 /** The pieces the site uses. Add an id here when a page starts using it. */
-export const ILLUSTRATIONS = ['ramp', 'balance', 'type', 'screen', 'scan', 'daynight', 'twin']
+export const ILLUSTRATIONS = ['ramp', 'balance', 'type', 'screen', 'scan', 'daynight', 'twin', 'stair', 'armillary', 'orb-plate']
 const WIDTH = 960 // twice the largest size a page shows them
 
 const root = process.cwd()
