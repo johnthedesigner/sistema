@@ -30,3 +30,5 @@
 
 - Owner: on phones the fade behind the slides hid important scenery. The panel now takes the current slide's height (not the tallest), solid only behind the text with a 3.5rem fade above it (was half the panel solid plus 6rem of fade).
 
+- Owner: the panel behind the phone slides is 90% opaque, not solid.
+

@@ -173,7 +173,7 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
               {cue}
             </button>
           )}
-          <div className={`md:hidden absolute inset-x-0 bottom-0 pt-14 px-5 pb-5 bg-[linear-gradient(to_top,var(--color-surface)_0,var(--color-surface)_calc(100%-3.5rem),transparent)] transition-opacity duration-200 motion-reduce:transition-none ${cur === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+          <div className={`md:hidden absolute inset-x-0 bottom-0 pt-14 px-5 pb-5 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-surface)_90%,transparent)_0,color-mix(in_srgb,var(--color-surface)_90%,transparent)_calc(100%-3.5rem),transparent)] transition-opacity duration-200 motion-reduce:transition-none ${cur === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
             {/* The current slide sets the panel's height, so the fog behind the text covers only the text and a short
                 fade above it; the others sit at its foot, faded out, while they leave and arrive. */}
             <div aria-hidden="true" className="relative">
