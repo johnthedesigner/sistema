@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.4, How Sistema works trimmed
+
+- Removed what the home and goal pages now say: the hero's five-stage timeline, "Every stage ends with something you can see" (its mock agent session and step framing), and "Then it becomes routine". The approvals section now carries the three review-page screenshots in a row. Kept: why foundations, files in open formats, three ways to run it, opinions and taste, who it's for, the closing band. V8.4 is done but for "A finished system" (with V8.8b).
+
 ### 2026-12-14 — V8.8, Patterns columns on quarter units
 
 - Owner: the Patterns columns' heights looked random. Quarter-unit rounding still left eight heights, which looked random (owner). Now three levels by position: behind the platform half a unit below it, to the sides one unit, in front two and a half (so the arches stay in view); positions unchanged; same in the path kit and the illustration sheet. The owner's note that the color stairs were lowered was checked: they weren't (the owner agreed).

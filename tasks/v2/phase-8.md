@@ -71,7 +71,7 @@ Each goal page: the situation, the starter, the journey timeline, what you have 
 - [x] Every claim on the pages traces to a play contract or is labeled as an example
 - [x] Headline comparison page (D55), owner's choice recorded (chosen directly, D62; no comparison page)
 - [x] Home page: hero (the chosen headline), the journey for the chosen goal, a short Maintain close, the brand band; the stages, "lands in your repo", and "grows" sections removed (2026-12-14, without the scene; "A finished system" comes with the Relay page, V8.8b)
-- [ ] How Sistema works trimmed where it now repeats the home page
+- [x] How Sistema works trimmed where it now repeats the home page (2026-12-14: hero timeline, the four beats, and "Then it becomes routine" removed; approvals merged into one section with the three review screenshots)
 
 ## Task V8.5: Concept comparison for the world
 
