@@ -18,7 +18,7 @@ export default function GuidesPage() {
           title="How each foundation works, and why"
           lead="Guides explain the thinking behind each part of a design system. Plays cite their sections, so your agent reads the same reasoning you do."
         />
-        <div className="flex flex-col gap-12 pb-8 max-w-[880px]">
+        <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2 items-start pb-8">
           {topics.map(topic => {
             const guides = [...guidesForTopic(topic)].sort((a, b) => a.title.localeCompare(b.title))
             return (

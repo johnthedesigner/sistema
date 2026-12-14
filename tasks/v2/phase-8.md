@@ -152,14 +152,14 @@ One page that introduces Relay plainly: what it is (an example project, a dispat
 
 ## Task V8.12: Balanced page layouts
 
-**Status:** not started. Owner, 2026-12-14. Many pages keep their content in a narrow column on the left, which looks unfinished. A layout system, shown on Start first, then applied across the site:
+**Status:** done 2026-12-14. Start approved as the reference (owner); applied to Upgrade, Maintain, Connect (hero, sticky sections, split sections with output lists that link), and the Guides, Plays, Reference, and Workflows indexes (two columns of groups; workflows as illustrated cards). Pages with a side rail (plays, workflows, guides, sources, opinions, rules) already use the width. The agents page stays a single column: it's written for agents. Owner, 2026-12-14. Many pages keep their content in a narrow column on the left, which looks unfinished. A layout system, shown on Start first, then applied across the site:
 - heroes balanced like the home page's, with an illustration on the right;
 - a long single section (Start's "What happens") with its title sticky on the left;
 - other sections in two columns like How Sistema works: text on the left, something to look at on the right (an illustration, a screenshot, a list of outputs).
 
-- [ ] Start as the reference, the owner's review
-- [ ] Applied to the other entry pages, then the rest of the site, page by page
-- [ ] DESIGN.md records the patterns
+- [x] Start as the reference, the owner's review
+- [x] Applied to the other entry pages, then the rest of the site, page by page
+- [x] DESIGN.md records the patterns
 
 ## Task V8.13: The plays page's workflows
 

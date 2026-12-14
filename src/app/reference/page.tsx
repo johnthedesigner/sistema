@@ -23,12 +23,21 @@ export default function ReferencePage() {
       <Container>
         <AgentNote />
         <PageHeader eyebrow="Reference" title="Look things up" lead="Everything Sistema decides, checks, and writes, in one place. Plays and guides have their own sections in the navigation." />
-        <div className="max-w-[880px] pb-8">
-          <LinkList>
-            {items.map(i => (
-              <LinkListItem key={i.href} href={i.href} title={i.title} description={i.desc} meta={<span className="text-caption text-on-surface-faint">{i.meta}</span>} />
-            ))}
-          </LinkList>
+        {/* What Sistema holds and checks beside the files it writes (V8.12). */}
+        <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2 items-start pb-8">
+          {[
+            { title: 'What Sistema holds and checks', list: items.filter(i => !i.href.startsWith('/reference/files/')) },
+            { title: 'The files Sistema writes', list: items.filter(i => i.href.startsWith('/reference/files/')) },
+          ].map(group => (
+            <section key={group.title}>
+              <h2 className="text-heading-sm font-heading m-0 mb-4">{group.title}</h2>
+              <LinkList>
+                {group.list.map(i => (
+                  <LinkListItem key={i.href} href={i.href} title={i.title} description={i.desc} meta={<span className="text-caption text-on-surface-faint">{i.meta}</span>} />
+                ))}
+              </LinkList>
+            </section>
+          ))}
         </div>
       </Container>
     </main>

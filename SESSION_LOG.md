@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.12 rolled out
+
+- Upgrade (armillary hero, sticky What happens, split sections; the three choices as a linked list), Connect (walkway hero, Add the server sticky beside the client list, tools and skills as linked lists, privacy linked), Guides, Plays, and Reference indexes (groups in two columns; Reference splits what Sistema holds from the files it writes), Workflows index (illustrated cards). `OutputList` takes links and plain names. Checked at 1280 and 390.
+
 ### 2026-12-14 — Illustrations move; one card for workflows and tools
 
 - Owner approved Start's layout. Illustrations are live where possible: a still first, then the same piece drawn live (`live.ts`, one renderer, `pieces.generated.js` built from the sheet by `tools/build-illustration-module.mjs` within `npm run illustrations`); orbs float by default; tool pieces have hover flourishes (ramp and type slabs swell in a wave, the balance tips and settles, the screen's parts lift, the ring scans, the light and dark bands rise, the twin's bands spin). Hero stair: a second flight turns left off the lower landing down into the fog. `IllustratedCard` for the plays page's workflows and the tools index (three columns), rising onto a shadow on hover. Principle added: link what you mention (content principles section 7). The illustration maps moved to `illustrations.ts`: a client module's exports read as undefined in server pages.

@@ -1,10 +1,14 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/metadata'
 import { orderedWorkflows, workflowHref, workflowPlayIds } from '@/lib/content/site'
-import { AgentNote, Container, LinkList, LinkListItem, PageHeader } from '@/components/site/ui'
+import { AgentNote, Container, PageHeader } from '@/components/site/ui'
+import { IllustratedCard } from '@/components/site/IllustratedCard'
 import { CountLabel } from '@/components/site/icons'
 
 export const metadata: Metadata = pageMetadata('/workflows')
+
+/** Each workflow's illustration: the goal pages' for the three goals, columns and finials for Patterns. */
+const ILLUSTRATION: Record<string, string> = { 'workflow.start': 'stair', 'workflow.audit': 'armillary', 'workflow.patterns': 'columns', 'workflow.update': 'orb-plate' }
 
 export default function WorkflowsPage() {
   // In the order a project meets them, not alphabetical: each one hands off to the next.
@@ -18,13 +22,14 @@ export default function WorkflowsPage() {
           title="Workflows run the plays in order"
           lead="Start builds the foundations, or Audit takes stock of what you have first. Patterns builds components on them. Update the system handles everything after that. Each one hands off to the next."
         />
-        <div className="max-w-[880px] pb-8">
-          <LinkList>
-            {workflows.map(w => (
-              <LinkListItem key={w.id} href={workflowHref(w.id)} title={w.title} description={w.description} meta={<span className="text-caption text-on-surface-faint"><CountLabel kind="play" count={workflowPlayIds(w).length} label="plays" /></span>} />
-            ))}
-          </LinkList>
-        </div>
+        <ul className="list-none m-0 p-0 grid gap-4 md:grid-cols-2 pb-8">
+          {workflows.map(w => (
+            <li key={w.id} className="flex">
+              <IllustratedCard illustration={ILLUSTRATION[w.id] ?? 'walkway'} title={w.title} href={workflowHref(w.id)} description={w.description}
+                footer={<span className="text-caption text-on-surface-faint"><CountLabel kind="play" count={workflowPlayIds(w).length} label="plays" /></span>} />
+            </li>
+          ))}
+        </ul>
       </Container>
     </main>
   )
