@@ -1,16 +1,24 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/metadata'
-import Image from 'next/image'
 import Link from 'next/link'
 import { CtaBand } from '@/components/site/CtaBand'
+import { ShotStack } from '@/components/site/ShotStack'
 import type { CSSProperties, ReactNode } from 'react'
-import { FileText, FolderGit2, Package, Plug, Terminal } from 'lucide-react'
+import { ArrowRight as Arrow, FileText, FolderGit2, Package, Plug, Terminal } from 'lucide-react'
 import { AgentNote, ArrowRight } from '@/components/site/ui'
 
 export const metadata: Metadata = pageMetadata('/how-it-works')
 
 const section = 'max-w-[1180px] mx-auto px-5 md:px-10'
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
+
+/** The hero's timeline: the stages in a line that keeps going past them. */
+const BEATS = [
+  { title: 'It learns your project', short: 'Reads your repository and asks only what’s missing.' },
+  { title: 'It shows you options', short: 'Each choice drawn on a sample screen.' },
+  { title: 'It builds the foundations', short: 'Tokens from Sistema’s tools, checked in every theme.' },
+  { title: 'You approve', short: 'You see each stage before it moves on.' },
+]
 
 const FILES: Array<[string, string]> = [
   ['tokens/src/*.json', 'Every token value, in the open DTCG format.'],
@@ -30,18 +38,6 @@ const WAYS = [
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="text-label text-link m-0 mb-3">{children}</p>
-}
-
-/** A screenshot of a real Sistema page, framed and lifted like the featured item. */
-function Shot({ src, alt, width, height, caption, className = '' }: { src: string; alt: string; width: number; height: number; caption?: string; className?: string }) {
-  return (
-    <figure className={`m-0 ${className}`}>
-      <div className="rounded-radius-xl overflow-hidden bg-surface-raised shadow-featured">
-        <Image src={src} alt={alt} width={width} height={height} className="block w-full h-auto" sizes="(min-width: 1180px) 540px, 100vw" />
-      </div>
-      {caption && <figcaption className="text-caption text-on-surface-muted mt-3">{caption}</figcaption>}
-    </figure>
-  )
 }
 
 /**
@@ -81,7 +77,7 @@ function SystemScreen({ label }: { label: string }) {
 export default function HowItWorksPage() {
   return (
     <main>
-      {/* 1. Hero. The steps themselves are on the home page and the goal pages. */}
+      {/* 1. Hero, with the work as a timeline that keeps going */}
       <section className="overflow-x-clip">
       <div className={`${section} pt-14 md:pt-24 pb-16 md:pb-24`}>
         <AgentNote raw="/raw/agents" />
@@ -97,11 +93,37 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
+        <ol className="relative list-none m-0 p-0 mt-16 md:mt-24 grid gap-8 lg:grid-cols-5 lg:gap-4">
+          {/* The line: solid through the four stages, then dashed and open past the fifth. */}
+          <span aria-hidden="true" className="hidden lg:block absolute top-5 left-[10%] w-[60%] h-0.5 bg-primary" />
+          {/* Past the fifth stage, dotted and running off the edge of the window: the work keeps going. */}
+          <span aria-hidden="true" className="hidden lg:block absolute top-[19px] left-[70%] -right-[50vw] h-1 bg-[radial-gradient(circle,var(--color-primary)_1.5px,transparent_1.75px)] bg-[length:10px_4px] bg-repeat-x" />
+          {BEATS.map((b, i) => (
+            <li key={b.title} className="relative flex lg:flex-col lg:items-center gap-4 lg:gap-0 lg:text-center">
+              {/* Narrow screens: each stage draws its line down to the next node (the gap is 2rem); solid through the four stages, dotted from the fourth on. */}
+              <span aria-hidden="true" className={`lg:hidden absolute left-[19px] top-5 h-[calc(100%+2rem)] ${i < 3 ? 'w-0.5 bg-primary' : 'w-1 left-[18px] bg-[radial-gradient(circle,var(--color-primary)_1.5px,transparent_1.75px)] bg-[length:4px_10px] bg-repeat-y'}`} />
+              <span className="relative z-10 inline-flex items-center justify-center w-10 h-10 rounded-radius-full bg-surface text-label text-primary ring-2 ring-primary shrink-0">{i + 1}</span>
+              <span className="lg:mt-5">
+                <span className="block text-label text-on-surface">{b.title}</span>
+                <span className="block text-body-sm text-on-surface-muted mt-1 lg:max-w-[22ch] lg:mx-auto">{b.short}</span>
+              </span>
+            </li>
+          ))}
+          <li className="relative flex lg:flex-col lg:items-center gap-4 lg:gap-0 lg:text-center">
+            {/* Narrow screens: dotted on past the last stage to the bottom of the hero. */}
+            <span aria-hidden="true" className="lg:hidden absolute left-[18px] top-5 w-1 h-[calc(100%+4rem-1.25rem)] md:h-[calc(100%+6rem-1.25rem)] bg-[radial-gradient(circle,var(--color-primary)_1.5px,transparent_1.75px)] bg-[length:4px_10px] bg-repeat-y" />
+            <span className="relative z-10 inline-flex items-center justify-center w-10 h-10 rounded-radius-full bg-primary text-on-primary shrink-0"><Arrow size={18} strokeWidth={2} aria-hidden="true" /></span>
+            <span className="lg:mt-5">
+              <span className="block text-label text-on-surface">Build on it</span>
+              <span className="block text-body-sm text-on-surface-muted mt-1 lg:max-w-[22ch] lg:mx-auto">Components, pages, and whatever comes next start from solid ground.</span>
+            </span>
+          </li>
+        </ol>
       </div>
       </section>
 
       {/* 2. Why foundations */}
-      <section className={`${section} py-16 md:py-24 border-t border-border`}>
+      <section className={`${section} py-16 md:py-24`}>
         <div className="max-w-[760px] mx-auto text-center">
           <Eyebrow>Why foundations</Eyebrow>
           <h2 className="text-heading-xl font-heading m-0">AI builds screens fast. Without foundations, each one drifts.</h2>
@@ -131,27 +153,30 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 3. Approvals: what you see before you approve */}
-      <section className={`${section} py-20 md:py-32 border-t border-border`}>
-        <div className="max-w-[760px] mx-auto text-center mb-12 md:mb-16">
-          <Eyebrow>Approvals</Eyebrow>
-          <h2 className="text-heading-xl font-heading m-0">You see it before you approve it</h2>
-          <p className="text-body-lg text-on-surface-muted mt-5 mb-0">
-            Each approval is a page in your repository’s <code className="font-mono text-code">sistema-review/</code> folder. It shows the decision itself: options drawn on a sample screen, your colors as ramps, type at its real sizes, components in every state and theme. When there’s a choice to make, such as what to do with colors you already have, your current values sit next to each option.
-          </p>
-          <p className="text-body text-on-surface-muted mt-4 mb-0">
-            Agents don’t always follow instructions exactly. The approvals are where you catch it: each one shows you the result, not the agent’s account of it.
-          </p>
+      <section className={`${section} py-20 md:py-32`}>
+        <div className="grid md:grid-cols-2 gap-10 md:gap-20 lg:gap-24 items-center">
+          <div className="md:px-4 lg:px-10">
+            <Eyebrow>Approvals</Eyebrow>
+            <h2 className="text-heading-xl font-heading m-0">You see it before you approve it</h2>
+            <p className="text-body-lg text-on-surface-muted mt-5 mb-0">
+              Each approval is a page in your repository’s <code className="font-mono text-code">sistema-review/</code> folder. It shows the decision itself: options drawn on a sample screen, your colors as ramps, type at its real sizes, components in every state and theme. When there’s a choice to make, such as what to do with colors you already have, your current values sit next to each option.
+            </p>
+            <p className="text-body text-on-surface-muted mt-4 mb-0">
+              Agents don’t always follow instructions exactly. The approvals are where you catch it: each one shows you the result, not the agent’s account of it.
+            </p>
+          </div>
+          <div>
+            <ShotStack label="Approval pages from Sistema’s own site" shots={[
+              { src: '/images/how-it-works/vd-question.png', width: 2880, height: 1800, page: 1440, alt: 'A question from the visual direction page: how much color, with three options and the chosen one drawn on a sample screen.', caption: 'A question on the visual direction page, each option drawn on a sample screen. From Sistema’s own site.' },
+              { src: '/images/how-it-works/token-check-light.png', width: 2220, height: 870, page: 1110, alt: 'The token check page: rows, chips, messages, menus, and buttons built only from the role tokens.', caption: 'The token check: the compiled tokens in use. From Sistema’s own site.' },
+              { src: '/images/how-it-works/vd-answers.png', width: 1440, height: 1040, page: 720, alt: 'The end of the visual direction page: the answers, ready to copy back to the agent.', caption: 'Your answers go back to your agent, with anything you’d change.' },
+            ]} />
+          </div>
         </div>
-        <div className="grid gap-10 md:gap-8 md:grid-cols-3 items-start">
-          <Shot src="/images/how-it-works/vd-question.png" width={2880} height={1800} alt="A question from the visual direction page: how much color, with three options and the chosen one drawn on a sample screen." caption="A question on the visual direction page: each option drawn on a sample screen." />
-          <Shot src="/images/how-it-works/token-check-light.png" width={2220} height={870} alt="The token check page: rows, chips, messages, menus, and buttons built only from the role tokens." caption="The token check: the compiled tokens in use, in light and dark." />
-          <Shot src="/images/how-it-works/vd-answers.png" width={1440} height={1040} alt="The end of the visual direction page: the answers, ready to copy back to the agent." caption="Your answers go back to your agent, with anything you’d change." />
-        </div>
-        <p className="text-caption text-on-surface-muted text-center mt-8 mb-0">From Sistema’s own site, which was built the same way.</p>
       </section>
 
       {/* 4. What lands in your repo */}
-      <section className={`${section} py-20 md:py-32 border-t border-border`}>
+      <section className={`${section} py-20 md:py-32`}>
         <div className="grid md:grid-cols-2 gap-10 md:gap-20 lg:gap-24 items-center">
           <div className="md:px-4 lg:px-10">
             <Eyebrow>Your repository</Eyebrow>
@@ -175,7 +200,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 5. Three ways to run it */}
-      <section className={`${section} py-16 md:py-24 border-t border-border`}>
+      <section className={`${section} py-16 md:py-24`}>
         <div className="max-w-[760px] mx-auto text-center mb-10 md:mb-14">
           <Eyebrow>Your agent, your client</Eyebrow>
           <h2 className="text-heading-xl font-heading m-0">Three ways to run it</h2>
@@ -195,7 +220,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 6. What Sistema decides, and what it leaves to you */}
-      <section className={`${section} py-16 md:py-24 border-t border-border`}>
+      <section className={`${section} py-16 md:py-24`}>
         <div className="max-w-[760px] mx-auto text-center mb-10 md:mb-14">
           <Eyebrow>Opinions and taste</Eyebrow>
           <h2 className="text-heading-xl font-heading m-0">What Sistema decides, and what it leaves to you</h2>
@@ -223,7 +248,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 7. Who it's for */}
-      <section className={`${section} py-16 md:py-24 border-t border-border`}>
+      <section className={`${section} py-16 md:py-24`}>
         <div className="max-w-[760px] mx-auto text-center">
           <Eyebrow>Who it’s for</Eyebrow>
           <h2 className="text-heading-xl font-heading m-0">Built for the web first</h2>

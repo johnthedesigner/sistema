@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.4, How Sistema works: timeline back, no rules, a stack
+
+- Owner: the hero's timeline is back (redundant, but the page's strongest visual); the rules between sections are gone; the three approval screenshots are a stack, the visual direction page on top, each card at the same scale (its captured page width), opening a carousel dialog (`ShotStack`). Entry pages, guides, and tool pages still use hairlines between sections; asked the owner whether those go too.
+
 ### 2026-12-14 — V8.4, How Sistema works trimmed
 
 - Removed what the home and goal pages now say: the hero's five-stage timeline, "Every stage ends with something you can see" (its mock agent session and step framing), and "Then it becomes routine". The approvals section now carries the three review-page screenshots in a row. Kept: why foundations, files in open formats, three ways to run it, opinions and taste, who it's for, the closing band. V8.4 is done but for "A finished system" (with V8.8b).
