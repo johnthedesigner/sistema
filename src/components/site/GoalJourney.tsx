@@ -6,7 +6,7 @@
  */
 import Link from 'next/link'
 import { BadgeCheck, Flag } from 'lucide-react'
-import { Illustration } from '@/components/site/Illustration'
+import { IllustratedCard } from '@/components/site/IllustratedCard'
 import { buildJourney, journeyItems, type Goal, type JourneyItem, type JourneyTask } from '@/lib/journey'
 import { filesOf } from '@/lib/journey/story'
 import { ROUTE_GROUPS } from '@/lib/journey/routes'
@@ -97,42 +97,35 @@ export function MaintainSteps() {
       )}
       <div className="grid gap-4 md:grid-cols-2">
         {ROUTE_GROUPS.map(g => (
-          <section key={g.id} aria-labelledby={`route-${g.id}`} className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
-            <div className="grid grid-cols-[minmax(0,1fr)_128px] gap-4 items-center">
-              <div>
-                <h3 id={`route-${g.id}`} className="text-heading-md font-heading m-0">{g.title}</h3>
-                <p className="text-body-sm text-on-surface-muted m-0 mt-1">{g.line}</p>
-              </div>
-              <Illustration id={g.illustration} sizes="128px" fit="height" className="h-32 -my-2" />
-            </div>
-            <ul className="list-none m-0 p-0 mt-4 grid gap-3">
-              {g.routes.map(id => byId.get(id)).filter(r => r !== undefined).map(r => {
-                const main = r.tasks.filter(t => !AFTER.has(t.playId))
-                const build = r.tasks.some(t => t.playId === 'tokens.pipeline'), figma = r.tasks.some(t => t.playId === 'tokens.figma-setup')
-                // What follows the route's own steps; for a route that is only these, said as what it does.
-                const then = main.length === 0
-                  ? (build && figma ? 'Compiles the tokens again, then updates the Figma file.' : build ? 'Compiles the tokens again.' : figma ? 'Updates the Figma file.' : '')
-                  : (build && figma ? 'Then the token build, and Figma if you design there.' : build ? 'Then the token build.' : figma ? 'Then Figma, if you design there.' : '')
-                // One play: the route's title links to it. Several: they're listed under it, in order.
-                const single = main.length === 1 ? main[0] : undefined
-                return (
-                  <li key={r.key}>
-                    {single
-                      ? <Link href={playHref(single.playId)} className={`text-label text-on-surface no-underline hover:underline rounded-radius-sm ${focusRing}`}>{r.title}</Link>
-                      : <p className="text-label text-on-surface m-0">{r.title}</p>}
-                    {(main.length > 1 || then) && (
-                      <p className="text-body-sm text-on-surface-muted m-0 mt-0.5">
-                        {main.length > 1 && main.map((t, i) => (
-                          <span key={t.key}>{i ? ', then ' : ''}<Link href={playHref(t.playId)} className={`text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>{i ? t.title.charAt(0).toLowerCase() + t.title.slice(1) : t.title}</Link></span>
-                        ))}
-                        {main.length > 1 && '. '}{then}
-                      </p>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
+          <IllustratedCard key={g.id} illustration={g.illustration} title={g.title} description={g.line} size="lg" footer={
+              <ul className="list-none m-0 p-0 grid gap-3">
+                {g.routes.map(id => byId.get(id)).filter(r => r !== undefined).map(r => {
+                  const main = r.tasks.filter(t => !AFTER.has(t.playId))
+                  const build = r.tasks.some(t => t.playId === 'tokens.pipeline'), figma = r.tasks.some(t => t.playId === 'tokens.figma-setup')
+                  // What follows the route's own steps; for a route that is only these, said as what it does.
+                  const then = main.length === 0
+                    ? (build && figma ? 'Compiles the tokens again, then updates the Figma file.' : build ? 'Compiles the tokens again.' : figma ? 'Updates the Figma file.' : '')
+                    : (build && figma ? 'Then the token build, and Figma if you design there.' : build ? 'Then the token build.' : figma ? 'Then Figma, if you design there.' : '')
+                  // One play: the route's title links to it. Several: they're listed under it, in order.
+                  const single = main.length === 1 ? main[0] : undefined
+                  return (
+                    <li key={r.key}>
+                      {single
+                        ? <Link href={playHref(single.playId)} className={`text-label text-on-surface no-underline hover:underline rounded-radius-sm ${focusRing}`}>{r.title}</Link>
+                        : <p className="text-label text-on-surface m-0">{r.title}</p>}
+                      {(main.length > 1 || then) && (
+                        <p className="text-body-sm text-on-surface-muted m-0 mt-0.5">
+                          {main.length > 1 && main.map((t, i) => (
+                            <span key={t.key}>{i ? ', then ' : ''}<Link href={playHref(t.playId)} className={`text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>{i ? t.title.charAt(0).toLowerCase() + t.title.slice(1) : t.title}</Link></span>
+                          ))}
+                          {main.length > 1 && '. '}{then}
+                        </p>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+          } />
         ))}
       </div>
     </div>

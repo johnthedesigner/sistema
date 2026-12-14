@@ -8,7 +8,7 @@ import { CountLabel } from '@/components/site/icons'
 export const metadata: Metadata = pageMetadata('/workflows')
 
 /** Each workflow's illustration: the goal pages' for the three goals, columns and finials for Patterns. */
-const ILLUSTRATION: Record<string, string> = { 'workflow.start': 'stair', 'workflow.audit': 'armillary', 'workflow.patterns': 'columns', 'workflow.update': 'orb-plate' }
+const ILLUSTRATION: Record<string, string> = { 'workflow.start': 'stair', 'workflow.audit': 'armillary', 'workflow.patterns': 'columns', 'workflow.update': 'loop' }
 
 export default function WorkflowsPage() {
   // In the order a project meets them, not alphabetical: each one hands off to the next.

@@ -4,6 +4,7 @@
  * between sections, so it reads as one block. Sections separate by space alone:
  * no rules, no alternating backgrounds.
  */
+import { Download } from 'lucide-react'
 import { AgentNote } from '@/components/site/ui'
 
 const container = 'max-w-[1180px] mx-auto px-5 md:px-10'
@@ -95,11 +96,23 @@ export function SplitSection({ title, children, aside, flip }: { title: string; 
 }
 
 /** A raised panel listing outputs: a name in code type (a link when given one) and a line under it, hairlines between rows. */
-export function OutputList({ items, plain }: { items: Array<[string, string] | [string, string, string]>; plain?: boolean }) {
+export function OutputList({ items, plain, download }: { items: Array<[string, string] | [string, string, string]>; plain?: boolean
+  /** Each link is a file to download: the row gets a Download button instead of a linked name. */
+  download?: boolean }) {
   const name = plain ? 'block text-label text-on-surface' : 'block font-mono text-code text-on-surface break-words'
   return (
     <ul className="list-none m-0 p-0 rounded-radius-xl bg-surface-raised shadow-featured divide-y divide-border">
-      {items.map(([n, text, href]) => (
+      {items.map(([n, text, href]) => download && href ? (
+        <li key={n} className="px-5 py-4 flex items-center gap-4">
+          <span className="min-w-0 flex-1">
+            <code className={name}>{n}</code>
+            <span className="block text-body-sm text-on-surface-muted mt-0.5">{text}</span>
+          </span>
+          <a href={href} download className="shrink-0 inline-flex items-center gap-1.5 h-control-height-sm px-3 rounded-radius-md border border-border-strong bg-surface-raised text-on-surface text-body-sm no-underline hover:bg-surface-hover transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus" aria-label={`Download ${n}`}>
+            <Download size={14} aria-hidden="true" /> Download
+          </a>
+        </li>
+      ) : (
         <li key={n} className="px-5 py-4">
           {href
             ? <a href={href} className={`${name} text-link no-underline hover:underline rounded-radius-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus`}>{n}</a>

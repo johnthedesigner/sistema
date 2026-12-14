@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — One card everywhere; the loop; downloads
+
+- Owner: Maintain's route groups still used the retired card; they're now `IllustratedCard` (no link of their own, larger title). Card footers flow after the description (no bottom alignment). The orb-on-a-plate illustration was too plain: Maintain's hero and its workflow cards use a new piece, the loop (a square walkway with four activators, Add, Check, Change, Plan; the orb goes round taking each color; pieces can now have their own idle motion); Start's last section uses the platform, Connect's "Then ask your agent" the mark. Skills on Connect have Download buttons. Saved: consolidate a pattern everywhere it appears.
+
 ### 2026-12-14 — V8.12 rolled out
 
 - Upgrade (armillary hero, sticky What happens, split sections; the three choices as a linked list), Connect (walkway hero, Add the server sticky beside the client list, tools and skills as linked lists, privacy linked), Guides, Plays, and Reference indexes (groups in two columns; Reference splits what Sistema holds from the files it writes), Workflows index (illustrated cards). `OutputList` takes links and plain names. Checked at 1280 and 390.

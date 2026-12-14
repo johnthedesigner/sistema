@@ -296,6 +296,28 @@ const PIECES = [
   } },
 
   { group: 'The orb', intro: 'Where you are. It takes on the color of the last activator it passed.' },
+  { id: 'loop', mist: [-2.2, -0.3], name: 'The loop (Maintain)', aspect: 1.2, uses: 'Ongoing work: Maintain. The orb keeps going round, taking each activator’s color.', build() {
+    const T = THEMES[theme], g = new THREE.Group()
+    // A square walkway around an open middle: two runs of five along x, two of three along z.
+    g.add(profile(spanShape(5, 0), 'x', T.stone, 0, -2), profile(spanShape(5, 0), 'x', T.stone, 0, 2), profile(spanShape(3, 0), 'z', T.stone, -2, 0), profile(spanShape(3, 0), 'z', T.stone, 2, 0))
+    // One activator on each side: Add, Check, Change, Plan, in the order the orb meets them.
+    const STOPS = [[0, -2, DONE.sage[2]], [2, 0, DONE.build], [0, 2, DONE.clay[2]], [-2, 0, RAMP[8]]]
+    STOPS.forEach(([x, z, c]) => g.add(tint(disc(0.27, 0.04, T.stone, x, 0.02, z), c)))
+    const orb = makeOrb(); g.add(orb)
+    // Round the centre line of the ring, clockwise as seen from above, starting at the top-left corner.
+    const ring = [V(-2, HOVER, -2), V(2, HOVER, -2), V(2, HOVER, 2), V(-2, HOVER, 2), V(-2, HOVER, -2)]
+    const at = s => { const f = ((s % 1) + 1) % 1 * 4, i = Math.floor(f), u = f - i; return ring[i].clone().lerp(ring[i + 1], u) }
+    const color = new THREE.Color()
+    const idle = t => {
+      const s = (t * 0.06) % 1, p = at(s)
+      orb.position.set(p.x, HOVER + Math.sin(t * 1.7) * 0.05, p.z)
+      // The color of the last activator passed: each sits at the middle of a side.
+      const side = Math.floor(((s * 4) + 3.5) % 4)
+      color.lerp(new THREE.Color(STOPS[side][2]), 0.06); orb.userData.setColor(color)
+    }
+    color.set(STOPS[3][2]); idle(1.2)
+    return { group: g, anim: t => idle(t), rest: 1.2, idle }
+  } },
   { id: 'orb-plate', name: 'Orb on an activator', aspect: 1.2, uses: '“You are here”: the current step in a timeline, the Connect page.', build() {
     const T = THEMES[theme], g = new THREE.Group()
     g.add(profile(spanShape(3, 0), 'x', T.stone, 0, 0))
@@ -513,7 +535,7 @@ export function preparePiece(id, aspect) {
   const sun = new THREE.DirectionalLight(T.sun, T.sunI); sun.position.set(-1.5, 10, 4.5); scene.add(sun)
   const made = piece.build()
   scene.add(made.group)
-  const card = { piece, aspect, scene, group: made.group, anim: made.anim, rest: made.rest ?? 0, hover: made.hover, camera: new THREE.OrthographicCamera(), orbs: [] }
+  const card = { piece, aspect, scene, group: made.group, anim: made.anim, rest: made.rest ?? 0, hover: made.hover, idle: made.idle, camera: new THREE.OrthographicCamera(), orbs: [] }
   piece.fitTimes = made.anim ? Array.from({ length: 22 }, (_, i) => i * 0.5) : [0]
   fit(card)
   card.anim?.(card.rest)
@@ -528,7 +550,9 @@ export function drawPiece(card, target, t = 0, p = null) {
   const mist = card.piece.mist ?? MIST; U.uMistLo.value = mist[0]; U.uMistHi.value = mist[1]
   card.anim?.(card.rest)
   if (p !== null && card.hover) card.hover(p)
-  for (const { o, y } of card.orbs) o.position.y = y + Math.sin(t * 1.7) * 0.06 + Math.sin(t * 0.9) * 0.03
+  // A piece with its own idle motion (the loop's orb going round) runs it; otherwise an orb floats where it is.
+  if (card.idle) card.idle(t)
+  else for (const { o, y } of card.orbs) o.position.y = y + Math.sin(t * 1.7) * 0.06 + Math.sin(t * 0.9) * 0.03
   const r = getRenderer()
   r.setSize(target.width, target.height, false)
   r.render(card.scene, card.camera)

@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata('/plays')
 const GOALS = [
   { goal: 'start', label: 'Start', href: '/start', illustration: 'stair' },
   { goal: 'upgrade', label: 'Upgrade', href: '/upgrade', illustration: 'armillary' },
-  { goal: 'maintain', label: 'Maintain', href: '/maintain', illustration: 'orb-plate' },
+  { goal: 'maintain', label: 'Maintain', href: '/maintain', illustration: 'loop' },
 ] as const
 
 export default function PlaysPage() {

@@ -63,7 +63,7 @@ export default function StartPage() {
         <p className="m-0">Each step reads Sistema’s guides for the reasoning, calls its tools for the numbers, and checks the work against its rules.</p>
       </SplitSection>
 
-      <SplitSection flip title="If something goes wrong" aside={<Illustration id="orb-plate" className="max-w-[360px] mx-auto" />}>
+      <SplitSection flip title="If something goes wrong" aside={<Illustration id="platform" className="max-w-[380px] mx-auto" />}>
         <ul className={listClass}>
           <li>If the session ends, start a new one in the same folder. The agent picks up from <code className={code}>sistema.json</code>.</li>
           <li>If the agent loses track of Sistema, ask again, or paste the prompt again.</li>

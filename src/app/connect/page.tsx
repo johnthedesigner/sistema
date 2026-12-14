@@ -27,7 +27,7 @@ export default function ConnectPage() {
         <ConnectClients base={SITE_URL} />
       </StickySection>
 
-      <SplitSection title="Then ask your agent" aside={<Illustration id="orb-plate" className="max-w-[360px] mx-auto" />}>
+      <SplitSection title="Then ask your agent" aside={<Illustration id="mark" className="max-w-[300px] mx-auto" />}>
         <ul className={listClass}>
           <li>“Start a design system with Sistema.” The agent calls the server’s <code>next_step</code> tool, which walks it through the workflow one step at a time. The prompt box on <Link href="/start" className={link}>Start</Link>, <Link href="/upgrade" className={link}>Upgrade</Link>, and <Link href="/maintain" className={link}>Maintain</Link> gives you the exact words.</li>
           <li>Clients that list a server’s prompts show the workflows too. In Claude Code they are commands: <code>/mcp__sistema__start</code>, <code>/mcp__sistema__audit</code>, <code>/mcp__sistema__patterns</code>, and <code>/mcp__sistema__update</code>.</li>
@@ -46,7 +46,7 @@ export default function ConnectPage() {
       </SplitSection>
 
       <SplitSection title="Or install Agent Skills" aside={
-        <OutputList items={workflows.map(w => [`${skillName(w.id)}.zip`, w.title, `/skills/${skillName(w.id)}.zip`] as [string, string, string])} />
+        <OutputList download items={workflows.map(w => [`${skillName(w.id)}.zip`, w.title, `/skills/${skillName(w.id)}.zip`] as [string, string, string])} />
       }>
         <p className="m-0">Skills put the workflows inside your agent without a server. Each skill carries its workflow and plays, and calls the tools on this site. Unzip one into your project’s skills folder (<code>.claude/skills/</code> in Claude Code), then ask your agent to start. A skill is a snapshot: download it again to get Sistema&apos;s latest plays.</p>
       </SplitSection>
