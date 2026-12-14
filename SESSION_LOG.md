@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.7, the world spec drafted
+
+- `docs/v2/world-spec.md`: grid and coordinates, camera and atmosphere (values per theme), stone parts, marks, color (one per step, from the library; brand colors only in the logo shapes; no status), the orb, mechanisms and their moves with assembly rules, motion and durations, composition by width, loading and fallbacks, how to add a step, illustrations, and open decisions (Upgrade and Maintain scenes; Monument Valley; which illustrations). Waits for the owner's approval. Row lines stay (owner).
+
 ### 2026-12-14 — No section rules; the stack fills its cards
 
 - Owner: the stack's back cards showed empty space at matched scale; each card now fills its frame from the top (the top card from its left, the others from their right, the edges that show). Horizontal rules between sections removed everywhere: entry pages (`Section`), tool pages, the end of guides; spacing added where a rule had separated. Hairlines between rows inside one panel (index lists, tables, results, menus) stay, as a separate pattern; DESIGN.md says so.

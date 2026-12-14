@@ -108,7 +108,7 @@ The chosen grammar, live, beside the V8.4 timeline, on a `noindex` route outside
 
 ## Task V8.7: Visual system specification
 
-**Status:** not started.
+**Status:** drafted 2026-12-14 (`docs/v2/world-spec.md`), waiting for the owner's approval. Upgrade and Maintain scenes are listed as open there.
 
 `docs/v2/world-spec.md`: grid and coordinates, camera, primitives and their meanings, assembly rules, token mapping, states and transitions, composition at each width, reduced motion and fallback, and how a scene is generated from the journey model.
 
