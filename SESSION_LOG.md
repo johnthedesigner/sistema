@@ -15,7 +15,7 @@
 
 ### 2026-12-14 — V8.8, Patterns columns on quarter units
 
-- Owner: the Patterns columns' heights looked random. Their tops now sit whole quarter units below the platform (-0.5 to -2.75), positions unchanged; same in the path kit and the illustration sheet.
+- Owner: the Patterns columns' heights looked random. Quarter-unit rounding still left eight heights, which looked random (owner). Now three levels by position: behind the platform half a unit below it, to the sides one unit, in front two and a half (so the arches stay in view); positions unchanged; same in the path kit and the illustration sheet. The owner's note that the color stairs were lowered was checked: they weren't (the owner agreed).
 
 ### 2026-12-14 — V8.4, the goal pages
 

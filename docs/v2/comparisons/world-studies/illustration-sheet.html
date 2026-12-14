@@ -310,7 +310,7 @@ const PIECES = [
     // The orb waits on the middle column; finials come up out of the others, each through an opening that closes behind it.
     g.add(box(1, -BASE, 1, T.stone, 0, BASE / 2, 0))
     const plate = disc(0.27, 0.04, T.stone, 0, 0.02, 0), orb = makeOrb(); orb.position.y = HOVER; g.add(plate, orb)
-    const SPOTS = [[-2, 0, -0.5], [0, -2, -0.25], [2, 0, -1], [-1, 2, -1], [1, 2, -0.5]], COL = [DONE.page[2], RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
+    const SPOTS = [[-2, 0, -0.5], [0, -2, -0.5], [2, 0, -1], [-1, 2, -1], [1, 2, -1]], COL = [DONE.page[2], RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
     const fins = SPOTS.map(([x, z, top], i) => { const c = box(1, top - BASE, 1, T.stone, x, (top + BASE) / 2, z), f = finial(i, COL[i]), hl = hole(); f.position.set(x, 0, z); hl.position.set(x, 0, z); g.add(c, f, hl); return { f, hl, top } })
     const anim = t => {
       const k = MECH(t)
