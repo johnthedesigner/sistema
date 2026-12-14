@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry('/start', 0.9),
     entry('/upgrade', 0.8),
     entry('/maintain', 0.8),
+    entry('/examples/relay', 0.6),
     entry('/sources', 0.5),
     entry('/privacy', 0.3),
     ...c.workflows.map(w => entry(workflowHref(w.id), 0.8)),

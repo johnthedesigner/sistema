@@ -170,7 +170,7 @@ Swiss typography, functionalism, editorial layout, or brutalism can explain why 
 
 ## Worked example: Relay
 
-Relay is a dispatch board for a field-service company, used all day on desktop.
+[Relay]({{sistema_url}}/examples/relay), Sistema's example project, is a dispatch board for a field-service company, used all day on desktop.
 
 **Needs.** The job that needs a technician is seen first. Status is the strongest color. Long lists stay easy to follow.
 

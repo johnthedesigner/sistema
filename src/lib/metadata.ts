@@ -28,6 +28,10 @@ export const PAGES = {
     title: 'Connect the MCP server',
     description: 'Use Sistema as an MCP server: the same workflows, guides, and tools as the prompts, in clients that support MCP.'
   },
+  '/examples/relay': {
+    title: 'Example project: Relay',
+    description: 'A made-up dispatch board taken through Sistema from start to finish: its direction, foundations, components, and sample pages, as one illustration of what each stage produces.'
+  },
   '/guides': {
     title: 'Guides',
     description: "Sistema's take on each foundation of a design system, with the reasons behind it."

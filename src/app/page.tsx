@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { CtaBand } from '@/components/site/CtaBand'
+import { ShotStack } from '@/components/site/ShotStack'
 import { PromptBox } from '@/components/site/PromptBox'
 import { DEFAULT_ROUTE, promptOptions } from '@/lib/content/prompts'
 import { HomeJourney } from '@/components/world/HomeJourney'
@@ -52,6 +53,23 @@ export default function Home() {
           <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} defaultMode="mcp" modeSwitch="below" choiceStyle="tabs" />
         </>}
       />
+
+      {/* A finished system: the end of the walk-through, with the example project (home-content.md section 3). */}
+      <section className={`${section} py-16 md:py-24 grid md:grid-cols-2 gap-10 md:gap-16 items-center`}>
+        <div>
+          <p className="text-label text-link m-0 mb-3">Example project</p>
+          <h2 className="text-heading-xl font-heading m-0">See a finished system</h2>
+          <p className="text-body-lg text-on-surface-muted mt-4 mb-0">Relay is an example project: a dispatch board for a small heating and plumbing company, taken through Sistema from start to finish. Its choices suit Relay; your product’s will be its own.</p>
+          <p className="mt-6 mb-0">
+            <Link href="/examples/relay" className={`inline-flex items-center gap-1.5 text-label text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>Explore the Relay example <ArrowRight size={14} /></Link>
+          </p>
+        </div>
+        <ShotStack label="Relay, the example project" shots={[
+          { src: '/images/relay/board-light.png', width: 1440, height: 838, alt: 'Relay’s board page: the job that needs a tech, the day’s counts, and the list of jobs with status chips.', caption: 'A sample page, built only from Relay’s components and tokens.' },
+          { src: '/images/relay/composition-light.png', width: 2560, height: 1800, alt: 'Relay’s approved direction on a sample screen.', caption: 'The direction Relay approved, on a sample screen.' },
+          { src: '/images/relay/components.png', width: 1440, height: 1000, alt: 'Relay’s component showcase: buttons, fields, and selects in every state.', caption: 'The core components in every state.' },
+        ]} />
+      </section>
 
       <section className={`${section} py-16 md:py-24 grid md:grid-cols-[1fr_1.4fr] gap-10 md:gap-16`}>
         <div>

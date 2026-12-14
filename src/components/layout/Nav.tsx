@@ -24,6 +24,7 @@ const LIBRARY = [
 ]
 const ABOUT = [
   { label: 'How Sistema works', href: '/how-it-works', desc: 'Stages, approvals, and what lands in your repo.' },
+  { label: 'Example project', href: '/examples/relay', desc: 'Relay, taken through Sistema from start to finish.' },
   { label: 'Connect the MCP server', href: '/connect', desc: 'Use Sistema inside your agent.' },
 ]
 const LIBRARY_PATHS = [...LIBRARY, ...ABOUT].map(l => l.href).concat('/workflows')

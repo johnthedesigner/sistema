@@ -42,6 +42,7 @@ const FOOTER_NAV = [
     label: 'Learn',
     links: [
       { label: 'Guides', href: '/guides' },
+      { label: 'Example project', href: '/examples/relay' },
       { label: 'Reference', href: '/reference' },
       { label: 'Opinions', href: '/reference/opinions' },
       { label: 'Rules', href: '/reference/rules' },

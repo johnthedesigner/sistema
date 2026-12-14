@@ -154,7 +154,7 @@ Listed at the end of this page and at `{{sistema_url}}/raw/rules`. Minimum sizes
 
 ## Worked example: Relay
 
-Relay is a dense dispatch board. Job numbers, times, and names are read at small sizes all day.
+[Relay]({{sistema_url}}/examples/relay), Sistema's example project, is a dense dispatch board. Job numbers, times, and names are read at small sizes all day.
 
 - **Typeface:** Atkinson Hyperlegible Next, at 400, 500, and 600, chosen from three options. Tabular figures cover job numbers and times, so there's no second face.
 - **Scale:** base 13px, ratio 1.125. Label 12, body 13, heading 15, title 21, metric 23. The overline is tuned up to 11px, because the next step down is 10px.

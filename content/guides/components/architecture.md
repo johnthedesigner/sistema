@@ -154,7 +154,7 @@ Listed at the end of this page and at `{{sistema_url}}/raw/rules`, including the
 
 ## Worked example: Relay
 
-Relay is a dispatch board built on shadcn/ui, with Base UI underneath. It has 12 core components, from button to table.
+[Relay]({{sistema_url}}/examples/relay), Sistema's example project, is a dispatch board built on shadcn/ui, with Base UI underneath. It has 12 core components, from button to table.
 
 **The button, end to end:**
 

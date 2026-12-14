@@ -31,7 +31,7 @@ export function ShotStack({ shots, label }: { shots: StackShot[]; label: string 
   const shot = at === null ? null : shots[at]
 
   return (
-    <>
+    <div>
       <div className="relative aspect-[16/13]" role="list" aria-label={label}>
         {shots.map((s, i) => (
           // The top card is first; each one behind sits a step up and to the right.
@@ -67,6 +67,6 @@ export function ShotStack({ shots, label }: { shots: StackShot[]; label: string 
           </figure>
         )}
       </dialog>
-    </>
+    </div>
   )
 }

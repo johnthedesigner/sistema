@@ -196,7 +196,7 @@ Listed at the end of this page and at `{{sistema_url}}/raw/rules`. Contrast valu
 
 ## Worked example: Relay
 
-Relay is a dispatch board for a field-service company. Status must be the strongest signal.
+[Relay]({{sistema_url}}/examples/relay), Sistema's example project, is a dispatch board for a field-service company. Status must be the strongest signal.
 
 - **Answers:** quiet color; violet from the palette library (`#7B43E6`); grays tinted toward violet (`#72707A`).
 - **Roles:**

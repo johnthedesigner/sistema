@@ -127,13 +127,13 @@ Started early (owner, 2026-12-14): the scene runs on the home page behind the he
 
 ## Task V8.8b: The Relay example page
 
-**Status:** not started. Last before the gate (owner, 2026-12-14).
+**Status:** done 2026-12-14. `/examples/relay`, in the Library menu and the footer; the home page's "See a finished system" links to it; the six guides' worked examples link to it.
 
 One page that introduces Relay plainly: what it is (an example project, a dispatch board for a small field-service company), why it exists, and how to read it (one illustration, not a recommendation). It shows Relay's outputs from `examples/relay/` (the direction page, the token check, components, a sample page) and links to the guides' worked examples, which link back to it (backlog "Worked example reads as jargon"). The home page's "A finished system" section links to it.
 
-- [ ] The page, its place in the nav or the Library, and links from the guides' worked examples
-- [ ] The home page's link added
-- [ ] Checked at desktop and phone width, light and dark
+- [x] The page, its place in the nav or the Library, and links from the guides' worked examples
+- [x] The home page's link added
+- [x] Checked at desktop and phone width, light and dark
 
 ## Task V8.9: Gate
 

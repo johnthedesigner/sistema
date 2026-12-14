@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.8b, the Relay example page
+
+- `/examples/relay`: Relay introduced once, plainly (a made-up dispatch board; one illustration, not a recommendation), then what its screens must do, the direction (answers and the approved composition, rendered fresh from the local specimen tool with DESIGN.md's recorded settings), the foundations (ramps, type roles), the components (showcase light and dark, Storybook), the pages (board light and dark, job), the files with a GitHub link, and a close to Start. Screenshots in `public/images/relay/` (about 1.8 MB): review-page sections captured from `examples/relay/sistema-review/` without the internal notes; the page screenshots cropped above the development badge. In the Library menu and footer; share card; sitemap. Home: "See a finished system" with a stack after the walk-through. The six guides' worked examples now open by linking it. Closes the backlog item "Worked example reads as jargon" for the introduction.
+
 ### 2026-12-14 — V8.7, the world spec drafted
 
 - `docs/v2/world-spec.md`: grid and coordinates, camera and atmosphere (values per theme), stone parts, marks, color (one per step, from the library; brand colors only in the logo shapes; no status), the orb, mechanisms and their moves with assembly rules, motion and durations, composition by width, loading and fallbacks, how to add a step, illustrations, and open decisions (Upgrade and Maintain scenes; Monument Valley; which illustrations). Waits for the owner's approval. Row lines stay (owner).
