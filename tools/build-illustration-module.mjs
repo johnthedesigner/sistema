@@ -40,7 +40,7 @@ export function preparePiece(id, aspect) {
   const sun = new THREE.DirectionalLight(T.sun, T.sunI); sun.position.set(-1.5, 10, 4.5); scene.add(sun)
   const made = piece.build()
   scene.add(made.group)
-  const card = { piece, aspect, scene, group: made.group, anim: made.anim, rest: made.rest ?? 0, hover: made.hover, idle: made.idle, camera: new THREE.OrthographicCamera(), orbs: [] }
+  const card = { piece, aspect, scene, group: made.group, anim: made.anim, rest: made.rest ?? 0, hover: made.hover, hoverMs: made.hoverMs ?? 1400, idle: made.idle, camera: new THREE.OrthographicCamera(), orbs: [] }
   piece.fitTimes = made.anim ? Array.from({ length: 22 }, (_, i) => i * 0.5) : [0]
   fit(card)
   card.anim?.(card.rest)
@@ -56,6 +56,7 @@ export function drawPiece(card, target, t = 0, p = null) {
   card.anim?.(card.rest)
   if (p !== null && card.hover) card.hover(p)
   // A piece with its own idle motion (the loop's orb going round) runs it; otherwise an orb floats where it is.
+  card.group.traverse(o => o.userData && o.userData.spin && o.userData.spin(t))
   if (card.idle) card.idle(t)
   else for (const { o, y } of card.orbs) o.position.y = y + Math.sin(t * 1.7) * 0.06 + Math.sin(t * 0.9) * 0.03
   const r = getRenderer()

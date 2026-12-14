@@ -91,9 +91,10 @@ Stone is the scene's ground. It's never colored, except where a mechanism colors
 
 ## 6. The orb (D61)
 
-- **What it is:** where you are. A bright core that dissolves at the edge, a halo, and a small light that colors the stone near it. It bobs gently.
+- **What it is:** where you are. A small crystal (an icosahedron, 0.19 units) lit from inside, turning slowly, with a glow at its heart, a halo that breathes gently, a light that colors the stone near it, and a pool of its color on the deck beneath it (owner's choice from `orb-study.html`, 2026-12-14). It bobs gently.
 - **Color:** the primary blue until the first activator, then the color of the last activator it passed, eased (rate 5). Going back restores earlier colors.
 - **Path:** it rides 0.55 units above the deck, along the walkway's center line, and stops on activators, gate doorways, and the dais.
+- **In illustrations:** the same crystal (`crystalOrb`). An illustration can give it a path of its own: the loop's hops between activators, the plan's walk on hover.
 
 ## 7. Mechanisms: how each step shows it's done
 

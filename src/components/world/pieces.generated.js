@@ -109,31 +109,29 @@ function finial(i, color) {
   const g = [() => new THREE.SphereGeometry(0.2, 28, 20), () => new THREE.BoxGeometry(0.3, 0.3, 0.3).rotateY(Math.PI / 4), () => new THREE.ConeGeometry(0.22, 0.42, 32), () => new THREE.TorusGeometry(0.15, 0.065, 16, 40).rotateY(Math.PI / 4)][i % 4]()
   return tint(new THREE.Mesh(g, mat(THEMES[theme].stone)), color)
 }
-/** The orb: a bright center, a colored edge that dissolves, and a halo. `setColor` changes its color. */
-function makeOrb() {
-  const T = THEMES[theme], dk = theme === 'dark', orb = new THREE.Group()
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), new THREE.ShaderMaterial({
-    uniforms: { uC: { value: new THREE.Color() }, uW: { value: new THREE.Color(dk ? '#d6e4ff' : '#ffffff') } },
-    transparent: true, depthWrite: false,
-    vertexShader: 'varying vec3 vN;\nvoid main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 uC, uW;\nvarying vec3 vN;\nvoid main(){ float f = max(vN.z, 0.0); gl_FragColor = vec4(mix(uC, uW, pow(f, 1.4)), smoothstep(0.0, 0.75, f));\n#include <colorspace_fragment>\n}',
-  }))
-  const halo = (size, stops) => {
-    const c = document.createElement('canvas'); c.width = c.height = 128
-    const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    stops.forEach(([o, col]) => grad.addColorStop(o, col)); g.fillStyle = grad; g.fillRect(0, 0, 128, 128)
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true }))
-    s.scale.set(size, size, 1); return s
-  }
-  const outer = halo(dk ? 1.5 : 2.0, [[0, '#ffffff' + (dk ? '48' : '55')], [0.3, '#ffffff' + (dk ? '20' : '26')], [1, '#ffffff00']])
-  const light = new THREE.PointLight(T.primary, dk ? 1.6 : 5, 3.2, 1.8)
-  orb.add(outer, core, halo(0.8, dk ? [[0, '#d6e4ff66'], [0.45, '#d6e4ff20'], [1, '#d6e4ff00']] : [[0, '#ffffffdd'], [0.45, '#ffffff44'], [1, '#ffffff00']]), light)
-  orb.userData.setColor = c => { const col = new THREE.Color(c); outer.material.color.copy(col); light.color.copy(col); core.material.uniforms.uC.value.copy(col).lerp(new THREE.Color('#ffffff'), 0.25) }
-  orb.userData.setColor(T.primary)
-  orb.userData.halo = dk ? 1.5 : 2.0
+// The orb (D61; a crystal, owner 2026-12-14): a small faceted stone lit from inside, turning slowly, with a halo,
+// a glow at its heart, and its light thrown on the deck below. setColor/tint changes its color; spin(t) turns it.
+function crystalOrb(T, dk) {
+  const orb = new THREE.Group()
+  const tex = stops => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, col]) => grad.addColorStop(o, col)); g.fillStyle = grad; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) }
+  const blending = dk ? THREE.AdditiveBlending : THREE.NormalBlending
+  const sprite = (size, stops) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(stops), depthWrite: false, transparent: true, blending })); s.scale.set(size, size, 1); return s }
+  const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19, 0), new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.92, emissiveIntensity: dk ? 1.1 : 0.7 }))
+  const HALO = dk ? 1.1 : 1.4, POOL = dk ? 0.55 : 0.45
+  const outer = sprite(HALO, [[0, '#ffffff50'], [0.3, '#ffffff20'], [1, '#ffffff00']])
+  const inner = sprite(0.5, [[0, '#ffffffcc'], [0.4, '#ffffff33'], [1, '#ffffff00']])
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: tex([[0, '#ffffffff'], [0.35, '#ffffff66'], [1, '#ffffff00']]), transparent: true, depthWrite: false, blending, opacity: POOL }))
+  pool.rotation.x = -Math.PI / 2; pool.position.y = -0.54; pool.userData.noFit = true
+  const light = new THREE.PointLight(T.primary, dk ? 2.2 : 6, 3.4, 1.6)
+  orb.add(outer, gem, inner, light, pool)
+  const white = new THREE.Color('#ffffff')
+  orb.userData.setColor = orb.userData.tint = c => { const col = new THREE.Color(c); gem.material.color.copy(col).lerp(white, 0.35); gem.material.emissive.copy(col); outer.material.color.copy(col); light.color.copy(col); pool.material.color.copy(col) }
+  orb.userData.spin = t => { gem.rotation.y = t * 0.6; gem.rotation.x = Math.sin(t * 0.4) * 0.4; const b = 1 + Math.sin(t * 2.1) * 0.06; outer.scale.setScalar(HALO * b); pool.material.opacity = POOL * b }
   orb.userData.isOrb = true
+  orb.userData.setColor(T.primary); orb.userData.spin(0)
   return orb
 }
+function makeOrb() { return crystalOrb(THEMES[theme], theme === 'dark') }
 const ease3 = t => 1 - (1 - t) ** 3
 const inOut = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 const clamp01 = t => Math.max(0, Math.min(1, t))
@@ -317,7 +315,7 @@ const PIECES = [
       const at = XS.findIndex(v => Math.abs(v - x) < 0.35)
       orb.userData.setColor(at >= 0 ? COLORS[at] : THEMES[theme].primary)
     }
-    return { group: g, rest: 0, hover }
+    return { group: g, rest: 0, hover, hoverMs: 5000 }
   } },
   { id: 'loop', mist: [-2.2, -0.3], name: 'The loop (Maintain)', aspect: 1.2, uses: 'Ongoing work: Maintain. The orb keeps going round, taking each activator’s color.', build() {
     const T = THEMES[theme], g = new THREE.Group()
@@ -528,7 +526,7 @@ function fit(card) {
   for (const t of piece.fitTimes) {
     card.anim?.(t); group.updateMatrixWorld(true)
     group.traverse(o => {
-      if (o.isMesh && o.visible) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y < cut) v.y = cut; pts.push(v.clone()) } }
+      if (o.isMesh && o.visible && !o.userData.noFit) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y < cut) v.y = cut; pts.push(v.clone()) } }
       if (o.isSprite) { const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), r = o.scale.x * 0.42; for (const d of [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]]) pts.push(c.clone().add(new THREE.Vector3(...d))) }
     })
   }
@@ -562,7 +560,7 @@ export function preparePiece(id, aspect) {
   const sun = new THREE.DirectionalLight(T.sun, T.sunI); sun.position.set(-1.5, 10, 4.5); scene.add(sun)
   const made = piece.build()
   scene.add(made.group)
-  const card = { piece, aspect, scene, group: made.group, anim: made.anim, rest: made.rest ?? 0, hover: made.hover, idle: made.idle, camera: new THREE.OrthographicCamera(), orbs: [] }
+  const card = { piece, aspect, scene, group: made.group, anim: made.anim, rest: made.rest ?? 0, hover: made.hover, hoverMs: made.hoverMs ?? 1400, idle: made.idle, camera: new THREE.OrthographicCamera(), orbs: [] }
   piece.fitTimes = made.anim ? Array.from({ length: 22 }, (_, i) => i * 0.5) : [0]
   fit(card)
   card.anim?.(card.rest)
@@ -578,6 +576,7 @@ export function drawPiece(card, target, t = 0, p = null) {
   card.anim?.(card.rest)
   if (p !== null && card.hover) card.hover(p)
   // A piece with its own idle motion (the loop's orb going round) runs it; otherwise an orb floats where it is.
+  card.group.traverse(o => o.userData && o.userData.spin && o.userData.spin(t))
   if (card.idle) card.idle(t)
   else for (const { o, y } of card.orbs) o.position.y = y + Math.sin(t * 1.7) * 0.06 + Math.sin(t * 0.9) * 0.03
   const r = getRenderer()

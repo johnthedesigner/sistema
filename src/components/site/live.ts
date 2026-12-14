@@ -19,7 +19,6 @@ interface Item {
   hoverAt?: number
 }
 
-const HOVER_MS = 1400
 const items = new Set<Item>()
 let pieces: Pieces | null = null
 let loading: Promise<Pieces | null> | null = null
@@ -60,16 +59,16 @@ function prepare(item: Item) {
 }
 
 function moving(item: Item, now: number) {
-  return item.visible && !!item.card && (item.card.orbs.length > 0 || (item.hoverAt !== undefined && now - item.hoverAt < HOVER_MS))
+  return item.visible && !!item.card && (item.card.orbs.length > 0 || (item.hoverAt !== undefined && now - item.hoverAt < item.card.hoverMs))
 }
 
 function loop(now: number) {
   let any = false
   for (const item of items) {
     if (!item.card || !item.visible) continue
-    const hovering = item.hoverAt !== undefined && now - item.hoverAt < HOVER_MS
+    const hovering = item.hoverAt !== undefined && now - item.hoverAt < item.card.hoverMs
     if (item.card.orbs.length === 0 && !hovering && item.hoverAt === undefined) continue
-    const p = hovering ? (now - item.hoverAt!) / HOVER_MS : null
+    const p = hovering ? (now - item.hoverAt!) / item.card.hoverMs : null
     pieces!.drawPiece(item.card, item.canvas, now / 1000, p)
     if (!hovering && item.hoverAt !== undefined) { item.hoverAt = undefined; pieces!.drawPiece(item.card, item.canvas, now / 1000) }
     if (moving(item, now)) any = true

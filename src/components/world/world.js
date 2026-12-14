@@ -165,6 +165,29 @@ export function createWorld(canvas, opts = {}) {
   }
 
   // ─── the walkway ─────────────────────────────────────────────────────────────
+  // The orb (D61; a crystal, owner 2026-12-14): a small faceted stone lit from inside, turning slowly, with a halo,
+  // a glow at its heart, and its light thrown on the deck below. setColor/tint changes its color; spin(t) turns it.
+  function crystalOrb(T, dk) {
+    const orb = new THREE.Group()
+    const tex = stops => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, col]) => grad.addColorStop(o, col)); g.fillStyle = grad; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) }
+    const blending = dk ? THREE.AdditiveBlending : THREE.NormalBlending
+    const sprite = (size, stops) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(stops), depthWrite: false, transparent: true, blending })); s.scale.set(size, size, 1); return s }
+    const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19, 0), new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.92, emissiveIntensity: dk ? 1.1 : 0.7 }))
+    const HALO = dk ? 1.1 : 1.4, POOL = dk ? 0.55 : 0.45
+    const outer = sprite(HALO, [[0, '#ffffff50'], [0.3, '#ffffff20'], [1, '#ffffff00']])
+    const inner = sprite(0.5, [[0, '#ffffffcc'], [0.4, '#ffffff33'], [1, '#ffffff00']])
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: tex([[0, '#ffffffff'], [0.35, '#ffffff66'], [1, '#ffffff00']]), transparent: true, depthWrite: false, blending, opacity: POOL }))
+    pool.rotation.x = -Math.PI / 2; pool.position.y = -0.54; pool.userData.noFit = true
+    const light = new THREE.PointLight(T.primary, dk ? 2.2 : 6, 3.4, 1.6)
+    orb.add(outer, gem, inner, light, pool)
+    const white = new THREE.Color('#ffffff')
+    orb.userData.setColor = orb.userData.tint = c => { const col = new THREE.Color(c); gem.material.color.copy(col).lerp(white, 0.35); gem.material.emissive.copy(col); outer.material.color.copy(col); light.color.copy(col); pool.material.color.copy(col) }
+    orb.userData.spin = t => { gem.rotation.y = t * 0.6; gem.rotation.x = Math.sin(t * 0.4) * 0.4; const b = 1 + Math.sin(t * 2.1) * 0.06; outer.scale.setScalar(HALO * b); pool.material.opacity = POOL * b }
+    orb.userData.isOrb = true
+    orb.userData.setColor(T.primary); orb.userData.spin(0)
+    return orb
+  }
+
   function build() {
     const T = THEMES[theme]
     // With the bloom (dark), the scene renders to a linear target and color is converted at the end,
@@ -502,28 +525,7 @@ export function createWorld(canvas, opts = {}) {
         tint(o.f, o.color, rise)
       }) }
 
-    // The orb: where you are (D61). A lit sphere with a bright center that lights the stone near it.
-    orb = new THREE.Group()
-    // Energy, not a ball: white at the center, a light blue toward the edge, and an edge that dissolves.
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), new THREE.ShaderMaterial({
-      uniforms: { uC: { value: new THREE.Color() }, uW: { value: new THREE.Color(theme === 'dark' ? '#d6e4ff' : '#ffffff') } },
-      transparent: true, depthWrite: false,
-      vertexShader: 'varying vec3 vN;\nvoid main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 uC, uW;\nvarying vec3 vN;\nvoid main(){ float f = max(vN.z, 0.0); gl_FragColor = vec4(mix(uC, uW, pow(f, 1.4)), smoothstep(0.0, 0.75, f));\n#include <colorspace_fragment>\n}',
-    }))
-    const halo = (size, stops) => {
-      const c = document.createElement('canvas'); c.width = c.height = 128
-      const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-      stops.forEach(([o, col]) => grad.addColorStop(o, col)); g.fillStyle = grad; g.fillRect(0, 0, 128, 128)
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true, blending: theme === 'dark' ? THREE.AdditiveBlending : THREE.NormalBlending }))
-      s.scale.set(size, size, 1); return s
-    }
-    const dk = theme === 'dark'
-    // The outer halo is white and tinted by the material, so the orb can take on each activator's color.
-    const outer = halo(dk ? 1.3 : 2.0, [[0, '#ffffff' + (dk ? '30' : '55')], [0.3, '#ffffff' + (dk ? '14' : '26')], [1, '#ffffff00']])
-    const light = new THREE.PointLight(T.primary, dk ? 1.6 : 5, 3.2, 1.8)
-    orb.add(outer, core, halo(0.8, dk ? [[0, '#d6e4ff55'], [0.45, '#d6e4ff18'], [1, '#d6e4ff00']] : [[0, '#ffffffdd'], [0.45, '#ffffff44'], [1, '#ffffff00']]), light)
-    orb.userData.tint = c => { outer.material.color.copy(c); light.color.copy(c); core.material.uniforms.uC.value.copy(c).lerp(new THREE.Color('#ffffff'), 0.25) }
+    orb = crystalOrb(T, theme === 'dark')
     orbColor.set(orbTarget()); orb.userData.tint(orbColor)
     scene.add(orb)
 
@@ -622,6 +624,7 @@ export function createWorld(canvas, opts = {}) {
     view.target.lerp(cameraGoal(), reduce ? 1 : 1 - Math.exp(-dt * 2.6 * SPEED))
     U.uFocus.value.copy(view.target) // the fog is centered on the view, not the orb
     orb.position.copy(orbBase)
+    orb.userData.spin(clock)
     if (!reduce) orb.position.y += Math.sin(clock * 1.7) * 0.07 + Math.sin(clock * 0.9) * 0.03
     placeCamera()
     composer ? composer.render() : renderer.render(scene, camera)

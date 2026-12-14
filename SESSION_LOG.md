@@ -22,3 +22,7 @@
 - Owner: Plan is now a path with three staircases off it, an activator on the path in line with each; on hover the orb visits each and takes its color. Maintain's cards all have real hover movements (Add: finials sink and re-emerge through their openings; Check: the ring scans; Change: the circle lifts and spins; Plan: the orb's walk). The Maintain hero's loop: the orb hops from activator to activator, pausing; each activator changes color as the orb arrives.
 - The orb reads as gradients (owner). `docs/v2/comparisons/world-studies/orb-study.html` compares four: today's; a lit sphere (bright rim, moving inner glow, breathing halo, its light on the deck); the same giving off motes that trail it; a crystal lit from inside. Waiting for the owner's pick; the gate's merge waits too.
 
+### 2026-12-14 — The crystal
+
+- Owner chose D from the orb study: the orb is now a small crystal lit from inside, turning, with a breathing halo and its light pooled on the deck, in the scene, the path kit, and every illustration (`crystalOrb`, the same code in all three). Hover flourishes take their own length (`hoverMs`); Plan's walk is 5 seconds (it looked fast-forwarded at 1.4). World spec section 6 updated.
+
