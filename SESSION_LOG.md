@@ -38,3 +38,7 @@
 
 - Final preview smoke test 24/0. The owner said go; `v8` merged to `main` (`2c091bd`). CI passed, Vercel deployed, production smoke test 24/0.
 
+### 2026-12-14 — About this site
+
+- Owner: credit the scenes as an homage to Monument Valley. `/about`: which parts are the game's (isometric grid, simple lighting, waypoint markers, low-poly look) and which were imagined for Sistema's story, the owner's case for why the game fits design systems, and what the site is made with (typefaces, three.js, Lucide, Next.js, Tailwind, Style Dictionary, culori), cross-linked. Footer link under Learn; sitemap; share card. Branch `about`, merged straight to `main` at the owner's request.
+

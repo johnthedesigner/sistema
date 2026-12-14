@@ -20,6 +20,10 @@ export interface PageMeta {
 
 /** The static pages' titles and descriptions, by path. */
 export const PAGES = {
+  '/about': {
+    title: 'About this site',
+    description: 'How this site is made: its scenes, an homage to Monument Valley by ustwo games, and the tools and typefaces it is built with.'
+  },
   '/agents': {
     title: 'For agents',
     description: 'How AI coding agents should use Sistema: where to start, how to resume, and how to call the tools.'

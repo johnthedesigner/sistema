@@ -42,6 +42,7 @@ function staticBadge(path: string): ShareCard['badge'] {
   if (path === '/workflows') return { label: 'Workflows', section: 'start', icon: SHARE_KIND_ICONS.workflow }
   if (path === '/start' || path === '/upgrade' || path === '/maintain') return { label: 'Workflow', section: 'start', icon: SHARE_KIND_ICONS.workflow }
   if (path === '/examples/relay') return { label: 'Example project', section: 'guides', icon: SHARE_KIND_ICONS.guide }
+  if (path === '/about') return { label: 'About', section: 'reference', icon: 'info' }
   if (path === '/privacy') return { label: 'Privacy', section: 'reference', icon: 'shield-check' }
   return { label: 'Get started', section: 'start', icon: 'compass' }
 }

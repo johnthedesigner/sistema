@@ -47,6 +47,7 @@ const FOOTER_NAV = [
       { label: 'Opinions', href: '/reference/opinions' },
       { label: 'Rules', href: '/reference/rules' },
       { label: 'For agents', href: '/agents' },
+      { label: 'About this site', href: '/about' },
     ],
   },
   {
