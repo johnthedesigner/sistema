@@ -1,6 +1,6 @@
 # v2 Phase 8 Task File: Start, Upgrade, Maintain
 
-**Status:** active (2026-12-11). The owner answered the review's questions: D55 (headline), D56 (names and URLs), D57 (SVG first), D58 (two tracks).
+**Status:** done (2026-12-14), merged to `main`. Started 2026-12-11. The owner answered the review's questions: D55 (headline), D56 (names and URLs), D57 (SVG first), D58 (two tracks).
 **Phase goal:** The site is organized around what the person wants to do (Start, Upgrade, Maintain, with the technical material in a Library), the hero leads with the MCP server, and one journey experience, a timeline built from the real play contracts beside a procedural model of the system, shows what each goal does, produces, checks, and asks the person to approve.
 **Plan references:** `docs/v2/v8-brief/handoff.md` (the owner's brief), amended by `docs/v2/v8-brief/review.md`; D42, D43 (the prompt box), D46 (tool pages), D50 (intent prompts), D54 (sample screens); `DESIGN.md`; `VOICE_AND_TONE.md`.
 **Branch:** `v8`, from `main` at `84c92e0`. Merges to `main` at the gate (`docs/META-PLAN.md`).
@@ -171,7 +171,7 @@ One page that introduces Relay plainly: what it is (an example project, a dispat
 
 ## Task V8.9: Gate
 
-**Status:** evidence ready 2026-12-14; waiting for the owner's go.
+**Status:** the owner's go, 2026-12-14; merged to `main`.
 
 Evidence:
 - 78 pages from the sitemap, plus the 404, at 1280 light, 1280 dark, and 390: 237 loads, every page 200 (the 404 404), no script errors, no failed requests, no sideways scrolling (three pages re-checked after the machine slept mid-run).
@@ -185,4 +185,4 @@ Evidence:
 - [x] Claims audit: every capability shown on the new pages traces to content
 - [x] Build, tests, lint passing; preview smoke test
 - [x] Retro, log archive, AGENTS.md patterns, next task file
-- [ ] Owner's go; merge to `main`; production smoke test
+- [x] Owner's go; merge to `main`; production smoke test

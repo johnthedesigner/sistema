@@ -2,10 +2,10 @@
 
 ## Current State
 
-**Phase:** V8 at its gate (`tasks/v2/phase-8.md`): V8.0 to V8.14 done; V8.9, the gate, in progress. V9 drafted (`tasks/v2/phase-9.md`), waiting for the owner's choices.
-**Branch:** `v8`, from `main` at `84c92e0`. `main` is production.
+**Phase:** V8 done and merged to `main` (2026-12-14). V9 drafted (`tasks/v2/phase-9.md`), waiting for the owner's choices.
+**Branch:** `main` (production). V9 will branch from it as `v9`.
 **Last completed task:** V8.14 (Maintain simplified) and the gate's write-ups: retro, log archive (`logs/v2-phase-8.md`), AGENTS.md patterns, the V9 draft.
-**Next task:** V8.9: the owner's go, then merge to `main` and the production smoke test. Preview smoke test passed (24/0).
+**Next task:** V9, once the owner picks its tasks.
 **Blockers:** none.
 **Notes:** Preview https://sistema-git-v7-jtd-604ef502.vercel.app (V8's will be the `v8` branch preview); production https://sistema.johnthedesigner.com. Vercel holds production builds until CI passes, so check CI after every push; CI runs only on `main` and `v2` pushes, so run lint and tests locally before merging a phase branch. Push only when a preview or production is needed; `tools/vercel-ignore.sh` skips builds for record-only pushes. `v1-baseline` tag marks `main` before v2. Commit messages start with the task ID, and a commit runs only after `npm run build:check` passes. `npm run illustrations` regenerates the illustration stills and the live module from the sheet. Codex's CLI is at `/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex`. Figma: still unknown whether its import reads descriptions, and which alias key spelling it uses. Sistema's Figma file: https://www.figma.com/design/dhau1CmDAwpfTnPc7iv3RZ/Untitled. Phases VF, 7, and 8 are archived in `logs/`.
 
@@ -33,4 +33,8 @@
 - Owner: the panel behind the phone slides is 75% opaque, not solid (90% first).
 
 - Owner: "See how it works" shows only once the orb is at rest at the start (the scene reports where the orb settles, `onSettle`), so scrolling back up doesn't bring it back before the orb does.
+
+### 2026-12-14 — V8 gate: go
+
+- Final preview smoke test 24/0. The owner said go; `v8` merged to `main`.
 
