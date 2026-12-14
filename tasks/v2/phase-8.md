@@ -137,18 +137,18 @@ One page that introduces Relay plainly: what it is (an example project, a dispat
 
 ## Task V8.10: Tools in the nav, and the Library menu
 
-**Status:** not started. Owner, 2026-12-14.
+**Status:** done 2026-12-14. Owner, 2026-12-14.
 
-- [ ] Tools is a top-level nav item (several tools are useful on their own)
-- [ ] Library menu: How Sistema works, Example project, and Connect first; then Plays, Guides, Reference
+- [x] Tools is a top-level nav item (several tools are useful on their own)
+- [x] Library menu: How Sistema works, Example project, and Connect first; then Plays, Guides, Reference
 
 ## Task V8.11: Illustrations, starting with the tools
 
-**Status:** not started. Owner, 2026-12-14. The tools page and each tool get an illustration in the world's style (`docs/v2/world-spec.md` section 12); new ones are drawn where the sheet has none.
+**Status:** done 2026-12-14 (ramp, balance, type slabs, sample screen, scanning ring, light and dark columns, twin column; `npm run illustrations`). Owner, 2026-12-14. The tools page and each tool get an illustration in the world's style (`docs/v2/world-spec.md` section 12); new ones are drawn where the sheet has none.
 
-- [ ] One illustration per tool, in the illustration sheet, light and dark
-- [ ] A script that exports the sheet's pieces as images for the site, so they stay in step with the scene
-- [ ] The tools page and tool pages use them
+- [x] One illustration per tool, in the illustration sheet, light and dark
+- [x] A script that exports the sheet's pieces as images for the site, so they stay in step with the scene
+- [x] The tools page and tool pages use them
 
 ## Task V8.12: Balanced page layouts
 

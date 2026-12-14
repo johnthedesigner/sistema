@@ -435,6 +435,14 @@ const PIECES = [
     return { group: g, anim, rest: REST }
   } },
   { group: 'Tools', intro: 'One for each tool. Palette and type scale use the color stairway and the type slabs above.' },
+  { id: 'ramp', mist: [-1.7, -0.15], name: 'Ramp (palette)', aspect: 1, uses: 'The palette generator: one seed color becomes a ramp of stops.', build() {
+    const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
+    // Columns from dark to light, each a step shorter: a ramp, read as a stair down the ledge.
+    const STOPS = [RAMP[1], RAMP[3], RAMP[5], RAMP[7], RAMP[8], RAMP[9], RAMP[10], RAMP[11]], w = 1.76 / STOPS.length
+    const cols = STOPS.map((c, i) => { const h = 1.25 - i * 0.12, m = box(w, h, 0.62, T.stone, -0.88 + w / 2 + i * w, h / 2, 0); m.userData.h = h; g.add(m); return { m, c } })
+    const anim = t => { const k = MECH(t); cols.forEach(({ m, c }, i) => { const e = stagger(k, i, cols.length, 0.6); m.scale.y = Math.max(0.001, 0.15 + 0.85 * e); m.position.y = (m.userData.h * m.scale.y) / 2; tintK(m, c, e) }) }
+    return { group: g, anim, rest: REST }
+  } },
   { id: 'balance', mist: [-1.7, -0.15], name: 'Balance (contrast)', aspect: 1, uses: 'The contrast checker: two colors weighed against each other.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     g.add(box(0.5, 0.08, 0.5, T.stone, 0, 0.04, 0), box(0.08, 1.15, 0.08, T.stone, 0, 0.6, 0))

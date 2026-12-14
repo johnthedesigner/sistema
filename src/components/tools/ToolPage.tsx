@@ -9,6 +9,7 @@ import { catalog, playHref } from '@/lib/content/site'
 import type { ToolName } from '@/lib/content/schema'
 import { AgentNote } from '@/components/site/ui'
 import { IconBadge, KindLabel, TOOL_ICONS } from '@/components/site/icons'
+import { Illustration, TOOL_ILLUSTRATION } from '@/components/site/Illustration'
 
 const container = 'max-w-[1180px] mx-auto px-5 md:px-10'
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
@@ -48,13 +49,13 @@ export function ToolPage({
         </nav>
         <AgentNote raw="/raw/agents" />
 
-        <header className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14 items-start">
+        {/* The title, lead, and how Sistema uses it on the left; the tool's illustration on the right. */}
+        <header className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14 items-center">
           <div>
             <p className="text-label text-on-surface-muted m-0 mb-3"><KindLabel kind="tool" label="Tool" /></p>
             <h1 className="text-heading-xl md:text-title font-heading text-on-surface m-0">{title}</h1>
             <p className="text-body-lg text-on-surface-muted mt-4 mb-0 max-w-[62ch]">{lead}</p>
-          </div>
-          <section aria-labelledby="how" className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
+          <section aria-labelledby="how" className="rounded-radius-xl bg-surface-raised p-5 md:p-6 mt-8">
             <div className="flex items-center gap-3">
               <IconBadge icon={TOOL_ICONS[tool]} size="sm" />
               <h2 id="how" className="text-label text-on-surface m-0">How Sistema uses it</h2>
@@ -69,6 +70,8 @@ export function ToolPage({
               </div>
             )}
           </section>
+          </div>
+          <Illustration id={TOOL_ILLUSTRATION[tool]} priority className="max-w-[420px] w-full mx-auto max-md:max-w-[280px] max-md:row-start-1" />
         </header>
       </div>
 
