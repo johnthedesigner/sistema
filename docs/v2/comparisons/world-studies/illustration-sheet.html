@@ -370,7 +370,7 @@ const PIECES = [
   } },
 
   { group: 'Mechanisms', intro: 'Each piece of work on a ledge. Animated, it plays in from stone and back; static, it shows the finished piece.' },
-  { id: 'armillary', name: 'Armillary (assess)', aspect: 1, uses: 'Looking at what exists: Audit, the assess play.', build() {
+  { id: 'armillary', mist: [-1.7, -0.15], name: 'Armillary (assess)', aspect: 1, uses: 'Looking at what exists: Audit, the assess play.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge(), box(0.3, 0.42, 0.3, T.stone, 0, 0.21, 0), box(0.5, 0.08, 0.5, T.stone, 0, 0.04, 0))
     const arm = new THREE.Group(); arm.position.y = 0.92; g.add(arm)
     const parts = [0.42, 0.36, 0.3].map(r => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.032, 12, 64), mat(T.stone)); arm.add(m); return m })
@@ -383,19 +383,19 @@ const PIECES = [
     }
     return { group: g, anim, rest: REST }
   } },
-  { id: 'stele', name: 'Stele (DESIGN.md)', aspect: 1, uses: 'Documents: the DESIGN.md and DECISIONS.md file pages.', build() {
+  { id: 'stele', mist: [-1.7, -0.15], name: 'Stele (DESIGN.md)', aspect: 1, uses: 'Documents: the DESIGN.md and DECISIONS.md file pages.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     const slabs = DONE.page.map((c, i) => { const m = box(0.62 - i * 0.04, 0.22, 0.62 - i * 0.04, T.stone, 0, 0.11 + i * 0.24, 0); m.userData.y = m.position.y; g.add(m); return m })
     const anim = t => { const k = MECH(t); slabs.forEach((m, i) => { const e = stagger(k, i, slabs.length, 0.7); m.visible = e > 0; m.position.y = m.userData.y + 1.6 * (1 - e); tintK(m, DONE.page[i], Math.min(1, e * 1.4)) }) }
     return { group: g, anim, rest: REST }
   } },
-  { id: 'type', name: 'Type slabs', aspect: 1, uses: 'Type: the type scale tool, the typography guide.', build() {
+  { id: 'type', mist: [-1.7, -0.15], name: 'Type slabs', aspect: 1, uses: 'Type: the type scale tool, the typography guide.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     const slabs = DONE.teal.map((c, i) => { const h = 0.22 * 1.25 ** (i * 1.7); const m = box(0.3, h, 0.6, T.stone, -0.8 + i * 0.4, h / 2, 0); m.userData.h = h; g.add(m); return m })
     const anim = t => { const k = MECH(t); slabs.forEach((m, i) => { const e = stagger(k, i, slabs.length); m.scale.y = Math.max(e, 0.001); m.position.y = (m.userData.h * e) / 2; tintK(m, DONE.teal[i], e) }) }
     return { group: g, anim, rest: REST }
   } },
-  { id: 'shape', name: 'Shape blocks', aspect: 1, uses: 'Shape and elevation: the shape guide, the depth guide.', build() {
+  { id: 'shape', mist: [-1.7, -0.15], name: 'Shape blocks', aspect: 1, uses: 'Shape and elevation: the shape guide, the depth guide.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     const blocks = [0, 0.06, 0.12, 0.19].map((r, i) => {
       const s = new THREE.Shape(), w = 0.19
@@ -406,7 +406,7 @@ const PIECES = [
     const anim = t => { const k = MECH(t); blocks.forEach((m, i) => { const e = stagger(k, i, blocks.length); m.rotation.y = (Math.PI / 2) * e; tintK(m, DONE.clay[i], e) }) }
     return { group: g, anim, rest: REST }
   } },
-  { id: 'spacing', name: 'Spacing frame', aspect: 1, uses: 'Spacing and layout: the spacing guide.', build() {
+  { id: 'spacing', mist: [-1.7, -0.15], name: 'Spacing frame', aspect: 1, uses: 'Spacing and layout: the spacing guide.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     // Two tracks joined at the top; the bars start stacked at the bottom and slide up to the spacing scale.
     const H = 1.9, half = 0.42
@@ -418,7 +418,7 @@ const PIECES = [
     const anim = t => { const k = MECH(t); bars.forEach((m, i) => { const e = stagger(k, bars.length - 1 - i, bars.length, 0.5); m.position.y = m.userData.y0 + (m.userData.y1 - m.userData.y0) * e; tintK(m, DONE.sage[i], e) }) }
     return { group: g, anim, rest: REST }
   } },
-  { id: 'tokens', name: 'Token column', aspect: 1, uses: 'Tokens: the token build, the validator, the Figma export.', build() {
+  { id: 'tokens', mist: [-1.7, -0.15], name: 'Token column', aspect: 1, uses: 'Tokens: the token build, the validator, the Figma export.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     const COL = [DONE.page[3], RAMP[7], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
     const bands = COL.map((c, i) => { const m = box(0.56, 0.23, 0.56, T.stone, 0, 0.115 + i * 0.25, 0); g.add(m); return m })
@@ -426,12 +426,84 @@ const PIECES = [
     const anim = t => { const k = MECH(t); bands.forEach((m, i) => tintK(m, COL[i], stagger(k, i, bands.length, 0.6))) }
     return { group: g, anim, rest: REST }
   } },
-  { id: 'bell', name: 'Bell (voice and tone)', aspect: 1, uses: 'Words: the content and voice guides.', build() {
+  { id: 'bell', mist: [-1.7, -0.15], name: 'Bell (voice and tone)', aspect: 1, uses: 'Words: the content and voice guides.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     g.add(box(0.08, 0.9, 0.08, T.stone, -0.3, 0.45, 0), box(0.08, 0.9, 0.08, T.stone, 0.3, 0.45, 0), box(0.7, 0.08, 0.1, T.stone, 0, 0.92, 0))
     const pivot = new THREE.Group(); pivot.position.y = 0.88; g.add(pivot)
     const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.19, 0.3, 24, 1, true), mat(T.stone, { side: THREE.DoubleSide })); bell.position.y = -0.2; pivot.add(bell)
     const anim = t => { const k = MECH(t); tintK(bell, DONE.bell, ease3(k)); pivot.rotation.x = Math.sin(k * Math.PI * 4) * (1 - k) * 0.5 }
+    return { group: g, anim, rest: REST }
+  } },
+  { group: 'Tools', intro: 'One for each tool. Palette and type scale use the color stairway and the type slabs above.' },
+  { id: 'balance', mist: [-1.7, -0.15], name: 'Balance (contrast)', aspect: 1, uses: 'The contrast checker: two colors weighed against each other.', build() {
+    const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
+    g.add(box(0.5, 0.08, 0.5, T.stone, 0, 0.04, 0), box(0.08, 1.15, 0.08, T.stone, 0, 0.6, 0))
+    const beam = new THREE.Group(); beam.position.y = 1.2; g.add(beam)
+    beam.add(box(1.5, 0.06, 0.08, T.stone, 0, 0, 0))
+    const pan = (x, color) => {
+      const hang = new THREE.Group(); hang.position.x = x; beam.add(hang)
+      hang.add(box(0.015, 0.42, 0.015, T.stone, 0, -0.21, 0), disc(0.26, 0.04, T.stone, 0, -0.44, 0))
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.26), mat(T.stone)); cube.position.y = -0.29; hang.add(cube)
+      return { hang, cube, color }
+    }
+    const pans = [pan(-0.68, '#2a2833'), pan(0.68, '#f4f3f7')]
+    // The beam settles level: the pair is measured. The pans hang straight down as it tips.
+    const anim = t => {
+      const k = MECH(t), tilt = (1 - ease3(k)) * 0.32 * Math.cos(k * 9)
+      beam.rotation.z = tilt; pans.forEach(p => { p.hang.rotation.z = -tilt; tintK(p.cube, p.color, clamp01(k * 2.5)) })
+    }
+    return { group: g, anim, rest: REST }
+  } },
+  { id: 'screen', mist: [-1.7, -0.15], name: 'Sample screen (specimen)', aspect: 1, uses: 'The specimen tool: a sample screen drawn from a few choices.', build() {
+    const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
+    // An upright frame facing the viewer's right, with the parts of a screen set into it.
+    const frame = new THREE.Group(); frame.rotation.y = 0; g.add(frame)
+    frame.add(box(0.08, 0.06, 0.5, T.stone, -0.55, 0.03, 0), box(0.08, 0.06, 0.5, T.stone, 0.55, 0.03, 0))
+    frame.add(box(1.5, 1.05, 0.08, T.stone, 0, 0.6, 0))
+    const z = 0.05
+    const parts = [
+      [1.36, 0.12, -0, 0.98, RAMP[7]],          // header bar
+      [0.5, 0.06, -0.38, 0.78, '#3C4148'],      // title
+      [0.9, 0.035, -0.18, 0.66, '#9c9aa5'],     // a line of text
+      [0.7, 0.035, -0.28, 0.58, '#9c9aa5'],
+      [0.36, 0.11, -0.42, 0.42, RAMP[7]],       // a button
+      [0.52, 0.42, 0.38, 0.5, '#e9e8ec'],       // a card
+      [0.3, 0.05, 0.38, 0.6, DONE.sage[2]],     // a status chip
+    ].map(([w, h, x, y, c]) => { const m = box(w, h, 0.03, T.stone, x, y, z); frame.add(m); return { m, c } })
+    const anim = t => { const k = MECH(t); parts.forEach(({ m, c }, i) => { const e = stagger(k, i, parts.length, 0.6); tintK(m, c, e); m.position.z = z + 0.06 * (1 - e) }) }
+    return { group: g, anim, rest: REST }
+  } },
+  { id: 'scan', mist: [-1.7, -0.15], name: 'Scanning ring (token validator)', aspect: 1, uses: 'The token validator: every token checked before it’s compiled.', build() {
+    const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
+    const COL = [DONE.page[3], RAMP[7], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
+    const bands = COL.map((c, i) => tint(box(0.56, 0.23, 0.56, T.stone, 0, 0.115 + i * 0.25, 0), c))
+    g.add(...bands, box(0.66, 0.1, 0.66, T.stone, 0, 1.3, 0))
+    const ring = tint(new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.035, 12, 64).rotateX(Math.PI / 2), mat(T.stone)), DONE.build); g.add(ring)
+    // The ring passes down the column and back up.
+    const anim = t => { const k = keys(t, 6, [[0, 0], [2.4, 1], [3.4, 1], [5.4, 0], [6, 0]]); ring.position.y = 1.15 - 1.05 * k }
+    return { group: g, anim, rest: 1.2 }
+  } },
+  { id: 'daynight', mist: [-1.7, -0.15], name: 'Light and dark (dark mode)', aspect: 1, uses: 'The dark mode tool: the same roles, mapped to a dark theme.', build() {
+    const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
+    // Two columns, one light and one dark, carrying the same roles: the dark one's bands sit at lighter stops.
+    const LIGHT = [RAMP[7], RAMP[9], DONE.teal[3]], DARK = [RAMP[9], RAMP[10], DONE.teal[1]]
+    const col = (x, stone, colors) => {
+      g.add(box(0.5, 0.1, 0.5, T.stone, x, 0.05, 0), box(0.42, 1.05, 0.42, stone, x, 0.62, 0))
+      return colors.map((c, i) => { const m = box(0.46, 0.12, 0.46, T.stone, x, 0.3 + i * 0.3, 0); g.add(m); return { m, c } })
+    }
+    const a = col(-0.42, '#ffffff', LIGHT), b = col(0.42, '#2a2d33', DARK)
+    const anim = t => { const k = MECH(t); [...a, ...b].forEach(({ m, c }, i) => tintK(m, c, stagger(k, i, 6, 0.6))) }
+    return { group: g, anim, rest: REST }
+  } },
+  { id: 'twin', mist: [-1.7, -0.15], name: 'Twin column (Figma export)', aspect: 1.2, uses: 'The Figma export: the same tokens as Figma variables.', build() {
+    const T = THEMES[theme], g = new THREE.Group()
+    g.add(profile(spanShape(3, 0), 'x', T.stone, 0, 0))
+    const COL = [DONE.page[3], RAMP[7], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
+    const column = (cx, sc) => COL.map((c, i) => { const m = box(0.56 * sc, 0.23 * sc, 0.56 * sc, T.stone, cx, (0.115 + i * 0.25) * sc, 0); g.add(m); return { m, c } })
+    const main = column(-0.7, 1); main.forEach(({ m, c }) => tint(m, c)); g.add(box(0.66, 0.1, 0.66, T.stone, -0.7, 1.3, 0))
+    const twin = column(0.75, 0.72); g.add(box(0.5, 0.08, 0.5, T.stone, 0.75, 0.94, 0))
+    // The twin's bands spin into the same colors.
+    const anim = t => { const k = MECH(t); twin.forEach(({ m, c }, i) => { const e = stagger(k, i, twin.length, 0.6); m.rotation.y = e * Math.PI * 2; tintK(m, c, e) }) }
     return { group: g, anim, rest: REST }
   } },
 ]
@@ -442,7 +514,7 @@ renderer.setClearColor(0x000000, 0)
 const cards = []
 /** An orthographic view along the path kit's direction, fitted to what shows above the mist. */
 function fit(card) {
-  const { group, camera, piece } = card, cut = MIST[0] + (MIST[1] - MIST[0]) * 0.45
+  const { group, camera, piece } = card, mist = piece.mist ?? MIST, cut = mist[0] + (mist[1] - mist[0]) * 0.45
   const pts = [], v = new THREE.Vector3()
   for (const t of piece.fitTimes) {
     card.anim?.(t); group.updateMatrixWorld(true)
@@ -477,6 +549,8 @@ function setup(card) {
 }
 function size(card) { const r = devicePixelRatio || 1, w = card.canvas.clientWidth; card.canvas.width = Math.round(w * r); card.canvas.height = Math.round((w / card.aspect) * r) }
 function draw(card, t, target = card.canvas) {
+  // A piece can have its own mist band: small objects fade just below their ledge instead of showing a tall pier.
+  const mist = card.piece.mist ?? MIST; U.uMistLo.value = mist[0]; U.uMistHi.value = mist[1]
   card.anim?.(t)
   renderer.setSize(target.width, target.height, false)
   renderer.render(card.scene, card.camera)
@@ -526,6 +600,14 @@ if (q.get('theme')) theme = q.get('theme')
 if (q.get('t')) { clock = +q.get('t'); reduce = true; rm.checked = true } // for screenshots: every piece at one moment
 applyTheme()
 requestAnimationFrame(frame)
+// For the site's images (tools/export-illustrations.mjs): one piece's finished moment, at a width, as a transparent PNG.
+window.__export = (id, width) => {
+  const card = cards.find(c => c.piece.id === id)
+  if (!card) return null
+  const c = document.createElement('canvas'); c.width = width; c.height = Math.round(width / card.aspect)
+  draw(card, card.rest, c)
+  return c.toDataURL('image/png')
+}
 window.__ready = true
 </script>
 </body>

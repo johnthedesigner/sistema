@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.7 approved; new tasks; Tools in the nav; the arrival arcade
+
+- Owner approved the world spec (D64) and added to the phase: Tools as a top-level nav item and the Library menu reordered (V8.10, done); illustrations for the tools (V8.11, in progress: five new pieces in the sheet, balance, sample screen, scanning ring, light and dark columns, twin column, plus short mist bands so ledge pieces read at small sizes, and an export hook); balanced page layouts (V8.12); the plays page's workflows (V8.13); the Maintain page simplified (V8.14). The arrival stair is now an arcade, arches stepping down with it (owner; scene, path kit, spec).
+
 ### 2026-12-14 — V8.8b, the Relay example page
 
 - `/examples/relay`: Relay introduced once, plainly (a made-up dispatch board; one illustration, not a recommendation), then what its screens must do, the direction (answers and the approved composition, rendered fresh from the local specimen tool with DESIGN.md's recorded settings), the foundations (ramps, type roles), the components (showcase light and dark, Storybook), the pages (board light and dark, job), the files with a GitHub link, and a close to Start. Screenshots in `public/images/relay/` (about 1.8 MB): review-page sections captured from `examples/relay/sistema-review/` without the internal notes; the page screenshots cropped above the development badge. In the Library menu and footer; share card; sitemap. Home: "See a finished system" with a stack after the walk-through. The six guides' worked examples now open by linking it. Closes the backlog item "Worked example reads as jargon" for the introduction.

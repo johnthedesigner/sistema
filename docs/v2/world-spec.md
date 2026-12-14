@@ -50,12 +50,12 @@ Stone is the scene's ground. It's never colored, except where a mechanism colors
 | **Span** | A straight run of n cells, one profile. Arches are 1 unit wide with a half-circle crown springing 1.2 units below the deck. Odd n ends on full piers (the last arch one unit in from each end). Even n ends on half piers (the end falls at the middle of a leg). |
 | **Ledge** | A span beside the walkway, at deck level, for a mechanism to stand on. |
 | **Spur** | A short span off the open side of the walkway (toward the viewer), a quarter unit below the deck. Optional steps sit on spurs. |
-| **Stair cell** | One cell with two treads, each dropping a quarter of the stair's per-cell drop. Solid to `BASE`. |
+| **Stair cell** | One cell with two treads, each dropping half of the stair's per-cell drop. Solid to `BASE`, or, in an arcade, carried on an arch between solid neighbors. |
 | **Gate** | A wall 3 units wide and 1 deep across the walkway. A doorway 1 unit wide, shaped like the arches. Straight sides to 2.15 units above the deck, then a half-circle top as wide as the wall. Two stair cells after it take the walkway down `DROP`. |
 | **Platform** | The end of the run: 3 by 3 cells, an arch through each face, corner piers, and a round dais in two levels (radius 0.7, then 0.45). |
 | **Column** | 1 by 1, solid to `BASE`. Used for Patterns, around the platform, at least one unit clear of it and of the walkway, on three levels by position: behind the platform 0.5 below its deck, to the sides 1, in front 2.5 (so the arches stay in view). |
 
-**Arrival:** the run arrives down a 14-cell stair from out of the fog, onto a 3 by 3 plaza.
+**Arrival:** the run arrives down a 14-cell stair from out of the fog, onto a 3 by 3 plaza. The stair is an arcade: every other cell is carried on an arch one unit wide, springing 1.2 below its lower tread, between solid cells, so the arches step down with it (owner, 2026-12-14).
 
 ## 4. Marks (what floats or lights)
 

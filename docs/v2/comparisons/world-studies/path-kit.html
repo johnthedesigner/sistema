@@ -207,10 +207,13 @@ function spanShape(n, top) {
   s.lineTo(half, BASE); s.lineTo(half, top); s.lineTo(-half, top); s.lineTo(-half, BASE)
   return s
 }
-/** A stair cell: two treads stepping down along the run, solid to the ground. */
-function stairCell(x, z, top, step, axis, color) {
-  const s = new THREE.Shape()
-  s.moveTo(-0.5, BASE); s.lineTo(0.5, BASE); s.lineTo(0.5, top - 2 * step); s.lineTo(0, top - 2 * step); s.lineTo(0, top - step); s.lineTo(-0.5, top - step); s.lineTo(-0.5, BASE)
+/** A stair cell: two treads stepping down along the run, solid to the ground, or (`arch`) carried on an arch
+ * one unit wide whose crown springs 1.2 below its lower tread, between solid neighbors, so a long stair is an arcade. */
+function stairCell(x, z, top, step, axis, color, arch = false) {
+  const s = new THREE.Shape(), low = top - 2 * step, spring = low - 1.2
+  if (arch) { s.moveTo(-0.5, spring); s.absarc(0, spring, 0.5, Math.PI, 0, true); s.lineTo(0.5, low) }
+  else { s.moveTo(-0.5, BASE); s.lineTo(0.5, BASE); s.lineTo(0.5, low) }
+  s.lineTo(0, low); s.lineTo(0, top - step); s.lineTo(-0.5, top - step); s.lineTo(-0.5, arch ? spring : BASE)
   return profile(s, axis, color, x, z)
 }
 /** A gate: a wall 3 units wide and 1 deep, with a doorway shaped like the arches below. */
@@ -279,11 +282,11 @@ function build() {
   function walk(n, item) { span(item, 1, n, 0, cur.y); for (let i = 0; i < n; i++) { const p = at(1); cur.x = p.x; cur.z = p.z; wp(cur.x, cur.y, cur.z) } }
   /** Decks beside the walkway, so an item's structure stands on something. */
   function ledges(item, from, to, side = 1) { span(item, from, to, side, cur.y) }
-  function stairs(n, drop, item) {
+  function stairs(n, drop, item, arcade = false) {
     const step = drop / (n * 2)
     for (let k = 1; k <= n; k++) {
       const p = at(k), top = cur.y - step * 2 * (k - 1)
-      own(item, stairCell(p.x, p.z, top, step, axis(), T.stone))
+      own(item, stairCell(p.x, p.z, top, step, axis(), T.stone, arcade && k % 2 === 0))
       const a = at(k - 0.25), b = at(k + 0.25)
       wp(a.x, top - step, a.z); wp(b.x, top - 2 * step, b.z)
     }
@@ -329,7 +332,7 @@ function build() {
   // armillary (rings for measuring) turns its rings into place and takes on blue.
   const assess = add({ id: 'assess', title: 'Assess the project', sub: 'sistema.json, DECISIONS.md, AGENTS.md' })
   cur = { x: -16, z: 0, y: 7 }; d = 0
-  stairs(14, 7, assess)
+  stairs(14, 7, assess, true) // the arrival: an arcade, every other cell on an arch
   assess.start = assess.wp // the top of the stair, outside the view and deep in the fog
   own(assess, profile(spanShape(3, 0), 'x', T.stone, 0, 0, 3))
   wp(0, 0, 0); assess.arrive = waypoints.length - 1

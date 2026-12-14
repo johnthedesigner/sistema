@@ -108,12 +108,12 @@ The chosen grammar, live, beside the V8.4 timeline, on a `noindex` route outside
 
 ## Task V8.7: Visual system specification
 
-**Status:** drafted 2026-12-14 (`docs/v2/world-spec.md`), waiting for the owner's approval. Upgrade and Maintain scenes are listed as open there.
+**Status:** approved 2026-12-14 (D64). `docs/v2/world-spec.md`; Upgrade and Maintain scenes are listed as open there.
 
 `docs/v2/world-spec.md`: grid and coordinates, camera, primitives and their meanings, assembly rules, token mapping, states and transitions, composition at each width, reduced motion and fallback, and how a scene is generated from the journey model.
 
-- [ ] Complete enough that a new primitive or play needs no new design decisions
-- [ ] Owner's approval, recorded as a decision
+- [x] Complete enough that a new primitive or play needs no new design decisions
+- [x] Owner's approval, recorded as a decision
 
 ## Task V8.8: The world in production
 
@@ -134,6 +134,40 @@ One page that introduces Relay plainly: what it is (an example project, a dispat
 - [x] The page, its place in the nav or the Library, and links from the guides' worked examples
 - [x] The home page's link added
 - [x] Checked at desktop and phone width, light and dark
+
+## Task V8.10: Tools in the nav, and the Library menu
+
+**Status:** not started. Owner, 2026-12-14.
+
+- [ ] Tools is a top-level nav item (several tools are useful on their own)
+- [ ] Library menu: How Sistema works, Example project, and Connect first; then Plays, Guides, Reference
+
+## Task V8.11: Illustrations, starting with the tools
+
+**Status:** not started. Owner, 2026-12-14. The tools page and each tool get an illustration in the world's style (`docs/v2/world-spec.md` section 12); new ones are drawn where the sheet has none.
+
+- [ ] One illustration per tool, in the illustration sheet, light and dark
+- [ ] A script that exports the sheet's pieces as images for the site, so they stay in step with the scene
+- [ ] The tools page and tool pages use them
+
+## Task V8.12: Balanced page layouts
+
+**Status:** not started. Owner, 2026-12-14. Many pages keep their content in a narrow column on the left, which looks unfinished. A layout system, shown on Start first, then applied across the site:
+- heroes balanced like the home page's, with an illustration on the right;
+- a long single section (Start's "What happens") with its title sticky on the left;
+- other sections in two columns like How Sistema works: text on the left, something to look at on the right (an illustration, a screenshot, a list of outputs).
+
+- [ ] Start as the reference, the owner's review
+- [ ] Applied to the other entry pages, then the rest of the site, page by page
+- [ ] DESIGN.md records the patterns
+
+## Task V8.13: The plays page's workflows
+
+**Status:** not started. Owner, 2026-12-14. More than three workflows can exist; the main three (Start, Upgrade, Maintain) are elevated, the rest listed after.
+
+## Task V8.14: The Maintain page, simplified
+
+**Status:** not started. Owner, 2026-12-14. The routes grid is long and repetitive (most routes are one play; the multi-play ones repeat the token build and Figma). Group them by what you want to do, as a grid with simple illustrations, without numbered lists.
 
 ## Task V8.9: Gate
 

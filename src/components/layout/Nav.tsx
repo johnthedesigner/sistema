@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * Site navigation (D56): the three goals, Start, Upgrade, and Maintain, then a Library
- * menu (Plays, Guides, Reference, Tools, and How Sistema works and Connect), with search
- * and GitHub on the right. The current section is on a gray fill.
+ * Site navigation (D56): the three goals, Start, Upgrade, and Maintain, then Tools, then a
+ * Library menu (How Sistema works, the example project, and Connect; then Plays, Guides, and
+ * Reference), with search and GitHub on the right. The current section is on a gray fill.
  */
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -15,12 +15,12 @@ const GOALS = [
   { label: 'Start', href: '/start' },
   { label: 'Upgrade', href: '/upgrade' },
   { label: 'Maintain', href: '/maintain' },
+  { label: 'Tools', href: '/tools' },
 ]
 const LIBRARY = [
   { label: 'Plays', href: '/plays', desc: 'Every step Sistema can run, and the workflows that put them in order.' },
   { label: 'Guides', href: '/guides', desc: 'How each foundation works, with the sources behind it.' },
   { label: 'Reference', href: '/reference', desc: 'Opinions, rules, and the files Sistema writes.' },
-  { label: 'Tools', href: '/tools', desc: 'Palette, contrast, type scale, specimen, and more.' },
 ]
 const ABOUT = [
   { label: 'How Sistema works', href: '/how-it-works', desc: 'Stages, approvals, and what lands in your repo.' },
@@ -93,9 +93,9 @@ export function Nav() {
               </button>
               {menuOpen && (
                 <div id="library-menu" className="absolute left-0 top-[calc(100%+8px)] w-[340px] rounded-radius-xl bg-surface-overlay shadow-overlay p-2">
-                  {LIBRARY.map(l => <MenuLink key={l.href} {...l} />)}
-                  <div className="h-px bg-border my-2 mx-3" />
                   {ABOUT.map(l => <MenuLink key={l.href} {...l} />)}
+                  <div className="h-px bg-border my-2 mx-3" />
+                  {LIBRARY.map(l => <MenuLink key={l.href} {...l} />)}
                 </div>
               )}
             </div>
@@ -125,7 +125,7 @@ export function Nav() {
             ))}
             <div className="h-px bg-border my-2" />
             <p className="text-caption text-on-surface-faint m-0 mt-2 mb-1">Library</p>
-            {[...LIBRARY, ...ABOUT].map(l => (
+            {[...ABOUT, ...LIBRARY].map(l => (
               <Link key={l.href} href={l.href} className={`flex items-center min-h-11 text-body no-underline ${isActive(pathname, l.href) ? 'text-link' : 'text-on-surface'} ${focusRing}`}>{l.label}</Link>
             ))}
           </nav>

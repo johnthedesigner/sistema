@@ -186,3 +186,9 @@ Still open: which spelling of the alias keys Figma reads (both are written), and
 |---|---|---|
 | D62 | The headline | "Build a design system. Make it better. Keep it healthy." One sentence per line, in the order of the three goals. It settles D55: it states the practice idea positively. Headings take no periods in `VOICE_AND_TONE.md`; this one keeps them, because the three sentences are the point. Owner, 2026-12-14. |
 | D63 | The hero's starter is today's prompt box, MCP first | The prompt box stays as it is (three choices, Maintain's routes, the editable text, Copy). The MCP request becomes the default, and the segmented switch to a paste-in prompt moves under the box, smaller (first drawn as a link; the owner kept the segmented control). The copy event records the mode before the default changes. Owner, 2026-12-14. |
+
+## 2026-12-14 — V8.7 world spec
+
+| # | Decision | Detail |
+|---|---|---|
+| D64 | The world's visual system | `docs/v2/world-spec.md` is approved as the rules for the scene and its illustrations: grid, camera, parts, color, the orb, mechanisms, motion, composition, and how to add a step. Open there: Upgrade and Maintain scenes, Monument Valley, which illustrations. Owner, 2026-12-14. |
