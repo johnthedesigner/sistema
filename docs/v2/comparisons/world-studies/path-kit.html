@@ -271,9 +271,16 @@ function crystalOrb(T, dk) {
   const outer = sprite(HALO, [[0, '#ffffff50'], [0.3, '#ffffff20'], [1, '#ffffff00']])
   const inner = sprite(0.5, [[0, '#ffffffcc'], [0.4, '#ffffff33'], [1, '#ffffff00']])
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: tex([[0, '#ffffffff'], [0.35, '#ffffff66'], [1, '#ffffff00']]), transparent: true, depthWrite: false, blending, opacity: POOL }))
-  // The pool sits a little above the deck: the crystal bobs about 0.1 either way, and a pool that rode
-  // lower would sink below the deck on the downswing and blink out.
-  pool.rotation.x = -Math.PI / 2; pool.position.y = -0.42; pool.userData.noFit = true
+  // The pool is light landing on the surface: it lies on whatever is directly under the crystal (the deck, a
+  // stair tread, an activator), found each frame, so it follows the crystal along the path but never bobs with it.
+  pool.rotation.x = -Math.PI / 2; pool.position.y = -0.54; pool.userData.noFit = true; pool.frustumCulled = false
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3()
+  const ofOrb = o => { for (let p = o; p; p = p.parent) if (p === orb) return true; return false }
+  pool.onBeforeRender = (r, sc, cam) => {
+    from.setFromMatrixPosition(orb.matrixWorld); ray.set(from, down); ray.far = 2; ray.camera = cam
+    const hit = ray.intersectObjects(sc.children, true).find(h => h.object.isMesh && h.object.material.depthWrite && !ofOrb(h.object))
+    pool.matrixWorld.setPosition(from.x, (hit ? hit.point.y : from.y - 0.55) + 0.005, from.z)
+  }
   const light = new THREE.PointLight(T.primary, dk ? 2.2 : 6, 3.4, 1.6)
   orb.add(outer, gem, inner, light, pool)
   // The glows are flat and face the camera; drawn at the crystal's centre, the deck below cuts into them, and
