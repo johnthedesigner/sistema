@@ -20,7 +20,7 @@ export default function AboutPage() {
           The scenes on this site, the walkway on the home page and the illustrations around it, are an homage to <a href="https://www.monumentvalleygame.com" className={link}>Monument Valley</a> by <a href="https://ustwogames.co.uk" className={link}>ustwo games</a>. Its isometric grid, its simple lighting, its waypoint markers, and its low-poly look are the game’s. Everything else was imagined to tell Sistema’s story: the steps of <Link href="/start" className={link}>building a design system</Link>, what each one makes, and where you approve it.
         </p>
         <p className="mt-4 mb-0">
-          The game is a fitting model. Its levels are built on a deliberately constrained grid, and that constraint is what gives its designers room for so many different puzzles and places. The result is artistic and beautiful, and its rules are part of why. That’s the case for design system foundations too: a small set of decided constraints lets a product grow and stay consistent, and its screens can still be expressive.
+          The game is a fitting model. Its levels are built on a deliberately constrained grid, and that constraint is what gives its designers room for so many different puzzles and places. The result is artistic and beautiful, and its rules are part of why. That’s the case for design system foundations too: a small set of constraints lets a product grow and stay consistent, and its screens can still be expressive.
         </p>
       </SplitSection>
 
