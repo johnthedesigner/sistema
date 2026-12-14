@@ -63,10 +63,10 @@ function send(event: string, properties: Record<string, unknown>) {
   posthog.capture(event, properties)
 }
 
-/** Copy text with the visit ID added to its Sistema URLs, and record the copy. */
-export function promptForCopy(body: string, id: string): string {
+/** Copy text with the visit ID added to its Sistema URLs, and record the copy and its mode (a paste-in prompt or an MCP request). */
+export function promptForCopy(body: string, id: string, mode: 'prompt' | 'mcp' = 'prompt'): string {
   const c = getVisitId()
-  send('prompt_copied', { kind: id.startsWith('workflow.') ? 'workflow' : 'play', id, c })
+  send('prompt_copied', { kind: id.startsWith('workflow.') ? 'workflow' : 'play', id, mode, c })
   return withVisitId(body, c, SITE_URL)
 }
 

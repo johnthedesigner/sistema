@@ -42,7 +42,7 @@ All events are anonymous (`$process_person_profile: false`). Server events use `
 | Event | Sent from | When | Properties |
 |---|---|---|---|
 | `$pageview` | browser | each page | path, referrer, UTM parameters from the landing URL |
-| `prompt_copied` | browser | a prompt is copied | `kind` (workflow, play, route), `id`, `c` |
+| `prompt_copied` | browser | a prompt is copied | `kind` (workflow, play, route), `id`, `mode` (prompt or mcp, from V8.4), `c` |
 | `prompt_selected` | browser | a suggestion in the prompt box is chosen (V3) | `kind`, `id` |
 | `tool_page_used` | browser | a tool page is used, debounced | `tool`, `standard` (contrast) |
 | `agent_fetch` | server | an agent fetches `/raw/...` | `kind` (workflow, workflow_full, play, guide, file, rules, opinions, sources, agents, llms), `id`, `agent` (family from the user agent, such as claude, cursor, openai, other), `c` |

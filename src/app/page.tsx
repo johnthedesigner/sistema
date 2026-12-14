@@ -4,45 +4,20 @@ import Link from 'next/link'
 import { CtaBand } from '@/components/site/CtaBand'
 import { PromptBox } from '@/components/site/PromptBox'
 import { DEFAULT_ROUTE, promptOptions } from '@/lib/content/prompts'
-import { BookMarked, BookOpen, Compass, Play, Wrench, type LucideIcon } from 'lucide-react'
+import { ArrowDown, Check, Flag } from 'lucide-react'
+import { homeStory } from '@/lib/journey/story'
 import { AgentNote, ArrowRight } from '@/components/site/ui'
 import { catalog } from '@/lib/content/site'
 
 export const metadata: Metadata = pageMetadata('/')
 
-const STAGES = [
-  ['It learns your project', 'It reads what’s there and asks only what’s missing.'],
-  ['It shows you options', 'How much color, which grays, how round, which typeface: each shown on a sample screen, so you see what the choice does.'],
-  ['You choose', 'Pick an option for each question, or ask for changes.'],
-  ['It builds the foundations', 'Color, type, shape, and spacing, from Sistema’s tools, checked and compiled.'],
-  ['You see the whole system', 'Every token in light and dark, before anything builds on it.'],
+/** The Maintain close: what a session can do, grouped as the update workflow's routes are (home-content.md section 4). */
+const KEEP = [
+  ['Add', 'A component, a page, or a mode such as dark, compact, or reduced motion.'],
+  ['Check', 'A component, accessibility, or how the code uses the tokens.'],
+  ['Change', 'An approved decision, colors brought in from elsewhere, or the Figma file.'],
+  ['Plan', 'A review of the system and the next round of work.'],
 ]
-
-const LANDS = [
-  ['Tokens', 'Every color, type, shape, and spacing value, in the open DTCG format.'],
-  ['CSS, wired in', 'Your app uses the system from the first commit.'],
-  ['DESIGN.md', 'How the system looks and how to use it, for people and agents.'],
-  ['A decision log', 'What was decided and why.'],
-  ['A note for your agent', 'Points every future session to the system and to where you left off.'],
-]
-
-const GROWS = [
-  ['Accessible color by design', 'Ramps built on contrast targets, and every pair checked against your standard.'],
-  ['Themes from day one', 'Light and dark are two views of the same roles. Density and reduced motion are modes too.'],
-  ['Made for agents', 'Tokens named for their job, tools for what agents would guess, and “done” meaning shown and checked.'],
-]
-
-/** The site's main sections (the top navigation), as cards. Counts come from the content. */
-function sections(): Array<{ title: string; text: string; href: string; icon: LucideIcon; count?: string; wide?: boolean }> {
-  const c = catalog()
-  return [
-    { title: 'How Sistema works', text: 'The whole story: stages, approvals you can see, and what lands in your repository.', href: '/how-it-works', icon: Compass, wide: true },
-    { title: 'Plays', text: 'Every step Sistema can run, and the workflows that put them in order.', href: '/plays', icon: Play, count: `${c.plays.length} plays, ${c.workflows.length} workflows` },
-    { title: 'Guides', text: 'How each foundation works in practice, with the sources behind it.', href: '/guides', icon: BookOpen, count: `${c.guides.length} guides` },
-    { title: 'Reference', text: 'Opinions with their reasons, the rules plays check, and the files Sistema writes.', href: '/reference', icon: BookMarked, count: `${c.opinions.length} opinions, ${c.rules.length} rules` },
-    { title: 'Tools', text: 'Palette, contrast, type scale, specimen, token validator, dark mode mapping, and Figma export.', href: '/tools', icon: Wrench, count: '7 tools' },
-  ]
-}
 
 const section = 'max-w-[1180px] mx-auto px-5 md:px-10'
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
@@ -50,18 +25,23 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 export default function Home() {
   const { suggestions, routes } = promptOptions()
   const sourceCount = catalog().sources.length
+  const story = homeStory(catalog())
+  let n = 0
   return (
     <main>
       <div className={`${section} pt-8 md:pt-12`}>
         <AgentNote raw="/raw/agents" />
       </div>
 
-      <section className={`${section} pt-6 md:pt-10 pb-16 md:pb-24`}>
-        <h1 className="text-heading-xl md:text-display font-heading text-on-surface m-0 mx-auto max-w-[16ch] text-center">
-          Solid foundations for design &amp; code.
+      <section className={`${section} pt-6 md:pt-10 pb-12 md:pb-16`}>
+        {/* D62: one sentence per line, in the order of the three goals. */}
+        <h1 className="text-heading-xl md:text-display font-heading text-on-surface m-0 text-center">
+          <span className="block">Build a design system.</span>
+          <span className="block">Make it better.</span>
+          <span className="block">Keep it healthy.</span>
         </h1>
         <p className="text-body-lg text-on-surface-muted mt-5 mb-0 mx-auto max-w-[62ch] text-center">
-          Sistema guides your coding agent through building a design system in your own repository, with your approval at each stage. Every decision is written down with its reason, so nothing is lost between sessions, and the work that follows, by hand or with AI, stays on course as the product grows.
+          Sistema guides your coding agent through the work, in your own repository. You approve each stage, and every decision is written down with its reason, so each session picks up where the last one left off.
         </p>
         <p className="text-body-sm text-on-surface-muted mt-4 mb-10 text-center">
           <Link href="/sources" className={`no-underline text-on-surface-muted hover:text-on-surface rounded-radius-sm ${focusRing}`}>
@@ -69,77 +49,67 @@ export default function Home() {
           </Link>
         </p>
         <div className="max-w-[820px] mx-auto">
-          <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} center />
+          <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} center defaultMode="mcp" modeSwitch="link" />
         </div>
+        <p className="text-center mt-12 mb-0">
+          <a href="#start-run" className={`inline-flex items-center gap-1.5 text-label text-on-surface-muted no-underline hover:text-on-surface rounded-radius-sm ${focusRing}`}>
+            See a Start run <ArrowDown size={14} aria-hidden="true" />
+          </a>
+        </p>
       </section>
 
-      <section className="bg-surface-raised">
+      <section id="start-run" className="bg-surface-raised scroll-mt-4">
         <div className={`${section} py-16 md:py-24 grid md:grid-cols-[1fr_1.4fr] gap-10 md:gap-16`}>
           <div>
-            <h2 className="text-heading-xl font-heading m-0">See every stage before you build on it</h2>
-            <p className="text-body text-on-surface-muted mt-4 max-w-[40ch]">After each stage you see the result in your browser. Nothing moves on until you approve.</p>
+            <div className="md:sticky md:top-24">
+              <h2 className="text-heading-xl font-heading m-0">One run of Start</h2>
+              <p className="text-body text-on-surface-muted mt-4 mb-0 max-w-[40ch]">From the first look at a project to a design system in the app. Each step lists the files it writes, so you can see what you’d have.</p>
+            </div>
           </div>
-          <ol className="list-none m-0 p-0 grid gap-6">
-            {STAGES.map(([t, d], i) => (
-              <li key={t} className="grid grid-cols-[32px_1fr] gap-4">
-                <span className="text-label text-on-surface-inverse bg-surface-inverse rounded-radius-full w-8 h-8 grid place-items-center" aria-hidden="true">{i + 1}</span>
-                <div>
-                  <p className="text-heading-sm m-0">{t}</p>
-                  <p className="text-body text-on-surface-muted m-0 mt-1">{d}</p>
-                </div>
-              </li>
-            ))}
+          <ol className="list-none m-0 p-0 grid gap-10">
+            {story.map(step => {
+              const gate = step.label === 'Your approval'
+              const done = step.key === 'finished'
+              if (!gate && !done) n++
+              return (
+                <li key={step.key} className="grid grid-cols-[32px_1fr] gap-4">
+                  {/* DESIGN.md: numbered steps are inverse circles; approvals and the finish, inverse squares with their icon. */}
+                  <span aria-hidden="true" className={`w-8 h-8 grid place-items-center text-label bg-surface-inverse text-on-surface-inverse ${gate || done ? 'rounded-radius-sm' : 'rounded-radius-full'}`}>
+                    {gate ? <Check size={16} strokeWidth={2.2} /> : done ? <Flag size={15} strokeWidth={2} /> : n}
+                  </span>
+                  <div>
+                    {step.label && <p className="text-label text-on-surface-faint m-0 mb-1">{step.label}</p>}
+                    <h3 className="text-heading-sm m-0">{step.title}</h3>
+                    <p className="text-body text-on-surface-muted m-0 mt-1 max-w-[60ch]">{step.text}</p>
+                    {step.files.length > 0 && (
+                      <p className="font-mono text-code text-on-surface-faint m-0 mt-2 break-words">{step.files.join(', ')}</p>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
           </ol>
         </div>
       </section>
 
-      <section className={`${section} py-16 md:py-24 grid md:grid-cols-2 gap-12 md:gap-16`}>
+      <section className={`${section} py-16 md:py-24 grid md:grid-cols-[1fr_1.4fr] gap-10 md:gap-16`}>
         <div>
-          <h2 className="text-heading-lg font-heading m-0 mb-6">Everything lands in your repo</h2>
-          <dl className="m-0 grid gap-4">
-            {LANDS.map(([t, d]) => (
-              <div key={t}>
-                <dt className="text-label text-on-surface">{t}</dt>
-                <dd className="m-0 text-body text-on-surface-muted">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div>
-          <h2 className="text-heading-lg font-heading m-0 mb-6">Foundations that grow with you</h2>
-          <dl className="m-0 grid gap-4">
-            {GROWS.map(([t, d]) => (
-              <div key={t}>
-                <dt className="text-label text-on-surface">{t}</dt>
-                <dd className="m-0 text-body text-on-surface-muted">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className={`${section} pb-16 md:pb-24`}>
-        <h2 className="text-heading-lg font-heading m-0 mb-2">Fast and consistent</h2>
-        <p className="text-body-lg text-on-surface-muted m-0 mb-10 max-w-[64ch]">
-          AI tools let anyone build working screens quickly. Without decided foundations, each screen invents its own colors and spacing, and the product drifts. Settled foundations don’t narrow what you can design. They free your time for it.
-        </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {sections().map(({ title, text, href, icon: Icon, count, wide }) => (
-            <Link key={href} href={href} className={`group relative flex flex-col rounded-radius-xl p-6 md:p-7 no-underline transition-colors motion-reduce:transition-none ${focusRing} ${
-              wide ? 'lg:col-span-2 bg-surface-inverse text-on-surface-inverse hover:bg-surface-inverse/90' : 'bg-surface-raised hover:bg-surface-hover'
-            }`}>
-              <span aria-hidden="true" className={`inline-flex items-center justify-center w-11 h-11 rounded-radius-lg ${wide ? 'bg-on-surface-inverse/10 text-on-surface-inverse' : 'bg-surface-selected text-on-surface'}`}>
-                <Icon size={22} strokeWidth={1.7} />
-              </span>
-              <span className={`block font-heading text-heading-md mt-5 ${wide ? '' : 'text-on-surface'}`}>{title}</span>
-              <span className={`block text-body mt-2 max-w-[48ch] ${wide ? '' : 'text-on-surface-muted'}`}>{text}</span>
-              <span className={`mt-auto pt-5 flex items-center justify-between text-caption ${wide ? '' : 'text-on-surface-faint'}`}>
-                <span>{count ?? 'Start here'}</span>
-                <span className="transition-transform motion-reduce:transition-none group-hover:translate-x-0.5"><ArrowRight size={14} /></span>
-              </span>
+          <h2 className="text-heading-xl font-heading m-0">Keep it right</h2>
+          <p className="text-body text-on-surface-muted mt-4 mb-0 max-w-[40ch]">A design system needs care for as long as the product grows. After Start, the same agent keeps the system in shape. Each session begins by checking where the system stands, then follows one short route.</p>
+          <p className="mt-6 mb-0">
+            <Link href="/update" className={`inline-flex items-center gap-1.5 text-label text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>
+              Maintain your design system <ArrowRight size={14} />
             </Link>
-          ))}
+          </p>
         </div>
+        <dl className="m-0 grid gap-4 sm:grid-cols-2 content-start">
+          {KEEP.map(([t, d]) => (
+            <div key={t} className="rounded-radius-xl bg-surface-raised p-5">
+              <dt className="text-heading-sm m-0">{t}</dt>
+              <dd className="m-0 mt-1 text-body text-on-surface-muted">{d}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className={`${section} pb-8`}>
@@ -147,8 +117,9 @@ export default function Home() {
           title="Your product, your look"
           text="Sistema has opinions about process, structure, and craft. What your product looks like is your call, and Sistema writes it down."
           cards={[
-            { href: '/start', title: 'Start a design system', text: 'One prompt in your project folder. Your agent asks before it builds.', graphic: 'start' },
-            { href: '/how-it-works', title: 'How it works', text: 'The stages, what you see at each, and what lands in your repo.', graphic: 'how' },
+            { href: '/start', title: 'Start a design system', text: 'Foundations first, with your approval at each stage.', graphic: 'start' },
+            { href: '/audit', title: 'Upgrade what you have', text: 'An audit first. Then bring it into Sistema, fix what’s found, or stop there.', graphic: 'audit' },
+            { href: '/update', title: 'Maintain your system', text: 'Add, check, change, and plan, one short route at a time.', graphic: 'maintain' },
           ]}
         />
       </section>

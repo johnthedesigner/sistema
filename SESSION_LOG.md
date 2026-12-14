@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.4, the home page built
+
+- Home page rebuilt from `home-content.md`: the D62 headline, the line under it, the prompt box opening on the MCP request with a quiet link to the paste-in prompt (D63; `prompt_copied` now records `mode`), the Start run as a list of steps built from the journey model with the home page's words (`src/lib/journey/story.ts`, tested against the workflows), the Maintain close, and the brand band with three goal cards. The Library row is dropped (open with the owner). Choice labels renamed to the goal names; the nav, footer, and entry pages keep the old names until V8.2. DESIGN.md and DECISIONS.md record the new patterns. Checked at 1280 (light, dark) and 390.
+
 ### 2026-12-14 — V8.4, the hero settled
 
 - Owner: the headline is "Build a design system. Make it better. Keep it healthy." (D62); the starter is today's prompt box with MCP as the default and a quiet link to the paste-in prompt (D63); the Relay page waits. `home-content.md` updated to match; one open question left (the Library row).
