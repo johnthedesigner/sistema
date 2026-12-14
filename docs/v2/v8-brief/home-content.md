@@ -151,7 +151,7 @@ The last section of the journey, after Components, as the scene comes to rest.
 
 > Notes
 > - Relay: `examples/relay/` (D14, D15). Its screenshots exist in `examples/relay/sistema-review/screenshots/` (foundations, components, pages, Storybook).
-> - A Relay page (one plain introduction, backlog "Worked example reads as jargon") is held for later (owner, 2026-12-14). Until then the section has no link out.
+> - A Relay page (one plain introduction, backlog "Worked example reads as jargon") is built at the end of V8 (owner, 2026-12-14), and then this section links to it: [Explore the Relay example].
 > - Content principle 6 holds: Relay illustrates, and the copy says its choices are its own.
 > - Option, not drafted: "This site's design system was built the same way." It's true, but its review pages aren't public yet.
 

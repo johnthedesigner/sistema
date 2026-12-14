@@ -123,6 +123,16 @@ The chosen grammar, live, beside the V8.4 timeline, on a `noindex` route outside
 - [ ] Bundle size, render cost, and phone behavior measured and recorded
 - [ ] `/lab` removed or hidden
 
+## Task V8.8b: The Relay example page
+
+**Status:** not started. Last before the gate (owner, 2026-12-14).
+
+One page that introduces Relay plainly: what it is (an example project, a dispatch board for a small field-service company), why it exists, and how to read it (one illustration, not a recommendation). It shows Relay's outputs from `examples/relay/` (the direction page, the token check, components, a sample page) and links to the guides' worked examples, which link back to it (backlog "Worked example reads as jargon"). The home page's "A finished system" section links to it.
+
+- [ ] The page, its place in the nav or the Library, and links from the guides' worked examples
+- [ ] The home page's link added
+- [ ] Checked at desktop and phone width, light and dark
+
 ## Task V8.9: Gate
 
 **Status:** not started.
