@@ -107,3 +107,18 @@ export function OutputList({ items }: { items: Array<[string, string]> }) {
     </ul>
   )
 }
+
+/** A section whose content needs the full width (a grid of cards): the title and a line beside it, then the content. */
+export function WideSection({ title, lead, children }: { title: string; lead?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className={container}>
+      <div className="py-12 md:py-20">
+        <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-4 md:gap-14 items-end mb-8">
+          <h2 className="text-heading-xl font-heading m-0">{title}</h2>
+          {lead && <div className="text-body-lg text-on-surface-muted">{lead}</div>}
+        </div>
+        {children}
+      </div>
+    </section>
+  )
+}

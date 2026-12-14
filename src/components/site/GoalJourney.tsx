@@ -6,8 +6,10 @@
  */
 import Link from 'next/link'
 import { BadgeCheck, Flag } from 'lucide-react'
+import { Illustration } from '@/components/site/Illustration'
 import { buildJourney, journeyItems, type Goal, type JourneyItem, type JourneyTask } from '@/lib/journey'
 import { filesOf } from '@/lib/journey/story'
+import { ROUTE_GROUPS } from '@/lib/journey/routes'
 import type { ToolName } from '@/lib/content/schema'
 import { catalog, guideHref, playHref } from '@/lib/content/site'
 
@@ -79,29 +81,58 @@ export function JourneySteps({ goal }: { goal: Goal }) {
   )
 }
 
-/** Maintain: the step every session starts with, then the routes. */
+const AFTER = new Set(['tokens.pipeline', 'tokens.figma-setup'])
+
+/** Maintain: the step every session starts with, then the routes by group. */
 export function MaintainSteps() {
   const j = buildJourney(catalog(), 'maintain')
   const first = j.phases[0]?.items[0]
+  const byId = new Map(j.routes.map(r => [r.id, r]))
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       {first?.type === 'task' && (
-        <p className="text-body text-on-surface-muted m-0">
-          Every session starts with <Link href={playHref(first.playId)} className={`text-link hover:underline rounded-radius-sm ${focusRing}`}>{first.title.toLowerCase()}</Link>: {first.description.charAt(0).toLowerCase() + first.description.slice(1)}
+        <p className="text-body-lg text-on-surface-muted m-0 max-w-[62ch]">
+          Every session starts with <Link href={playHref(first.playId)} className={`text-link hover:underline rounded-radius-sm ${focusRing}`}>{first.title.toLowerCase()}</Link>: {first.description.charAt(0).toLowerCase() + first.description.slice(1)} Then it follows one of these.
         </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {j.routes.map(r => (
-          <div key={r.key} className="rounded-radius-lg bg-surface-subtle p-5">
-            <p className="text-heading-sm m-0 mb-2">{r.title}</p>
-            <ol className="m-0 pl-5 list-decimal text-body-sm text-on-surface-muted">
-              {r.tasks.map(t => (
-                <li key={t.key}>
-                  <Link href={playHref(t.playId)} className={`text-link hover:underline rounded-radius-sm ${focusRing}`}>{t.title}</Link>
-                </li>
-              ))}
-            </ol>
-          </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        {ROUTE_GROUPS.map(g => (
+          <section key={g.id} aria-labelledby={`route-${g.id}`} className="rounded-radius-xl bg-surface-raised p-5 md:p-6">
+            <div className="grid grid-cols-[minmax(0,1fr)_128px] gap-4 items-center">
+              <div>
+                <h3 id={`route-${g.id}`} className="text-heading-md font-heading m-0">{g.title}</h3>
+                <p className="text-body-sm text-on-surface-muted m-0 mt-1">{g.line}</p>
+              </div>
+              <Illustration id={g.illustration} sizes="128px" className="h-32 flex justify-center -my-2" imgClassName="h-full w-auto" />
+            </div>
+            <ul className="list-none m-0 p-0 mt-4 grid gap-3">
+              {g.routes.map(id => byId.get(id)).filter(r => r !== undefined).map(r => {
+                const main = r.tasks.filter(t => !AFTER.has(t.playId))
+                const build = r.tasks.some(t => t.playId === 'tokens.pipeline'), figma = r.tasks.some(t => t.playId === 'tokens.figma-setup')
+                // What follows the route's own steps; for a route that is only these, said as what it does.
+                const then = main.length === 0
+                  ? (build && figma ? 'Compiles the tokens again, then updates the Figma file.' : build ? 'Compiles the tokens again.' : figma ? 'Updates the Figma file.' : '')
+                  : (build && figma ? 'Then the token build, and Figma if you design there.' : build ? 'Then the token build.' : figma ? 'Then Figma, if you design there.' : '')
+                // One play: the route's title links to it. Several: they're listed under it, in order.
+                const single = main.length === 1 ? main[0] : undefined
+                return (
+                  <li key={r.key}>
+                    {single
+                      ? <Link href={playHref(single.playId)} className={`text-label text-on-surface no-underline hover:underline rounded-radius-sm ${focusRing}`}>{r.title}</Link>
+                      : <p className="text-label text-on-surface m-0">{r.title}</p>}
+                    {(main.length > 1 || then) && (
+                      <p className="text-body-sm text-on-surface-muted m-0 mt-0.5">
+                        {main.length > 1 && main.map((t, i) => (
+                          <span key={t.key}>{i ? ', then ' : ''}<Link href={playHref(t.playId)} className={`text-link no-underline hover:underline rounded-radius-sm ${focusRing}`}>{i ? t.title.charAt(0).toLowerCase() + t.title.slice(1) : t.title}</Link></span>
+                        ))}
+                        {main.length > 1 && '. '}{then}
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
         ))}
       </div>
     </div>

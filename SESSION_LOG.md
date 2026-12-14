@@ -13,6 +13,11 @@
 
 ## Session log
 
+### 2026-12-14 — V8.13 and V8.14
+
+- Plays page: the three goals' workflows as cards with illustrations (stair, armillary, orb), linking to the goal pages; other workflows (Patterns) listed after.
+- Maintain: hero with the orb illustration; "What you can do" (`WideSection`) groups the routes as Add, Check, Change, Plan with illustrations (columns, scanning ring, gate, walkway), no numbered lists, single-play routes as their linked title, shared token build and Figma as one line; route groups tested against the workflow. Illustrations exported: columns, gate, walkway.
+
 ### 2026-12-14 — V8.11 done; V8.12 Start as the reference layout
 
 - Tool illustrations on the site (`Illustration`, `npm run illustrations`, light and dark by theme): a ramp for the palette (new), balance, type slabs, sample screen, scanning ring, light and dark columns, twin column. Tools index cards and tool page heroes use them.

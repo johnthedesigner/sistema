@@ -167,7 +167,7 @@ One page that introduces Relay plainly: what it is (an example project, a dispat
 
 ## Task V8.14: The Maintain page, simplified
 
-**Status:** not started. Owner, 2026-12-14. The routes grid is long and repetitive (most routes are one play; the multi-play ones repeat the token build and Figma). Group them by what you want to do, as a grid with simple illustrations, without numbered lists.
+**Status:** done 2026-12-14. Routes grouped as Add, Check, Change, Plan (`src/lib/journey/routes.ts`, tested), each group a card with an illustration; a single-play route is its title, linked to the play; the token build and Figma said once as a line. The page uses the balanced layout parts. Owner, 2026-12-14. The routes grid is long and repetitive (most routes are one play; the multi-play ones repeat the token build and Figma). Group them by what you want to do, as a grid with simple illustrations, without numbered lists.
 
 ## Task V8.9: Gate
 
