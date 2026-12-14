@@ -91,10 +91,10 @@ Stone is the scene's ground. It's never colored, except where a mechanism colors
 
 ## 6. The orb (D61)
 
-- **What it is:** where you are. A small crystal (an icosahedron, 0.19 units) lit from inside, turning slowly, with a glow at its heart, a halo that breathes gently, a light that colors the stone near it, and a pool of its color on the deck beneath it (owner's choice from `orb-study.html`, 2026-12-14). It bobs gently.
+- **What it is:** where you are. A small crystal (an icosahedron, 0.19 units) lit from inside, turning slowly, with a glow at its heart, a halo that breathes gently, a light that colors the stone near it, and a pool of its color on the surfaces beneath and beside it (owner's choice from `orb-study.html`, 2026-12-14). It bobs gently.
 - **Color:** the primary blue until the first activator, then the color of the last activator it passed, eased (rate 5). Going back restores earlier colors.
 - **Path:** it rides 0.55 units above the deck, along the walkway's center line, and stops on activators, gate doorways, and the dais.
-- **No flicker:** nothing attached to the crystal may pass through the surfaces it moves over: the light pool lies on whatever is directly under the crystal (found each frame), so it follows it along the path but never bobs; the halos are drawn toward the camera so the deck can't cut them. A new effect on a moving object follows the same rule.
+- **No flicker:** nothing attached to the crystal may pass through the surfaces it moves over: its pool of light isn't an object at all: each surface's shader works out how much of the crystal's light falls on it (by distance, and only on faces turned toward it), so the light ends at a path's edge, catches a doorway's side, and never bobs or blinks. The halos are drawn toward the camera so the deck can't cut them. A new effect on a moving object follows the same rule; light that should land on surfaces is computed on the surfaces, not drawn as a shape.
 - **In illustrations:** the same crystal (`crystalOrb`). An illustration can give it a path of its own: the loop's hops between activators, the plan's walk on hover.
 
 ## 7. Mechanisms: how each step shows it's done

@@ -35,7 +35,7 @@ function getRenderer() {
 export function preparePiece(id, aspect) {
   const piece = byId.get(id)
   if (!piece) return null
-  const T = THEMES[theme], scene = new THREE.Scene()
+  const T = THEMES[theme], scene = new THREE.Scene(); lightPools(scene)
   scene.add(new THREE.HemisphereLight(T.sky, T.ground, T.hemi))
   const sun = new THREE.DirectionalLight(T.sun, T.sunI); sun.position.set(-1.5, 10, 4.5); scene.add(sun)
   const made = piece.build()
