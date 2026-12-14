@@ -163,7 +163,7 @@ One page that introduces Relay plainly: what it is (an example project, a dispat
 
 ## Task V8.13: The plays page's workflows
 
-**Status:** not started. Owner, 2026-12-14. More than three workflows can exist; the main three (Start, Upgrade, Maintain) are elevated, the rest listed after.
+**Status:** done 2026-12-14. The three goals' workflows as cards with their illustrations, linking to the goal pages and the workflows; any other workflow listed after them. Owner, 2026-12-14. More than three workflows can exist; the main three (Start, Upgrade, Maintain) are elevated, the rest listed after.
 
 ## Task V8.14: The Maintain page, simplified
 
