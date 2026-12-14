@@ -171,10 +171,18 @@ One page that introduces Relay plainly: what it is (an example project, a dispat
 
 ## Task V8.9: Gate
 
-**Status:** not started.
+**Status:** evidence ready 2026-12-14; waiting for the owner's go.
 
-- [ ] Every page checked at 1280 and 390 px, light and dark, keyboard and reduced motion
-- [ ] Claims audit: every capability shown on the new pages traces to content
-- [ ] Build, tests, lint passing; preview smoke test
-- [ ] Retro, log archive, AGENTS.md patterns, next task file
+Evidence:
+- 78 pages from the sitemap, plus the 404, at 1280 light, 1280 dark, and 390: 237 loads, every page 200 (the 404 404), no script errors, no failed requests, no sideways scrolling (three pages re-checked after the machine slept mid-run).
+- Keyboard: the home page's first 14 tab stops in order, each with a focus ring. Reduced motion: no live illustrations; the scene jumps between states.
+- Claims: steps, files, tools, and approvals on the home and goal pages come from the contracts (tests); Upgrade's report matches `project.audit`; Connect's tools match the MCP server's nine; the Relay page's facts come from `examples/relay/`.
+- Build check, 336 tests, and lint pass. Preview https://sistema-git-v8-jtd-604ef502.vercel.app: smoke test 24 pass, 0 fail; the new pages and assets 200.
+- Two deploy fixes found on the way: `tools/vercel-ignore.sh` now builds a branch's first push; `.vercelignore` drops only the root `examples/` folder, not the `/examples/relay` route.
+- Retro `docs/v2/retro-phase-8.md`, log archived to `logs/v2-phase-8.md`, AGENTS.md patterns, V9 drafted (`tasks/v2/phase-9.md`).
+
+- [x] Every page checked at 1280 and 390 px, light and dark, keyboard and reduced motion
+- [x] Claims audit: every capability shown on the new pages traces to content
+- [x] Build, tests, lint passing; preview smoke test
+- [x] Retro, log archive, AGENTS.md patterns, next task file
 - [ ] Owner's go; merge to `main`; production smoke test
