@@ -570,6 +570,8 @@ export function createWorld(canvas, opts = {}) {
   const SPEED = 1.5                 // everything half again as fast as the first studies
   const VMAX = 3 * SPEED, ACC = 7   // the orb's top speed (units/s) and how quickly it gets there or stops
   let goal = 0, sOrb = 0, vOrb = 0, cum = [0], last = performance.now(), clock = 0, visible = true
+  /** The stop the orb last came to rest at (-1 while it moves); `onSettle` hears each change. */
+  let settledAt = null
   const orbBase = new THREE.Vector3()
   let orbF = 0 // the orb's place along the waypoints
   const N = () => LAST() + 1
@@ -602,6 +604,8 @@ export function createWorld(canvas, opts = {}) {
       if (Math.abs(target - sOrb) < 2e-3 && Math.abs(vOrb) < 0.08) { sOrb = target; vOrb = 0 }
     }
     orbF = fAt(sOrb); orbBase.copy(pathPoint(orbF))
+    const at = vOrb === 0 && Math.abs(sOrb - sStop(goal)) < 1e-3 ? goal : -1
+    if (at !== settledAt) { settledAt = at; opts.onSettle?.(at) }
     let p = 0
     for (const it of items) {
       const on = passed(it), want = on ? 1 : 0

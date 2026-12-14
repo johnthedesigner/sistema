@@ -10,7 +10,8 @@
  * a section crosses the middle. Previous and Next stay in place under the slide.
  *
  * At the hero, "See how it works" sits on the scene just under the first activator and goes
- * straight to step 1, which introduces the rest. A back-to-top button shows once you've scrolled. Where you've read to sets where the orb goes: the hero is step 0, and each
+ * straight to step 1, which introduces the rest. It shows only while the orb is at rest at the start
+ * (the scene's `onSettle`), so scrolling back up doesn't bring it back before the orb does. A back-to-top button shows once you've scrolled. Where you've read to sets where the orb goes: the hero is step 0, and each
  * section's step follows the scene's items (`homeStory`'s order, tested against WORLD_ITEMS).
  *
  * The text is the page: without script or WebGL it reads the same, and the scene is left out.
@@ -21,7 +22,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowRight, ArrowUp, Check, Flag } from 'lucide-react'
 import type { StoryStep } from '@/lib/journey/story'
 
-type World = { setGoal(n: number): void; resize(): void; setTheme(t: string): void; setReduce(b: boolean): void; dispose(): void; screenOf(id: string): { x: number; y: number } | null }
+type World = { setGoal(n: number): void; /* onSettle is passed in createWorld's options */ resize(): void; setTheme(t: string): void; setReduce(b: boolean): void; dispose(): void; screenOf(id: string): { x: number; y: number } | null }
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus'
 const button = `inline-flex items-center h-control-height-sm px-3 rounded-radius-md border border-border-strong bg-surface-raised text-on-surface text-body-sm hover:bg-surface-hover disabled:opacity-40 disabled:pointer-events-none transition-colors motion-reduce:transition-none ${focusRing}`
@@ -51,6 +52,7 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
   const [cur, setCur] = useState(0) // the current step: 0 is the hero, then 1 to n
   const [scene, setScene] = useState(true) // false when the browser has no WebGL
   const [pin, setPin] = useState<{ x: number; y: number } | null>(null) // the first activator on screen
+  const [home, setHome] = useState(true) // the orb is at rest at the start, so the cue belongs on the scene
   const [top, setTop] = useState(false) // show back to top
   const [onStage, setOnStage] = useState(false) // the scene fills the screen (phones: the slides show)
   const stage = useRef<HTMLDivElement>(null)
@@ -63,7 +65,7 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
     const place = () => setPin(world.current?.screenOf('assess') ?? null)
     const start = () => import('./world.js').then(m => {
       if (gone || !canvas.current) return
-      world.current = m.createWorld(canvas.current, { theme: siteTheme(), reduce: reduceQ.matches, goal: goal.current, offset: () => (matchMedia(WIDE).matches ? 0.36 : 0), offsetY: () => (matchMedia(WIDE).matches ? 0 : 0.25) }) as World
+      world.current = m.createWorld(canvas.current, { theme: siteTheme(), reduce: reduceQ.matches, goal: goal.current, offset: () => (matchMedia(WIDE).matches ? 0.36 : 0), offsetY: () => (matchMedia(WIDE).matches ? 0 : 0.25), onSettle: (at: number) => setHome(at === 0) }) as World
       place()
     }).catch(() => setScene(false))
     const ric = typeof window.requestIdleCallback === 'function'
@@ -167,9 +169,9 @@ export function HomeJourney({ hero, steps }: { hero: ReactNode; steps: StoryStep
           <div aria-hidden="true" className="hidden md:block absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,var(--color-surface)_0,color-mix(in_srgb,var(--color-surface)_82%,transparent)_max(320px,28%),transparent_max(600px,50%))]" />
           {/* At the hero: just under the first activator, straight to step 1. */}
           {pin && (
-            <button type="button" onClick={() => go(keys[0])} tabIndex={cur === 0 ? 0 : -1} aria-hidden={cur !== 0}
+            <button type="button" onClick={() => go(keys[0])} tabIndex={cur === 0 && home ? 0 : -1} aria-hidden={!(cur === 0 && home)}
               style={{ left: pin.x, top: pin.y + 28 }}
-              className={`${pill} absolute -translate-x-1/2 text-label text-on-surface transition-opacity duration-200 motion-reduce:transition-none ${cur === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+              className={`${pill} absolute -translate-x-1/2 text-label text-on-surface transition-opacity duration-200 motion-reduce:transition-none ${cur === 0 && home ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
               {cue}
             </button>
           )}

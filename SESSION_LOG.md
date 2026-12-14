@@ -32,3 +32,5 @@
 
 - Owner: the panel behind the phone slides is 75% opaque, not solid (90% first).
 
+- Owner: "See how it works" shows only once the orb is at rest at the start (the scene reports where the orb settles, `onSettle`), so scrolling back up doesn't bring it back before the orb does.
+
