@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.5, the sheet's second pass
+
+- Owner: spacing becomes a vertical frame (two tracks joined at the top) whose bars slide up to the spacing scale, a fixed footprint (sheet and path kit); every piece has an animated and a static version (a switch on each card); structure pieces tell a small story with the orb (arriving at the platform, along the walkway past an activator, down the stair, into the gate as its circle rises, waiting while the color stairway opens the way); a finial rises through an opening in its column's top that closes behind it (sheet and path kit). Which pieces to keep waits for the content: write it first, then choose illustrations for it.
+
 ### 2026-12-14 — V8.5, the illustration sheet
 
 - Owner: skip a visual for passed checks (they stay in the text); the scene's steps will come from the play contracts in the port. Built `docs/v2/comparisons/world-studies/illustration-sheet.html`: the path kit's parts on their own, fitted along the same view, with the mist fading to transparent so each piece sits on any surface; static and looping pieces, PNG download at 2x, light and dark, Page and Raised backdrops. No bloom on the sheet (it needs an opaque background), so dark glows are weaker than in the path kit.

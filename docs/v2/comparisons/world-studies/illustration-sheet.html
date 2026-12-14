@@ -39,6 +39,7 @@ body.raised .card { --card-bg: var(--surface-raised); }
 .meta { font: 500 12px/1.4 Inter, sans-serif; color: var(--primary); margin: 0; }
 .uses { font: 400 13px/1.5 Inter, sans-serif; color: var(--on-surface-faint); margin: 4px 0 8px; }
 .card button { height: 28px; font-size: 12px; }
+.mode { display: flex; gap: 4px; margin: 6px 0 0; }
 @media (max-width: 620px) { .card.wide { grid-column: auto; } }
 </style>
 <script type="importmap">{ "imports": {
@@ -49,7 +50,7 @@ body.raised .card { --card-bg: var(--surface-raised); }
 <body>
 <main>
   <h1>Illustration sheet</h1>
-  <p class="lead">The path kit's parts, each on its own, for use around the site: stone that rises out of the mist, colored mechanisms, floating marks, and the orb. Each renders from the same geometry as the path kit, on a transparent background, so the mist fades into whatever surface it sits on. Animated pieces loop; with reduced motion they show their finished state. Download gives a PNG at twice the size shown.</p>
+  <p class="lead">The path kit's parts, each on its own, for use around the site: stone that rises out of the mist, colored mechanisms, floating marks, and the orb. Each renders from the same geometry as the path kit, on a transparent background, so the mist fades into whatever surface it sits on. Every piece has an animated version, which loops, and a static one, its finished moment; reduced motion shows the static one. Download gives a PNG of what the card shows, at twice the size.</p>
   <div class="bar">
     <button id="theme">Dark</button>
     <span class="sep"></span>
@@ -206,136 +207,232 @@ function swing(t, period, inS, holdS, outS) {
 /** A deck two cells long with one arch, for a mechanism to stand on. */
 const ledge = () => profile(spanShape(2, 0), 'x', THEMES[theme].stone, 0, 0)
 
+// ─── motion helpers ──────────────────────────────────────────────────────────
+/** A value through keyframes [[time, value], …] over a looping period, eased between keys. */
+function keys(t, period, ks, ease = inOut) {
+  const u = t % period
+  for (let i = 1; i < ks.length; i++) { const [t0, v0] = ks[i - 1], [t1, v1] = ks[i]; if (u <= t1) return v0 + (v1 - v0) * ease(clamp01((u - t0) / (t1 - t0 || 1))) }
+  return ks[ks.length - 1][1]
+}
+/** A point a fraction s along a polyline, by distance. */
+function along(pts, s) {
+  const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + pts[i].distanceTo(pts[i - 1]))
+  const at = clamp01(s) * d[d.length - 1]
+  let i = 1; while (i < d.length - 1 && d[i] < at) i++
+  return pts[i - 1].clone().lerp(pts[i], (at - d[i - 1]) / (d[i] - d[i - 1] || 1))
+}
+const V = (x, y, z = 0) => new THREE.Vector3(x, y, z)
+const HOVER = 0.55 // the orb's height over the deck
+const stagger = (k, i, n, spread = 0.5) => { const kk = clamp01((k - (i / n) * spread) / (1 - spread)); return 1 - (1 - kk) ** 3 }
+/** Stone turning to a color: e from 0 (stone) to 1 (the color), with its own light in dark. */
+function tintK(m, color, e) {
+  m.material.color.set(THEMES[theme].stone).lerp(new THREE.Color(color), e)
+  if (theme === 'dark') { m.material.emissive.copy(m.material.color); m.material.emissiveIntensity = 0.22 * e } else m.material.emissiveIntensity = 0
+}
+/** A mechanism's loop: it plays in, holds, plays back, rests. REST is its finished moment. */
+const MECH = t => swing(t, 6.6, 2.2, 2.4, 1.4)
+const REST = 3
+/** An opening in a column's top: it opens, something rises through it, and it closes behind. */
+function hole(r = 0.3) {
+  const g = new THREE.CircleGeometry(r, 40); g.rotateX(-Math.PI / 2)
+  const m = new THREE.Mesh(g, mat('#000000', { emissive: theme === 'dark' ? '#090b0e' : '#6c7586', ei: 1 })); m.visible = false
+  return m
+}
+/** A finial rising out of a column whose top is at `top`: the hole opens, the finial rises, the hole closes. */
+function emerge(f, hl, top, k) {
+  const bb = f.geometry.boundingBox ?? (f.geometry.computeBoundingBox(), f.geometry.boundingBox), ext = -bb.min.y
+  const open = ease3(clamp01(k / 0.25)), rise = ease3(clamp01((k - 0.2) / 0.55)), close = ease3(clamp01((k - 0.75) / 0.25))
+  const s = open * (1 - close); hl.visible = s > 0.01; hl.scale.setScalar(Math.max(s, 0.01)); hl.position.y = top + 0.004
+  f.position.y = top - ext - 0.05 + (2 * ext + 0.054) * rise
+  f.visible = rise > 0
+}
+
 // ─── the pieces ──────────────────────────────────────────────────────────────
-// Each returns { group, anim?(t), fit?: [times] }. `rest` is what reduced motion shows.
+// Each builds { group, anim(t), rest }. Animated pieces also have a static version: their finished moment.
 const PIECES = [
-  { group: 'Structure', intro: 'Grounded: white stone on the 1-unit grid, rising out of the mist.' },
-  { id: 'platform', name: 'Platform', kind: 'Static · grounded', aspect: 1, uses: 'The end of a run: the Start page, a finished-state section, empty states.', build() {
+  { group: 'Structure', intro: 'Grounded: white stone on the 1-unit grid, rising out of the mist. The orb gives each a small story.' },
+  { id: 'platform', name: 'Arriving at the platform', aspect: 1.2, uses: 'The end of a run: the Start page, a finished-state section.', build() {
     const T = THEMES[theme], g = new THREE.Group()
     for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
       if (i && j) g.add(box(1, -BASE, 1, T.stone, i, BASE / 2, j))
       else if (!i && !j) g.add(box(1, 0.7, 1, T.stone, 0, -0.35, 0))
       else g.add(profile(archShape(0), i ? 'z' : 'x', T.stone, i, j))
     }
-    g.add(disc(0.7, 0.25, T.stone, 0, 0.125, 0), tint(disc(0.45, 0.2, T.stone, 0, 0.35, 0), T.lit))
-    return { group: g }
+    g.add(profile(spanShape(2, 0), 'x', T.stone, -2.5, 0))
+    const dais2 = disc(0.45, 0.2, T.stone, 0, 0.35, 0); g.add(disc(0.7, 0.25, T.stone, 0, 0.125, 0), dais2)
+    const orb = makeOrb(); g.add(orb)
+    const path = [V(-3, HOVER), V(-0.9, HOVER), V(0, 0.45 + HOVER)]
+    const anim = t => {
+      const s = keys(t, 7.4, [[0, 0], [1.8, 1], [4.6, 1], [6.4, 0], [7.4, 0]]), lit = keys(t, 7.4, [[0, 0], [1.7, 0], [2.3, 1], [4.4, 1], [4.8, 0]])
+      orb.position.copy(along(path, s)); orb.position.y += Math.sin(t * 1.7) * 0.05
+      tintK(dais2, T.lit, lit); orb.userData.setColor(new THREE.Color(T.primary).lerp(new THREE.Color(T.lit), lit))
+    }
+    return { group: g, anim, rest: 3.2 }
   } },
-  { id: 'walkway', name: 'Walkway', kind: 'Static · grounded', aspect: 1.6, wide: true, uses: 'Section dividers; How Sistema works; anything about sequence.', build() {
+  { id: 'walkway', name: 'Along the walkway', aspect: 1.6, wide: true, uses: 'Sequence: How Sistema works, a timeline’s header, section dividers.', build() {
     const T = THEMES[theme], g = new THREE.Group()
     g.add(profile(spanShape(7, 0), 'x', T.stone, 0, 0))
-    return { group: g }
+    const plate = disc(0.27, 0.04, T.stone, 0, 0.02, 0); g.add(plate)
+    const orb = makeOrb(); g.add(orb)
+    const anim = t => {
+      const x = keys(t, 8.4, [[0, -3], [1.6, 0], [2.8, 0], [4.4, 3], [5.4, 3], [7.8, -3], [8.4, -3]]), e = clamp01((x + 0.15) / 0.3)
+      orb.position.set(x, HOVER + Math.sin(t * 1.7) * 0.05, 0)
+      tintK(plate, DONE.survey, e); orb.userData.setColor(new THREE.Color(T.primary).lerp(new THREE.Color(DONE.survey), e))
+    }
+    return { group: g, anim, rest: 2.4 }
   } },
-  { id: 'stair', name: 'Stair', kind: 'Static · grounded', aspect: 1, uses: 'Arriving or going further: Connect, a 404 that steps down into the fog.', build() {
+  { id: 'stair', name: 'Down the stair', aspect: 1.1, uses: 'Going further: Connect, a 404 that steps down into the fog.', build() {
     const T = THEMES[theme], g = new THREE.Group()
     g.add(profile(spanShape(1, 0), 'x', T.stone, -2, 0))
-    for (let k = 0; k < 3; k++) g.add(stairCell(-1 + k, 0, -0.5 * k, 0.25, 'x', T.stone))
-    g.add(profile(spanShape(2, -1.5), 'x', T.stone, 2.5, 0))
-    return { group: g }
+    const path = [V(-2, HOVER)]
+    for (let k = 0; k < 3; k++) { g.add(stairCell(-1 + k, 0, -0.5 * k, 0.25, 'x', T.stone)); path.push(V(-1.25 + k, -0.5 * k - 0.25 + HOVER), V(-0.75 + k, -0.5 * k - 0.5 + HOVER)) }
+    g.add(profile(spanShape(2, -1.5), 'x', T.stone, 2.5, 0)); path.push(V(3, -1.5 + HOVER))
+    const orb = makeOrb(); g.add(orb)
+    const anim = t => { orb.position.copy(along(path, keys(t, 7, [[0, 0], [2.4, 1], [3.6, 1], [6, 0], [7, 0]]))); orb.position.y += Math.sin(t * 1.7) * 0.05 }
+    return { group: g, anim, rest: 0 }
   } },
-  { id: 'gate', name: 'Approval gate', kind: 'Animated · grounded and floating', aspect: 0.8, uses: 'Wherever your approval is the subject: the plays’ gates, “You approve each stage”.', build() {
+  { id: 'gate', name: 'Through the gate', aspect: 0.9, uses: 'Your approval: the plays’ gates, “You approve each stage”.', build() {
     const T = THEMES[theme], g = new THREE.Group()
-    g.add(profile(spanShape(3, 0), 'x', T.stone, 0, 0))
+    g.add(profile(spanShape(5, 0), 'x', T.stone, 0, 0))
     const { mesh, height } = gateWall(0, 0, 0, 'x', T.stone); g.add(mesh)
     const e = emblem('circle'), y0 = height + 0.3, y1 = height + 1.35; g.add(e)
-    // In: it rises and spins into place. Out: it sinks back into the wall's top, out of sight.
-    const anim = t => { const k = swing(t, 7, 3.4, 2.6, 0.8), up = ease3(k); e.position.y = y0 + (y1 - y0) * up - (1 - k) * 0.6; e.rotation.y = Math.PI / 4 - (1 - k) ** 4 * SPINS * Math.PI * 2; e.visible = k > 0.02 }
-    return { group: g, anim, rest: 3.5, fit: [3.5] }
+    const orb = makeOrb(); g.add(orb)
+    // The orb walks into the doorway; the circle rises and spins into place; then it all plays back.
+    const anim = t => {
+      orb.position.set(keys(t, 9, [[0, -2.2], [1.4, 0], [7, 0], [8.4, -2.2], [9, -2.2]]), HOVER + Math.sin(t * 1.7) * 0.05, 0)
+      const k = keys(t, 9, [[0, 0], [1.4, 0], [4.8, 1], [6.2, 1], [7, 0]], x => x)
+      e.visible = k > 0.01; e.position.y = y0 + (y1 - y0) * ease3(k) - (1 - k) * 0.6; e.rotation.y = Math.PI / 4 - (1 - k) ** 4 * SPINS * Math.PI * 2
+    }
+    return { group: g, anim, rest: 5.5 }
   } },
-  { id: 'columns', name: 'Columns and finials', kind: 'Animated · grounded', aspect: 1, uses: 'Components and Patterns: the Patterns workflow, the components guide.', build() {
+  { id: 'columns', name: 'Columns and finials', aspect: 1, uses: 'Components and Patterns: the Patterns workflow, the components guide.', build() {
     const T = THEMES[theme], g = new THREE.Group()
-    const SPOTS = [[-2, 0, -0.5], [0, -1, 0], [2, 0, -0.9], [-1, 2, -1.1], [1, 2, -0.4]], COL = [DONE.page[2], RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
-    const fins = SPOTS.map(([x, z, top], i) => { const c = box(1, top - BASE, 1, T.stone, x, (top + BASE) / 2, z); const f = finial(i, COL[i]); f.position.set(x, top - 0.3, z); g.add(c, f); return { f, top } })
-    const anim = t => fins.forEach(({ f, top }, i) => { const k = clamp01(swing(t, 6, 2.2, 2.6, 1.2) * 1.6 - i * 0.15); f.position.y = top - 0.3 + 0.6 * ease3(k) })
-    return { group: g, anim, rest: 2.5, fit: [2.5] }
+    // The orb waits on the middle column; finials come up out of the others, each through an opening that closes behind it.
+    g.add(box(1, -BASE, 1, T.stone, 0, BASE / 2, 0))
+    const plate = disc(0.27, 0.04, T.stone, 0, 0.02, 0), orb = makeOrb(); orb.position.y = HOVER; g.add(plate, orb)
+    const SPOTS = [[-2, 0, -0.5], [0, -2, -0.3], [2, 0, -0.9], [-1, 2, -1.1], [1, 2, -0.4]], COL = [DONE.page[2], RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
+    const fins = SPOTS.map(([x, z, top], i) => { const c = box(1, top - BASE, 1, T.stone, x, (top + BASE) / 2, z), f = finial(i, COL[i]), hl = hole(); f.position.set(x, 0, z); hl.position.set(x, 0, z); g.add(c, f, hl); return { f, hl, top } })
+    const anim = t => {
+      const k = MECH(t)
+      tintK(plate, T.lit, clamp01(k * 4)); orb.userData.setColor(new THREE.Color(T.primary).lerp(new THREE.Color(T.lit), clamp01(k * 4))); orb.position.y = HOVER + Math.sin(t * 1.7) * 0.05
+      fins.forEach(({ f, hl, top }, i) => emerge(f, hl, top, clamp01(k * 1.6 - i * 0.15)))
+    }
+    return { group: g, anim, rest: REST }
   } },
-  { id: 'stairway', name: 'Color stairway', kind: 'Animated · grounded', aspect: 1.6, wide: true, uses: 'Color: the palette tool, the color guide, the dark mode tool.', build() {
+  { id: 'stairway', name: 'The color stairway opens the way', aspect: 1.6, wide: true, uses: 'Color: the palette tool, the color guide, the dark mode tool.', build() {
     const T = THEMES[theme], g = new THREE.Group(), N = RAMP.length, w = 3 / N, h = -BASE
     g.add(profile(spanShape(1, 0), 'x', T.stone, -2, 0), profile(spanShape(2, -1.5), 'x', T.stone, 2.5, 0))
-    const stone = new THREE.Color(T.stone)
     const cols = RAMP.map((c, i) => { const m = box(w, h, 1, T.stone, -1.5 + w / 2 + i * w, -h / 2, 0); g.add(m); return m })
-    const anim = t => { const k = swing(t, 7.5, 2.4, 2.4, 2.4); cols.forEach((m, i) => { const e = inOut(clamp01(k * 1.9 - i * (0.9 / N))); m.position.y = -h / 2 - (1.5 / N) * (i + 1) * e; m.material.color.copy(stone).lerp(new THREE.Color(RAMP[i]), e); if (theme === 'dark') { m.material.emissive.copy(m.material.color); m.material.emissiveIntensity = 0.22 * e } }) }
-    return { group: g, anim, rest: 2.5, fit: [0, 2.5] }
+    const path = [V(-2, HOVER), ...RAMP.map((c, i) => V(-1.5 + w / 2 + i * w, -(1.5 / N) * (i + 1) + HOVER)), V(3, -1.5 + HOVER)]
+    const orb = makeOrb(); g.add(orb)
+    // The orb waits at the top until the columns have stepped down into a stair, then goes down it; then back up, and the stair closes.
+    const anim = t => {
+      const k = keys(t, 10.4, [[0, 0], [2.4, 1], [7.4, 1], [9.8, 0], [10.4, 0]], x => x), s = keys(t, 10.4, [[0, 0], [2.6, 0], [4.2, 1], [5.6, 1], [7.2, 0]])
+      cols.forEach((m, i) => { const e = inOut(clamp01(k * 1.9 - i * (0.9 / N))); m.position.y = -h / 2 - (1.5 / N) * (i + 1) * e; tintK(m, RAMP[i], e) })
+      orb.position.copy(along(path, s)); orb.position.y += Math.sin(t * 1.7) * 0.05
+      orb.userData.setColor(new THREE.Color(T.primary).lerp(new THREE.Color(RAMP[8]), clamp01(s * 3)))
+    }
+    return { group: g, anim, rest: 5 }
   } },
 
   { group: 'Marks', intro: 'Floating: the logo’s shapes and the mark, held in the air above the stone.' },
-  { id: 'emblems', name: 'The three shapes', kind: 'Animated · floating', aspect: 1.2, uses: 'Brand moments: the closing band, loading, social images.', build() {
+  { id: 'emblems', name: 'The three shapes', aspect: 1.2, uses: 'Brand moments: the closing band, loading, social images.', build() {
     const g = new THREE.Group()
-    const es = [['circle', -1.1, 0.3, 0.4], ['square', 0, 0.8, 0], ['triangle', 1.1, 0.1, -0.4]].map(([k, x, y, z], i) => { const e = emblem(k); e.position.set(x, y, z); e.rotation.y = Math.PI / 4; e.userData.y = y; g.add(e); return e })
+    const es = [['circle', -1.1, 0.3, 0.4], ['square', 0, 0.8, 0], ['triangle', 1.1, 0.1, -0.4]].map(([k, x, y, z]) => { const e = emblem(k); e.position.set(x, y, z); e.rotation.y = Math.PI / 4; e.userData.y = y; g.add(e); return e })
     const anim = t => es.forEach((e, i) => { e.position.y = e.userData.y + Math.sin(t * 1.1 + i * 2.1) * 0.12; e.rotation.y = Math.PI / 4 + Math.sin(t * 0.6 + i * 1.7) * 0.25 })
-    return { group: g, anim, rest: 0, fit: [0, 1.4, 2.9] }
+    return { group: g, anim, rest: 0 }
   } },
-  { id: 'mark', name: 'The mark over the dais', kind: 'Animated · floating over grounded', aspect: 0.8, uses: 'The end of the story: the home page’s last section, the brand band, social images.', build() {
+  { id: 'mark', name: 'The mark over the dais', aspect: 0.8, uses: 'The end of the story: the home page’s last section, the brand band, social images.', build() {
     const T = THEMES[theme], g = new THREE.Group()
     g.add(box(1, -BASE, 1, T.stone, 0, BASE / 2, 0), disc(0.45, 0.2, T.stone, 0, 0.1, 0))
     const m = logoMark(); m.scale.setScalar(0.8); m.position.y = 1.9; g.add(m)
-    const anim = t => { m.rotation.y = Math.PI / 4 + t * 0.5; m.position.y = 1.9 + Math.sin(t * 1.2) * 0.06 }
-    return { group: g, anim, rest: 0, fit: [0, Math.PI / 2 / 0.5 * 0.5] }
+    const anim = t => { m.rotation.y = Math.PI / 4 + Math.sin(t * 0.5) * 0.6; m.position.y = 1.9 + Math.sin(t * 1.2) * 0.06 }
+    return { group: g, anim, rest: 0 }
   } },
 
   { group: 'The orb', intro: 'Where you are. It takes on the color of the last activator it passed.' },
-  { id: 'orb-plate', name: 'Orb on an activator', kind: 'Animated · floating over grounded', aspect: 1.2, uses: '“You are here”: the current step in a timeline, the Connect page.', build() {
+  { id: 'orb-plate', name: 'Orb on an activator', aspect: 1.2, uses: '“You are here”: the current step in a timeline, the Connect page.', build() {
     const T = THEMES[theme], g = new THREE.Group()
     g.add(profile(spanShape(3, 0), 'x', T.stone, 0, 0))
     const plate = disc(0.27, 0.04, T.stone, 0, 0.02, 0); g.add(plate)
-    const orb = makeOrb(); orb.position.y = 0.55; g.add(orb)
-    const SEQ = [DONE.survey, T.lit, DONE.page[2], DONE.bell, RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2], DONE.build, DONE.figma], cur = new THREE.Color(SEQ[0])
-    const anim = t => { const want = new THREE.Color(SEQ[Math.floor(t / 2.2) % SEQ.length]); cur.lerp(want, 0.08); orb.userData.setColor(cur); tint(plate, cur); orb.position.y = 0.55 + Math.sin(t * 1.7) * 0.07 + Math.sin(t * 0.9) * 0.03 }
-    return { group: g, anim, rest: 0, fit: [0], orb }
+    const orb = makeOrb(); orb.position.y = HOVER; g.add(orb)
+    const SEQ = [DONE.survey, T.lit, DONE.page[2], DONE.bell, RAMP[8], DONE.teal[2], DONE.clay[2], DONE.sage[2], DONE.build, DONE.figma]
+    const anim = t => {
+      const i = Math.floor(t / 2.2), f = clamp01((t % 2.2) / 0.5), c = new THREE.Color(SEQ[(i + SEQ.length - 1) % SEQ.length]).lerp(new THREE.Color(SEQ[i % SEQ.length]), inOut(f))
+      orb.userData.setColor(c); tintK(plate, c, 1); orb.position.y = HOVER + Math.sin(t * 1.7) * 0.07 + Math.sin(t * 0.9) * 0.03
+    }
+    return { group: g, anim, rest: 1 }
   } },
-  { id: 'orb', name: 'The orb alone', kind: 'Animated · floating', aspect: 1, uses: 'A small accent: beside a heading, a loading state, an icon-sized “working”.', build() {
+  { id: 'orb', name: 'The orb alone', aspect: 1, uses: 'A small accent: beside a heading, a loading state, an icon-sized “working”.', pad: 0.5, build() {
     const g = new THREE.Group(), orb = makeOrb(); g.add(orb)
     const anim = t => { orb.position.y = Math.sin(t * 1.7) * 0.07 + Math.sin(t * 0.9) * 0.03 }
-    return { group: g, anim, rest: 0, fit: [0], orb, pad: 0.5 }
+    return { group: g, anim, rest: 0 }
   } },
 
-  { group: 'Mechanisms', intro: 'Each piece of work, finished, on a ledge: the colored parts the stone carries.' },
-  { id: 'armillary', name: 'Armillary (assess)', kind: 'Animated · grounded', aspect: 1, uses: 'Looking at what exists: Audit, the assess play.', build() {
+  { group: 'Mechanisms', intro: 'Each piece of work on a ledge. Animated, it plays in from stone and back; static, it shows the finished piece.' },
+  { id: 'armillary', name: 'Armillary (assess)', aspect: 1, uses: 'Looking at what exists: Audit, the assess play.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge(), box(0.3, 0.42, 0.3, T.stone, 0, 0.21, 0), box(0.5, 0.08, 0.5, T.stone, 0, 0.04, 0))
     const arm = new THREE.Group(); arm.position.y = 0.92; g.add(arm)
-    const rings = [0.42, 0.36, 0.3].map(r => { const m = tint(new THREE.Mesh(new THREE.TorusGeometry(r, 0.032, 12, 64), mat(T.stone)), DONE.survey); arm.add(m); return m })
-    arm.add(tint(new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), mat(T.stone)), DONE.survey))
-    const anim = t => { rings[1].rotation.set(0, Math.PI / 2 + t * 0.4, 0); rings[2].rotation.set(0.5 + t * 0.3, Math.PI / 4, 0.9); arm.rotation.y = t * 0.15 }
-    return { group: g, anim, rest: 0, fit: [0] }
+    const parts = [0.42, 0.36, 0.3].map(r => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.032, 12, 64), mat(T.stone)); arm.add(m); return m })
+    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), mat(T.stone)); arm.add(hub)
+    const [r1, r2, r3] = parts
+    const anim = t => {
+      const k = MECH(t), e = ease3(k)
+      r1.rotation.set((1 - e) * Math.PI / 2, 0, 0); r2.rotation.set((1 - e) * Math.PI / 2, e * Math.PI / 2, 0); r3.rotation.set((1 - e) * Math.PI / 2 + e * 0.5, e * Math.PI / 4, e * 0.9)
+      arm.rotation.y = (1 - e) * Math.PI * 2;[r1, r2, r3, hub].forEach((m, i) => tintK(m, DONE.survey, stagger(k, i, 4, 0.4)))
+    }
+    return { group: g, anim, rest: REST }
   } },
-  { id: 'stele', name: 'Stele (DESIGN.md)', kind: 'Static · grounded', aspect: 1, uses: 'Documents: the DESIGN.md and DECISIONS.md file pages.', build() {
+  { id: 'stele', name: 'Stele (DESIGN.md)', aspect: 1, uses: 'Documents: the DESIGN.md and DECISIONS.md file pages.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
-    DONE.page.forEach((c, i) => g.add(tint(box(0.62 - i * 0.04, 0.22, 0.62 - i * 0.04, T.stone, 0, 0.11 + i * 0.24, 0), c)))
-    return { group: g }
+    const slabs = DONE.page.map((c, i) => { const m = box(0.62 - i * 0.04, 0.22, 0.62 - i * 0.04, T.stone, 0, 0.11 + i * 0.24, 0); m.userData.y = m.position.y; g.add(m); return m })
+    const anim = t => { const k = MECH(t); slabs.forEach((m, i) => { const e = stagger(k, i, slabs.length, 0.7); m.visible = e > 0; m.position.y = m.userData.y + 1.6 * (1 - e); tintK(m, DONE.page[i], Math.min(1, e * 1.4)) }) }
+    return { group: g, anim, rest: REST }
   } },
-  { id: 'type', name: 'Type slabs', kind: 'Static · grounded', aspect: 1, uses: 'Type: the type scale tool, the typography guide.', build() {
+  { id: 'type', name: 'Type slabs', aspect: 1, uses: 'Type: the type scale tool, the typography guide.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
-    DONE.teal.forEach((c, i) => { const h = 0.22 * 1.25 ** (i * 1.7); g.add(tint(box(0.3, h, 0.6, T.stone, -0.8 + i * 0.4, h / 2, 0), c)) })
-    return { group: g }
+    const slabs = DONE.teal.map((c, i) => { const h = 0.22 * 1.25 ** (i * 1.7); const m = box(0.3, h, 0.6, T.stone, -0.8 + i * 0.4, h / 2, 0); m.userData.h = h; g.add(m); return m })
+    const anim = t => { const k = MECH(t); slabs.forEach((m, i) => { const e = stagger(k, i, slabs.length); m.scale.y = Math.max(e, 0.001); m.position.y = (m.userData.h * e) / 2; tintK(m, DONE.teal[i], e) }) }
+    return { group: g, anim, rest: REST }
   } },
-  { id: 'shape', name: 'Shape blocks', kind: 'Static · grounded', aspect: 1, uses: 'Shape and elevation: the shape guide, the depth guide.', build() {
+  { id: 'shape', name: 'Shape blocks', aspect: 1, uses: 'Shape and elevation: the shape guide, the depth guide.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
-    ;[0, 0.06, 0.12, 0.19].forEach((r, i) => {
+    const blocks = [0, 0.06, 0.12, 0.19].map((r, i) => {
       const s = new THREE.Shape(), w = 0.19
       s.moveTo(-w + r, -w); s.lineTo(w - r, -w); s.quadraticCurveTo(w, -w, w, -w + r); s.lineTo(w, w - r); s.quadraticCurveTo(w, w, w - r, w); s.lineTo(-w + r, w); s.quadraticCurveTo(-w, w, -w, w - r); s.lineTo(-w, -w + r); s.quadraticCurveTo(-w, -w, -w + r, -w)
       const geo = new THREE.ExtrudeGeometry(s, { depth: 0.36, bevelEnabled: false, curveSegments: 12 }); geo.rotateX(-Math.PI / 2)
-      const m = tint(new THREE.Mesh(geo, mat(T.stone)), DONE.clay[i]); m.position.set(-0.25 + (i % 2) * 0.5, 0, (Math.floor(i / 2) - 0.5) * 0.5); g.add(m)
+      const m = new THREE.Mesh(geo, mat(T.stone)); m.position.set(-0.25 + (i % 2) * 0.5, 0, (Math.floor(i / 2) - 0.5) * 0.5); g.add(m); return m
     })
-    return { group: g }
+    const anim = t => { const k = MECH(t); blocks.forEach((m, i) => { const e = stagger(k, i, blocks.length); m.rotation.y = (Math.PI / 2) * e; tintK(m, DONE.clay[i], e) }) }
+    return { group: g, anim, rest: REST }
   } },
-  { id: 'spacing', name: 'Spacing pillars', kind: 'Static · grounded', aspect: 1, uses: 'Spacing and layout: the spacing guide.', build() {
+  { id: 'spacing', name: 'Spacing frame', aspect: 1, uses: 'Spacing and layout: the spacing guide.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
-    let x = -0.95
-    ;[0, 0.12, 0.3, 0.6].concat([0]).forEach((gap, i) => { g.add(tint(box(0.14, 1.1, 0.14, T.stone, x, 0.55, 0), DONE.sage[i])); x += 0.14 + [0.12, 0.3, 0.6, 1.08][i] * 0.75 })
-    return { group: g }
+    // Two tracks joined at the top; the bars start stacked at the bottom and slide up to the spacing scale.
+    const H = 1.9, half = 0.42
+    g.add(box(0.08, H, 0.08, T.stone, -half, H / 2, 0), box(0.08, H, 0.08, T.stone, half, H / 2, 0), box(2 * half + 0.08, 0.08, 0.08, T.stone, 0, H - 0.04, 0))
+    const GAPS = [0.07, 0.18, 0.36, 0.65], bars = []
+    let y1 = 0.12
+    for (let i = 0; i < 5; i++) { const m = box(2 * half - 0.08, 0.07, 0.16, T.stone, 0, 0, 0); m.userData.y0 = 0.035 + i * 0.07; m.userData.y1 = y1 + 0.035; y1 += 0.07 + (GAPS[i] ?? 0); g.add(m); bars.push(m) }
+    // The top bar leaves first, so no bar passes another.
+    const anim = t => { const k = MECH(t); bars.forEach((m, i) => { const e = stagger(k, bars.length - 1 - i, bars.length, 0.5); m.position.y = m.userData.y0 + (m.userData.y1 - m.userData.y0) * e; tintK(m, DONE.sage[i], e) }) }
+    return { group: g, anim, rest: REST }
   } },
-  { id: 'tokens', name: 'Token column', kind: 'Static · grounded', aspect: 1, uses: 'Tokens: the token build, the validator, the Figma export.', build() {
+  { id: 'tokens', name: 'Token column', aspect: 1, uses: 'Tokens: the token build, the validator, the Figma export.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
-    ;[DONE.page[3], RAMP[7], DONE.teal[2], DONE.clay[2], DONE.sage[2]].forEach((c, i) => g.add(tint(box(0.56, 0.23, 0.56, T.stone, 0, 0.115 + i * 0.25, 0), c)))
+    const COL = [DONE.page[3], RAMP[7], DONE.teal[2], DONE.clay[2], DONE.sage[2]]
+    const bands = COL.map((c, i) => { const m = box(0.56, 0.23, 0.56, T.stone, 0, 0.115 + i * 0.25, 0); g.add(m); return m })
     g.add(box(0.66, 0.1, 0.66, T.stone, 0, 1.3, 0))
-    return { group: g }
+    const anim = t => { const k = MECH(t); bands.forEach((m, i) => tintK(m, COL[i], stagger(k, i, bands.length, 0.6))) }
+    return { group: g, anim, rest: REST }
   } },
-  { id: 'bell', name: 'Bell (voice and tone)', kind: 'Animated · grounded', aspect: 1, uses: 'Words: the content and voice guides.', build() {
+  { id: 'bell', name: 'Bell (voice and tone)', aspect: 1, uses: 'Words: the content and voice guides.', build() {
     const T = THEMES[theme], g = new THREE.Group(); g.add(ledge())
     g.add(box(0.08, 0.9, 0.08, T.stone, -0.3, 0.45, 0), box(0.08, 0.9, 0.08, T.stone, 0.3, 0.45, 0), box(0.7, 0.08, 0.1, T.stone, 0, 0.92, 0))
     const pivot = new THREE.Group(); pivot.position.y = 0.88; g.add(pivot)
-    const bell = tint(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.19, 0.3, 24, 1, true), mat(T.stone, { side: THREE.DoubleSide })), DONE.bell); bell.position.y = -0.2; pivot.add(bell)
-    const anim = t => { const u = t % 5; pivot.rotation.x = u < 2.4 ? Math.sin(u * Math.PI * 2.5) * (1 - u / 2.4) * 0.45 : 0 }
-    return { group: g, anim, rest: 3, fit: [3] }
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.19, 0.3, 24, 1, true), mat(T.stone, { side: THREE.DoubleSide })); bell.position.y = -0.2; pivot.add(bell)
+    const anim = t => { const k = MECH(t); tintK(bell, DONE.bell, ease3(k)); pivot.rotation.x = Math.sin(k * Math.PI * 4) * (1 - k) * 0.5 }
+    return { group: g, anim, rest: REST }
   } },
 ]
 
@@ -372,11 +469,11 @@ function setup(card) {
   const made = card.piece.build()
   scene.add(made.group)
   Object.assign(card, { scene, group: made.group, anim: made.anim, rest: made.rest ?? 0, camera: new THREE.OrthographicCamera() })
-  card.piece.fitTimes = made.fit ?? [0]
-  card.piece.pad = made.pad ?? card.piece.pad
+  // Fitted to everywhere the piece goes during its loop.
+  card.piece.fitTimes = made.anim ? Array.from({ length: 22 }, (_, i) => i * 0.5) : [0]
   fit(card)
   size(card)
-  draw(card, reduce || !card.anim ? card.rest : clock)
+  draw(card, still(card) ? card.rest : clock)
 }
 function size(card) { const r = devicePixelRatio || 1, w = card.canvas.clientWidth; card.canvas.width = Math.round(w * r); card.canvas.height = Math.round((w / card.aspect) * r) }
 function draw(card, t, target = card.canvas) {
@@ -388,8 +485,8 @@ function draw(card, t, target = card.canvas) {
 function download(card) {
   const c = document.createElement('canvas'), w = card.canvas.clientWidth * 2
   c.width = Math.round(w); c.height = Math.round(w / card.aspect)
-  draw(card, reduce || !card.anim ? card.rest : clock, c)
-  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${card.piece.id}-${theme}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) })
+  draw(card, still(card) ? card.rest : clock, c)
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${card.piece.id}-${theme}${card.mode === 'static' ? '-static' : ''}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) })
 }
 
 // ─── the page ────────────────────────────────────────────────────────────────
@@ -398,9 +495,10 @@ let grid
 for (const p of PIECES) {
   if (p.group) { sheet.insertAdjacentHTML('beforeend', `<h2>${p.group}</h2><p class="intro">${p.intro}</p>`); grid = document.createElement('div'); grid.className = 'grid'; sheet.append(grid); continue }
   const el = document.createElement('div'); el.className = `card${p.wide ? ' wide' : ''}`
-  el.innerHTML = `<canvas role="img" aria-label="${p.name}"></canvas><h3>${p.name}</h3><p class="meta">${p.kind}</p><p class="uses">${p.uses}</p><button>Download PNG</button>`
+  el.innerHTML = `<canvas role="img" aria-label="${p.name}"></canvas><h3>${p.name}</h3><div class="mode" role="group" aria-label="Version"><button data-m="animated" aria-pressed="true">Animated</button><button data-m="static" aria-pressed="false">Static</button></div><p class="uses">${p.uses}</p><button>Download PNG</button>`
   grid.append(el)
-  const card = { piece: p, el, canvas: el.querySelector('canvas'), aspect: p.aspect, visible: true }
+  const card = { piece: p, el, canvas: el.querySelector('canvas'), aspect: p.aspect, visible: true, mode: 'animated' }
+  el.querySelectorAll('[data-m]').forEach(b => (b.onclick = () => { card.mode = b.dataset.m; el.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(card, still(card) ? card.rest : clock) }))
   el.querySelector('button').onclick = () => download(card)
   cards.push(card)
 }
@@ -408,9 +506,11 @@ const io = new IntersectionObserver(es => es.forEach(e => { const c = cards.find
 cards.forEach(c => io.observe(c.el))
 
 let clock = 0, last = performance.now()
+/** Whether a card shows its finished moment instead of playing: its own Static choice, or reduced motion. */
+const still = c => reduce || !c.anim || c.mode === 'static'
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now
-  if (!reduce) { clock += dt; for (const c of cards) if (c.anim && c.visible) draw(c, clock) }
+  if (!reduce) { clock += dt; for (const c of cards) if (!still(c) && c.visible) draw(c, clock) }
   requestAnimationFrame(frame)
 }
 
@@ -418,8 +518,8 @@ const themeBtn = document.getElementById('theme')
 function applyTheme() { document.documentElement.dataset.theme = theme; themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark'; cards.forEach(setup) }
 themeBtn.onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme() }
 document.querySelectorAll('[data-bg]').forEach(b => (b.onclick = () => { document.body.classList.toggle('raised', b.dataset.bg === 'raised'); document.querySelectorAll('[data-bg]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }))
-const rm = document.getElementById('rm'); rm.checked = reduce; rm.onchange = () => { reduce = rm.checked; cards.forEach(c => draw(c, reduce || !c.anim ? c.rest : clock)) }
-addEventListener('resize', () => cards.forEach(c => { size(c); draw(c, reduce || !c.anim ? c.rest : clock) }))
+const rm = document.getElementById('rm'); rm.checked = reduce; rm.onchange = () => { reduce = rm.checked; cards.forEach(c => draw(c, still(c) ? c.rest : clock)) }
+addEventListener('resize', () => cards.forEach(c => { size(c); draw(c, still(c) ? c.rest : clock) }))
 
 const q = new URLSearchParams(location.search)
 if (q.get('theme')) theme = q.get('theme')

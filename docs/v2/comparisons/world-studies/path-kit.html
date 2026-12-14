@@ -465,14 +465,21 @@ function build() {
   walk(2, shape)
   d = 1
 
-  // 8. Spacing: columns that start side by side slide apart to the spacing scale, turning sage.
+  // 8. Spacing: a frame of two tracks joined at the top; bars stacked at its foot slide up to the spacing scale, turning sage.
   const spacing = add({ id: 'spacing', title: 'Set the spacing scale', sub: 'spacing.json' })
   walk(5, spacing)
   const spacingT = last() - 2
   { ledges(spacing, -3, -1)
-    const y = cur.y, f = fwd().slice(), start = at(-3.45, 1), gaps = [0, 0.12, 0.3, 0.6, 1.08]
-    const pillars = gaps.map((g, i) => { const m = box(0.14, 1.1, 0.14, T.stone, start.x, y + 0.55, start.z); own(spacing, m); m.userData.a = i * 0.14; m.userData.b = i * 0.14 + g * 1.5; return m })
-    spacing.anim = k => pillars.forEach((m, i) => { const e = 1 - (1 - k) ** 3, o = m.userData.a + (m.userData.b - m.userData.a) * e; m.position.x = start.x + f[0] * o; m.position.z = start.z + f[1] * o; tint(m, DONE.sage[i], e) }) }
+    const y = cur.y, f = fwd().slice(), c = at(-2, 1), H = 1.9, half = 0.42
+    const along = (l, w) => [f[0] ? l : w, f[1] ? l : w] // sizes along the walkway and across it
+    const post = o => { const [sx, sz] = along(0.08, 0.08); return box(sx, H, sz, T.stone, c.x + f[0] * o, y + H / 2, c.z + f[1] * o) }
+    const [bx, bz] = along(2 * half + 0.08, 0.08)
+    own(spacing, post(-half), post(half), box(bx, 0.08, bz, T.stone, c.x, y + H - 0.04, c.z))
+    const GAPS = [0.07, 0.18, 0.36, 0.65], bars = []
+    let top = 0.12
+    for (let i = 0; i < 5; i++) { const [sx, sz] = along(2 * half - 0.08, 0.16), m = box(sx, 0.07, sz, T.stone, c.x, 0, c.z); m.userData.y0 = y + 0.035 + i * 0.07; m.userData.y1 = y + top + 0.035; top += 0.07 + (GAPS[i] ?? 0); own(spacing, m); bars.push(m) }
+    // The top bar leaves first, so no bar passes another.
+    spacing.anim = k => bars.forEach((m, i) => { const e = stagger(k, bars.length - 1 - i, bars.length); m.position.y = m.userData.y0 + (m.userData.y1 - m.userData.y0) * e; tint(m, DONE.sage[i], e) }) }
   trigger(spacing, spacingT, DONE.sage[2])
   walk(1, spacing)
 
@@ -566,16 +573,22 @@ function build() {
       const g = [() => new THREE.SphereGeometry(0.2, 28, 20), () => new THREE.BoxGeometry(0.3, 0.3, 0.3).rotateY(Math.PI / 4), () => new THREE.ConeGeometry(0.22, 0.42, 32), () => new THREE.TorusGeometry(0.15, 0.065, 16, 40).rotateY(Math.PI / 4)][i % 4]()
       return new THREE.Mesh(g, mat(T.stone))
     }
+    // An opening in a column's top: it opens, the finial rises through it, and it closes behind.
+    const hole = () => { const g = new THREE.CircleGeometry(0.3, 40); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat('#000000', { emissive: theme === 'dark' ? '#090b0e' : '#6c7586', ei: 1 })); m.visible = false; return m }
     const cols = SPOTS.map(([dx, dz, off], i) => {
       const top = cur.y + off, h = top - BASE, col = box(1, h, 1, T.stone, c.x + dx, BASE + h / 2, c.z + dz)
-      const f = finial(i); col.add(f); f.userData.owner = pat; pat.parts.push(f); own(pat, col)
-      return { col, f, y: col.position.y, h, color: FIN[i % FIN.length] }
+      const f = finial(i), hl = hole(); col.add(f, hl); f.userData.owner = pat; pat.parts.push(f); own(pat, col)
+      f.geometry.computeBoundingBox()
+      return { col, f, hl, ext: -f.geometry.boundingBox.min.y, y: col.position.y, h, color: FIN[i % FIN.length] }
     })
     pat.anim = k => cols.forEach((o, i) => {
-      const e = stagger(Math.min(1, k * 1.4), i, cols.length, 0.6), f = stagger(Math.max(0, (k - 0.4) / 0.6), i, cols.length, 0.6)
+      const e = stagger(Math.min(1, k * 1.4), i, cols.length, 0.6), f = Math.max(0, Math.min(1, ((k - 0.4) / 0.6) * 1.6 - (i / cols.length) * 0.6))
       o.col.position.y = o.y - 9 * (1 - e)
-      o.f.position.y = o.h / 2 - 0.3 + 0.6 * f // up out of the column's top
-      tint(o.f, o.color, f)
+      const ez = t => 1 - (1 - Math.max(0, Math.min(1, t))) ** 3
+      const open = ez(f / 0.25), rise = ez((f - 0.2) / 0.55), close = ez((f - 0.75) / 0.25), sc = open * (1 - close)
+      o.hl.visible = sc > 0.01; o.hl.scale.setScalar(Math.max(sc, 0.01)); o.hl.position.y = o.h / 2 + 0.004
+      o.f.visible = rise > 0; o.f.position.y = o.h / 2 - o.ext - 0.05 + (2 * o.ext + 0.054) * rise // up through the opening, to sit on the top
+      tint(o.f, o.color, rise)
     }) }
 
   // The orb: where you are (D61). A lit sphere with a bright center that lights the stone near it.
