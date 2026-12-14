@@ -13,6 +13,10 @@
 
 ## Session log
 
+### 2026-12-14 — V8.4, plain words and the segmented switch
+
+- Owner: "One run of Start" is jargon. The section is now "Building a design system with Sistema" and the cue "See how it works". New principle in content-principles section 7 (name the activity, not the workflow) and a blocking check, `content.workflow-as-noun`, over content and built pages. The mode switch is a segmented control again, small, under the box. Keep an eye on the brand band's three cards: with the page as it is, they repeat the hero's choices (owner; no change yet). Next: the scene on the home page.
+
 ### 2026-12-14 — V8.4, the home page built
 
 - Home page rebuilt from `home-content.md`: the D62 headline, the line under it, the prompt box opening on the MCP request with a quiet link to the paste-in prompt (D63; `prompt_copied` now records `mode`), the Start run as a list of steps built from the journey model with the home page's words (`src/lib/journey/story.ts`, tested against the workflows), the Maintain close, and the brand band with three goal cards. The Library row is dropped (open with the owner). Choice labels renamed to the goal names; the nav, footer, and entry pages keep the old names until V8.2. DESIGN.md and DECISIONS.md record the new patterns. Checked at 1280 (light, dark) and 390.

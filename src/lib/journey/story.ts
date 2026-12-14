@@ -1,5 +1,5 @@
 /**
- * The home page's Start run (V8.4, docs/v2/v8-brief/home-content.md): one section per step,
+ * The home page's walk through building a design system (V8.4, docs/v2/v8-brief/home-content.md): one section per step,
  * in the order the journey model gives. The words are the home page's; the order, the
  * approvals, what's optional, and the files each step writes come from the play contracts,
  * so the page can't list a step or a file the workflows don't have.

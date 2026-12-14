@@ -15,8 +15,8 @@
  * controls equals the padding. "Copied" shows in the button, so nothing reserves
  * space below the controls.
  *
- * The home page starts on the MCP request and draws the switch to a paste-in prompt as a quiet link
- * under the box (D63); other pages start on the prompt and keep the segmented switch above it.
+ * The home page starts on the MCP request, with a small segmented switch to the paste-in prompt
+ * under the box (D63); other pages start on the prompt with the switch above it.
  *
  * When a choice changes the prompt (owner, 2026-11-29), the box flashes yellow and
  * the words that changed get a yellow highlight, both fading out. A textarea can't
@@ -68,8 +68,8 @@ export function PromptBox({
   label?: string
   /** Which form the box opens on. */
   defaultMode?: 'prompt' | 'mcp'
-  /** The switch between forms: a segmented control above the box, or a quiet link under it. */
-  modeSwitch?: 'segmented' | 'link'
+  /** Where the segmented switch between forms sits: above the box, or small, under it. */
+  modeSwitch?: 'segmented' | 'below'
 }) {
   const choices = single ? [single] : suggestions
   const [top, setTop] = useState(initial ?? choices[0]?.id ?? WORK)
@@ -247,14 +247,17 @@ export function PromptBox({
         <p role="status" aria-live="polite" className="sr-only">{copied === 'ok' ? 'Copied. Paste it into your agent.' : copied === 'failed' ? 'Copy failed. Select the text and copy it.' : ''}</p>
         {copied === 'failed' && <p className="text-caption text-on-surface-muted m-0 mt-3">Copy failed. Select the text and copy it.</p>}
       </div>
-      {modeSwitch === 'link' && (
-        <p className={`text-body-sm text-on-surface-muted m-0 mt-4 ${center ? 'text-center' : ''}`}>
-          {mode === 'mcp' ? 'No MCP server? ' : ''}
-          <button type="button" onClick={() => switchMode(mode === 'mcp' ? 'prompt' : 'mcp')}
-            className={`underline underline-offset-2 text-on-surface-muted hover:text-on-surface rounded-radius-sm ${focusRing}`}>
-            {mode === 'mcp' ? 'Paste a prompt instead' : 'Use the MCP server instead'}
-          </button>
-        </p>
+      {modeSwitch === 'below' && (
+        <div className={`flex mt-4 ${center ? 'justify-center' : ''}`}>
+          <div role="group" aria-label="How to use Sistema" className="inline-flex p-0.5 rounded-radius-md bg-surface-hover">
+            {(['mcp', 'prompt'] as const).map(m => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchMode(m)}
+                className={`h-control-height-sm px-3 rounded-radius-sm text-body-sm text-on-surface-muted hover:text-on-surface aria-pressed:bg-surface-raised aria-pressed:text-on-surface aria-pressed:shadow-control transition-colors motion-reduce:transition-none ${focusRing}`}>
+                {m === 'prompt' ? 'Paste a prompt' : 'Use the MCP server'}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   )

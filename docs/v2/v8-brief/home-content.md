@@ -5,7 +5,7 @@
 ## Outline
 
 1. **Hero:** the headline, one line, the goal choice, and the starter, over the live scene.
-2. **The journey:** a Start run, one section per step, scrolling the scene. It continues from the hero.
+2. **The journey:** building a design system with Sistema, one section per step, scrolling the scene. It continues from the hero.
 3. **A finished system:** the end of the journey. The Relay example and its real outputs.
 4. **Keep it right:** the Maintain close.
 5. **The brand band:** as now, with the three goals as its cards.
@@ -32,7 +32,7 @@ One sentence per line, at every width.
 
 **Under the line** (as now): Grounded in principles from {n} sources, including Material, Carbon, Polaris, Primer, and WCAG 2.2.
 
-**The starter.** Today's prompt box, with two changes: the MCP request is the default, and the switch to a paste-in prompt becomes a quiet text link. Everything else stays: the three choices, Maintain's routes beneath it, the editable box, the yellow flash when the text changes, and Copy.
+**The starter.** Today's prompt box, with two changes: the MCP request is the default, and the segmented switch to a paste-in prompt moves under the box, smaller. Everything else stays: the three choices, Maintain's routes beneath it, the editable box, the yellow flash when the text changes, and Copy.
 
 The three choices, in the headline's order:
 
@@ -48,9 +48,9 @@ The box (MCP, the default):
 >
 > *Ask this in your agent once Sistema is connected.* [Connect Sistema] [Copy prompt]
 
-Under the box, small and muted: **No MCP server? Paste a prompt instead.** In prompt mode, it reads **Use the MCP server instead.**
+Under the box, small: a segmented switch, **Use the MCP server** (selected) and **Paste a prompt**.
 
-**Scroll cue at the bottom of the hero:** See a Start run
+**Scroll cue at the bottom of the hero:** See how it works
 
 > Notes
 > - The prompt box is `src/components/site/PromptBox.tsx`. The change is two props: the default mode, and the mode switch drawn as a link under the box in place of the segmented control above it. Workflow and play pages keep today's control.
@@ -62,14 +62,14 @@ Under the box, small and muted: **No MCP server? Paste a prompt instead.** In pr
 
 ---
 
-## 2. The journey: a Start run
+## 2. The journey: building a design system with Sistema
 
 Each step is a section beside the scene. A label above the heading marks approvals and optional steps. The files line lists what the step writes.
 
 **Opening section**
 
-> **One run of Start**
-> Scroll to follow it, from the first look at a project to a design system in the app. Each step lists the files it writes, so you can see what you'd have.
+> **Building a design system with Sistema**
+> What it's like, from the first look at your project to components. Your agent does the work, and you approve the direction and the foundations before anything is built on them. Each step lists the files it writes.
 
 **Your agent reads the project**
 It looks at the stack, the styles, and what already exists, then asks only what it couldn't find, such as who the product is for and which accessibility standard to meet. What it learns goes into `sistema.json` and DECISIONS.md, and a note in your agent instructions points every later session back to them.

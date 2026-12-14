@@ -320,6 +320,21 @@ const internalHistory: Rule = {
   },
 }
 
+/** A workflow or goal name used as a noun for one use of it: "a Start run", "one run of Start". */
+const WORKFLOW_AS_NOUN = /\b(?:a|an|one|the|each|every|this|that|your)\s+(?:Start|Upgrade|Maintain|Patterns|Audit|Update)\s+runs?\b|\bruns?\s+of\s+(?:Start|Upgrade|Maintain|Patterns|Audit|Update)\b/
+
+const workflowAsNoun: Rule = {
+  id: 'content.workflow-as-noun',
+  level: 'content',
+  description: 'Content and pages name the activity in plain words ("building a design system"), never a workflow or goal name as a noun for one use of it ("a Start run") (docs/v2/content-principles.md section 7).',
+  check(corpus) {
+    const out: Omit<Violation, 'rule' | 'level'>[] = []
+    const files = [...(corpus.contentFiles ?? []).filter(f => /\.(md|ya?ml)$/.test(f.path)), ...corpus.builtHtml]
+    for (const f of files) for (const m of matches(f.text, WORKFLOW_AS_NOUN)) out.push({ file: f.path, line: lineOf(f.text, m.index), message: `"${m[0]}": say what the person does, in plain words` })
+    return out
+  },
+}
+
 const stalePrinciplesPath: Rule = {
   id: 'content.stale-path',
   level: 'content',
@@ -406,6 +421,7 @@ export const SOURCE_RULES: Rule[] = [
   universalThresholds,
   stalePrinciplesPath,
   internalHistory,
+  workflowAsNoun,
   reviewDue,
 ]
 

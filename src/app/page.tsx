@@ -49,11 +49,11 @@ export default function Home() {
           </Link>
         </p>
         <div className="max-w-[820px] mx-auto">
-          <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} center defaultMode="mcp" modeSwitch="link" />
+          <PromptBox suggestions={suggestions} routes={routes} initial="workflow.start" defaultRoute={DEFAULT_ROUTE} center defaultMode="mcp" modeSwitch="below" />
         </div>
         <p className="text-center mt-12 mb-0">
           <a href="#start-run" className={`inline-flex items-center gap-1.5 text-label text-on-surface-muted no-underline hover:text-on-surface rounded-radius-sm ${focusRing}`}>
-            See a Start run <ArrowDown size={14} aria-hidden="true" />
+            See how it works <ArrowDown size={14} aria-hidden="true" />
           </a>
         </p>
       </section>
@@ -62,8 +62,8 @@ export default function Home() {
         <div className={`${section} py-16 md:py-24 grid md:grid-cols-[1fr_1.4fr] gap-10 md:gap-16`}>
           <div>
             <div className="md:sticky md:top-24">
-              <h2 className="text-heading-xl font-heading m-0">One run of Start</h2>
-              <p className="text-body text-on-surface-muted mt-4 mb-0 max-w-[40ch]">From the first look at a project to a design system in the app. Each step lists the files it writes, so you can see what you’d have.</p>
+              <h2 className="text-heading-xl font-heading m-0">Building a design system with Sistema</h2>
+              <p className="text-body text-on-surface-muted mt-4 mb-0 max-w-[40ch]">What it’s like, from the first look at your project to components. Your agent does the work, and you approve the direction and the foundations before anything is built on them. Each step lists the files it writes.</p>
             </div>
           </div>
           <ol className="list-none m-0 p-0 grid gap-10">
