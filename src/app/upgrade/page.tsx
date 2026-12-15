@@ -44,7 +44,7 @@ export default function UpgradePage() {
       <SplitSection title="Then you choose" aside={
         <OutputList plain items={[
           ['Bring it into Sistema', 'Your agent goes on to start a design system from the audit, keeping what’s consistent.', '/start'],
-          ['Fix specific findings', 'Each one comes with the maintenance route that does it.', '/maintain'],
+          ['Fix specific findings', 'Each one comes with the maintenance task that fixes it.', '/maintain'],
           ['Stop here', 'The report is yours either way.'],
         ]} />
       }>

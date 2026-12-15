@@ -22,7 +22,7 @@ export default function MaintainPage() {
         <MaintainSteps />
       </WideSection>
       <SplitSection title="What it draws on" aside={<DrawsOn goal="maintain" />}>
-        <p className="m-0">Each route reads Sistema’s guides for the reasoning, calls its tools for the numbers, and checks the work against its rules.</p>
+        <p className="m-0">Each task reads Sistema’s guides for the reasoning, calls its tools for the numbers, and checks the work against its rules.</p>
       </SplitSection>
     </main>
   )

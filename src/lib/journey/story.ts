@@ -83,7 +83,7 @@ export const STORY: Record<string, { title: string; text: string }> = {
   },
   'components.scaffold-core': {
     title: 'Components, when you want them',
-    text: 'Patterns builds core components on the foundations and shows them in every theme for your approval. Page examples and a reference site for the system, in Storybook or as a page in your app, come after if you want them.',
+    text: 'When you’re ready, your agent builds the core components on your foundations and shows each one in every theme for your approval. Example pages and a reference site for the system, in Storybook or as a page in your app, can follow.',
   },
 }
 

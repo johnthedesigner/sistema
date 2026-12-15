@@ -1,7 +1,7 @@
 ---
 id: workflow.update
 title: Update the system
-description: Day-to-day work on an established design system, from adding a component to auditing and planning, each run as a short route that starts by checking the system's current state.
+description: Day-to-day work on an established design system, from adding a component to auditing and planning, each a short, focused task that starts by checking the system's current state.
 entry: true
 start_with: project.orient
 routes:
@@ -20,4 +20,4 @@ routes:
   not-sure: { title: "Not sure yet: suggest what to do next", plays: [project.plan] }
 last_reviewed: 2026-11-28
 ---
-Use this after Start (and Patterns, if it ran) for ongoing work. Each session begins by orienting, then follows one route. `bring-in-existing-colors` also covers moving a Tailwind color config into the system. `tokens.figma-setup` skips itself when the team doesn't design in Figma. `not-sure` is for when the person doesn't know where to start: orient, then plan.
+Use this for ongoing work once the foundations are built (and the components, if the person wanted them). Each session begins by orienting, then follows one route. `bring-in-existing-colors` also covers moving a Tailwind color config into the system. `tokens.figma-setup` skips itself when the team doesn't design in Figma. `not-sure` is for when the person doesn't know where to start: orient, then plan.

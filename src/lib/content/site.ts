@@ -8,12 +8,8 @@ import type { Guide, Play, Workflow } from './parse'
 import { workflowUrl, playUrl } from './render'
 import type { Milestone, OpinionGroup, Topic } from './schema'
 
-export const MILESTONE_LABELS: Record<Milestone, string> = {
-  direction: 'Direction',
-  foundations: 'Foundations',
-  patterns: 'Patterns',
-  maintain: 'Update',
-}
+/** One set of milestone labels, shared with the journey's phases. */
+export { MILESTONE_LABEL as MILESTONE_LABELS } from '@/lib/journey'
 
 /** Chip colors per milestone, from the site's stage tokens. */
 const NEUTRAL_CHIP = { bg: 'var(--color-secondary-container)', color: 'var(--color-on-secondary-container)', border: 'transparent' }

@@ -321,7 +321,19 @@ const internalHistory: Rule = {
 }
 
 /** A workflow or goal name used as a noun for one use of it: "a Start run", "one run of Start". */
-const WORKFLOW_AS_NOUN = /\b(?:a|an|one|the|each|every|this|that|your)\s+(?:Start|Upgrade|Maintain|Patterns|Audit|Update)\s+runs?\b|\bruns?\s+of\s+(?:Start|Upgrade|Maintain|Patterns|Audit|Update)\b/
+const WF = '(?:Start|Upgrade|Maintain|Patterns|Audit)'
+const WF_VERBS = '(?:builds|takes|handles|creates|writes|adds|runs|shows|checks|makes|does|asks|reads|gives|starts|ends|covers|hands|finishes|produces|sets|records|leaves|follows|picks)'
+/**
+ * A workflow or goal name as a noun: "a Start run", "one run of Start"; as the subject of a sentence, "Patterns builds
+ * components", "Update the system handles"; or after a preposition, "after Start", "in Patterns" (not "with Start a").
+ */
+const WORKFLOW_AS_NOUN = new RegExp([
+  `\\b(?:a|an|one|the|each|every|this|that|your)\\s+(?:${WF.slice(3, -1)}|Update)\\s+runs?\\b`,
+  `\\bruns?\\s+of\\s+(?:${WF.slice(3, -1)}|Update)\\b`,
+  `\\b${WF}\\s+${WF_VERBS}\\b`,
+  `\\bUpdate the system\\s+${WF_VERBS}\\b`,
+  `\\b(?:[Aa]fter|[Bb]efore|[Dd]uring|[Uu]ntil|[Ii]n|[Ff]rom|[Ww]ith|[Ww]ithout|[Tt]hrough)\\s+${WF}\\b(?!\\s+(?:a|an|the|your|what|it|them|its|this|that|existing|accessibility|token|one|every|any)\\b)`,
+].join('|'))
 
 const workflowAsNoun: Rule = {
   id: 'content.workflow-as-noun',

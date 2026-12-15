@@ -152,8 +152,11 @@ describe('content.workflow-as-noun', () => {
   it('flags a workflow name used as a noun for one use', () => {
     expect(ids(corpus({ builtHtml: [html('<h2>One run of Start</h2><a>See a Start run</a>')] }), 'content.workflow-as-noun')).toHaveLength(2)
   })
+  it('flags a workflow name as the subject of a sentence or after a preposition', () => {
+    expect(ids(corpus({ builtHtml: [html('<p>Patterns builds components. Update the system handles the rest. After Start, keep going.</p>')] }), 'content.workflow-as-noun')).toHaveLength(3)
+  })
   it('passes plain words and the names as labels', () => {
-    expect(ids(corpus({ builtHtml: [html('<h2>Building a design system with Sistema</h2><button>Start a design system</button><p>Each run of the tool is logged.</p>')] }), 'content.workflow-as-noun')).toHaveLength(0)
+    expect(ids(corpus({ builtHtml: [html('<h2>Building a design system with Sistema</h2><button>Start a design system</button><p>Each run of the tool is logged.</p><p>Audit a component, or start with Start a design system. Patterns for interface copy.</p>')] }), 'content.workflow-as-noun')).toHaveLength(0)
   })
 })
 

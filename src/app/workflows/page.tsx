@@ -20,7 +20,7 @@ export default function WorkflowsPage() {
         <PageHeader
           eyebrow={<CountLabel kind="workflow" count={workflows.length} label="workflows" />}
           title="Workflows run the plays in order"
-          lead="Start builds the foundations, or Audit takes stock of what you have first. Patterns builds components on them. Update the system handles everything after that. Each one hands off to the next."
+          lead="Build a new system’s foundations, or take stock of the system you have first. Then build components on the foundations, and keep the system up to date after that. Each workflow hands off to the next."
         />
         <ul className="list-none m-0 p-0 grid gap-4 md:grid-cols-2 pb-8">
           {workflows.map(w => (

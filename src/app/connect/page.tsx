@@ -29,7 +29,7 @@ export default function ConnectPage() {
 
       <SplitSection title="Then ask your agent" aside={<Illustration id="mark" className="max-w-[300px] mx-auto" />}>
         <ul className={listClass}>
-          <li>“Start a design system with Sistema.” The agent calls the server’s <code>next_step</code> tool, which walks it through the workflow one step at a time. The prompt box on <Link href="/start" className={link}>Start</Link>, <Link href="/upgrade" className={link}>Upgrade</Link>, and <Link href="/maintain" className={link}>Maintain</Link> gives you the exact words.</li>
+          <li>“Start a design system with Sistema.” The agent calls the server’s <code>next_step</code> tool, which walks it through the workflow one step at a time. The prompt box on the <Link href="/start" className={link}>Start</Link>, <Link href="/upgrade" className={link}>Upgrade</Link>, and <Link href="/maintain" className={link}>Maintain</Link> pages gives you the exact words.</li>
           <li>Clients that list a server’s prompts show the workflows too. In Claude Code they are commands: <code>/mcp__sistema__start</code>, <code>/mcp__sistema__audit</code>, <code>/mcp__sistema__patterns</code>, and <code>/mcp__sistema__update</code>.</li>
           <li>Ask about anything: “What does Sistema say about dark mode surfaces?” uses the server’s search and read tools.</li>
         </ul>

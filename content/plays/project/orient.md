@@ -1,7 +1,7 @@
 ---
 id: project.orient
 title: Orient the session
-description: Read the system's current state, confirm the goal of this session, flag conflicts with recorded decisions, and choose the route to follow.
+description: Read the system's current state, confirm the goal of this session, flag conflicts with recorded decisions, and choose what to work on.
 topic: project
 kind: orient
 milestone: maintain

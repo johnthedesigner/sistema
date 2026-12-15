@@ -27,7 +27,7 @@ export const GOAL_WORKFLOW: Record<Goal, string> = {
 export const MILESTONE_LABEL: Record<Milestone, string> = {
   direction: 'Direction',
   foundations: 'Foundations',
-  patterns: 'Patterns',
+  patterns: 'Components',
   maintain: 'Ongoing',
 }
 
